@@ -73,9 +73,9 @@ impl NavigationPanelDestination {
     pub fn title(&self) -> String {
         match self {
             // translators: This is a navigation panel entry to browse to saved albums.
-            Self::Library => gettext("Library"),
+            Self::Library => gettext("Albums"),
             // translators: This is a navigation panel entry to browse to saved tracks.
-            Self::SavedTracks => gettext("Saved Tracks"),
+            Self::SavedTracks => gettext("Tracks"),
             // translators: This is a navigation panel entry to browse to saved playlists.
             Self::NowPlaying => gettext("Now Playing"),
             // translators: This is a navigation panel entry that marks that the entries below are playlists.

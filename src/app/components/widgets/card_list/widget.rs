@@ -414,9 +414,9 @@ impl CardList {
 
     pub fn set_card_filter(&self, filter: CardFilter) {
         if filter == CardFilter::All {
-            self.flowbox.set_height_request(-1);
+            self.grid.set_height_request(-1);
         } else {
-            let current_height = self.flowbox.height();
+            let current_height = self.grid.height();
             if current_height > 0 {
                 let viewport_height = self
                     .flowbox
@@ -425,8 +425,8 @@ impl CardList {
                     .map(|sw| sw.vadjustment().page_size() as i32)
                     .unwrap_or(current_height);
                 let locked = current_height.min(viewport_height);
-                self.flowbox
-                    .set_height_request(self.flowbox.height_request().max(locked));
+                self.grid
+                    .set_height_request(self.grid.height_request().max(locked));
             }
         }
         *self.current_filter.borrow_mut() = filter;

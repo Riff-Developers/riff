@@ -4,6 +4,7 @@ using Adw 1;
 template $LoginWindow : Adw.Window {
   resizable: false;
   default-width: 552;
+  default-height: 552;
 
   styles ["login-window"]
 
@@ -67,6 +68,7 @@ template $LoginWindow : Adw.Window {
               child: Box {
                 hexpand: true;
                 orientation: vertical;
+                valign: center;
                 margin-start: 16;
                 margin-end: 16;
                 spacing: 24;
@@ -130,6 +132,59 @@ template $LoginWindow : Adw.Window {
                       styles ["pill"]
                     }
                   }
+                }
+              };
+            }
+
+            StackPage {
+              name: "info";
+              child: Box {
+                orientation: vertical;
+                valign: center;
+                margin-start: 16;
+                margin-end: 16;
+                spacing: 36;
+
+                Box {
+                  orientation: vertical;
+                  spacing: 26;
+
+                  Label info_title {
+                    halign: center;
+                    wrap: true;
+                    justify: center;
+                    styles ["title-1"]
+                  }
+
+                  Adw.Clamp {
+                    maximum-size: 340;
+                    tightening-threshold: 340;
+
+                    Box {
+                      orientation: vertical;
+                      spacing: 26;
+
+                      Label info_body {
+                        wrap: true;
+                        wrap-mode: word;
+                        justify: center;
+                        styles ["body"]
+                      }
+
+                      Label info_points {
+                        wrap: true;
+                        wrap-mode: word;
+                        xalign: 0;
+                        styles ["body"]
+                      }
+                    }
+                  }
+                }
+
+                Button info_continue_button {
+                  label: _("Continue");
+                  halign: center;
+                  styles ["pill", "suggested-action"]
                 }
               };
             }
@@ -371,5 +426,5 @@ template $LoginWindow : Adw.Window {
 
 SizeGroup {
   mode: horizontal;
-  widgets [welcome_buttons, auth_continue_button, key_continue_button, setup_report_button]
+  widgets [welcome_buttons, info_continue_button, auth_continue_button, key_continue_button, setup_report_button]
 }

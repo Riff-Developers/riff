@@ -1,13 +1,21 @@
-use riff_config::setting::Values;
+use riff_config::setting::{Choice, Values};
 use riff_config::{Setting, SettingsSupport};
 
 const MIN_CACHE_SIZE_MB: u32 = 100;
 const MAX_CACHE_SIZE_MB: u32 = 16384;
+const QUALITY: &[Choice] = &[
+    Choice::new("96"),
+    Choice::new("160"),
+    Choice::new("320"),
+    Choice::new("lossless"),
+];
 
 pub(crate) fn settings_support() -> SettingsSupport {
     SettingsSupport::none()
         .with(&Setting::EQ_BANDS)
         .with(&[Setting::MonoAudio, Setting::Pan, Setting::PitchCents])
+        .with_values(Setting::PlayerBitrate, Values::Choices(QUALITY))
+        .with(&[Setting::Normalisation])
         .with_values(
             Setting::AudioCacheSizeMb,
             Values::Range {
@@ -27,13 +35,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_effects_and_the_cache_are_supported() {
+    fn only_effects_audio_prefs_and_the_cache_are_supported() {
         let support = settings_support();
         assert!(support.supports_any(&Setting::EQ_BANDS));
         assert!(support.supports(Setting::Pan));
-        assert!(!support.supports(Setting::PlayerBitrate));
+        assert!(support.allows_choice(Setting::PlayerBitrate, "lossless"));
         assert!(!support.supports(Setting::AudioBackend));
-        assert!(!support.supports(Setting::Normalisation));
+        assert!(support.supports(Setting::Normalisation));
         assert!(!support.supports(Setting::SkipExplicit));
         assert!(support.supports(Setting::ThemePreference));
     }

@@ -20,6 +20,7 @@ use tokio_tungstenite::tungstenite::Message;
 
 use super::download::{self, InstallError};
 use super::install_manager::{Build, InstallManager};
+use super::prefs;
 use super::protocol::{self, Event};
 use super::recovery::Recovery;
 use super::{unix_ms, Input, SoloistConfig, SoloistError};
@@ -566,6 +567,7 @@ impl Supervisor {
         let port_file = state_dir.join("ws.port");
         let _ = tokio::fs::remove_file(&port_file).await;
 
+        prefs::write_audio_prefs(&state_dir);
         self.start_effects().await;
         let effects = self
             .effects_node

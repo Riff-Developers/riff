@@ -8,6 +8,7 @@
     <value value="0" nick="96" />
     <value value="1" nick="160" />
     <value value="2" nick="320" />
+    <value value="3" nick="lossless" />
   </enum>
   <enum id="dev.diegovsky.Riff.ThemePref">
     <value value="0" nick="light" />
@@ -23,15 +24,6 @@
     <value value="0" nick="log" />
     <value value="1" nick="linear" />
     <value value="2" nick="cubic" />
-  </enum>
-  <enum id="dev.diegovsky.Riff.NormalisationType">
-    <value value="0" nick="auto" />
-    <value value="1" nick="track" />
-    <value value="2" nick="album" />
-  </enum>
-  <enum id="dev.diegovsky.Riff.NormalisationMethod">
-    <value value="0" nick="dynamic" />
-    <value value="1" nick="basic" />
   </enum>
   <enum id="dev.diegovsky.Riff.AudioFormat">
     <value value="0" nick="s16" />
@@ -68,7 +60,7 @@
     </key>
     <key name='player-bitrate' enum='dev.diegovsky.Riff.Bitrate'>
       <default>'160'</default>
-      <summary>Songs bitrate (96, 160, 320kbps)</summary>
+      <summary>Songs bitrate (96, 160, 320kbps, lossless)</summary>
     </key>
     <key name='audio-backend' enum='dev.diegovsky.Riff.AudioBackend'>
       <default>'pulseaudio'</default>
@@ -95,36 +87,8 @@
       <summary>Volume slider curvature (log, linear, or cubic)</summary>
     </key>
     <key name='normalisation' type='b'>
-      <default>false</default>
+      <default>true</default>
       <summary>Enable volume normalisation between tracks</summary>
-    </key>
-    <key name='normalisation-type' enum='dev.diegovsky.Riff.NormalisationType'>
-      <default>'auto'</default>
-      <summary>Normalisation type (auto, track, or album)</summary>
-    </key>
-    <key name='normalisation-method' enum='dev.diegovsky.Riff.NormalisationMethod'>
-      <default>'dynamic'</default>
-      <summary>Normalisation method (dynamic or basic)</summary>
-    </key>
-    <key name='normalisation-pregain-db' type='d'>
-      <default>0.0</default>
-      <summary>Normalisation pre-gain in dB</summary>
-    </key>
-    <key name='normalisation-threshold-dbfs' type='d'>
-      <default>-2.0</default>
-      <summary>Normalisation threshold in dBFS</summary>
-    </key>
-    <key name='normalisation-attack-ms' type='d'>
-      <default>5.0</default>
-      <summary>Normalisation attack time in milliseconds</summary>
-    </key>
-    <key name='normalisation-release-ms' type='d'>
-      <default>100.0</default>
-      <summary>Normalisation release time in milliseconds</summary>
-    </key>
-    <key name='normalisation-knee-db' type='d'>
-      <default>5.0</default>
-      <summary>Normalisation knee width in dB</summary>
     </key>
     <key name='audio-format' enum='dev.diegovsky.Riff.AudioFormat'>
       <default>'s16'</default>
@@ -193,14 +157,6 @@
       <default>0.0</default>
       <range min='-12.0' max='12.0'/>
       <summary>EQ gain for 16 kHz band (dB)</summary>
-    </key>
-    <key name='volume' type='d'>
-      <default>0.7</default>
-      <summary>The playback volume</summary>
-    </key>
-    <key name="feature-normalisation" type="b">
-      <default>false</default>
-      <summary>Show audio normalisation settings for fine-tuning loudness between tracks</summary>
     </key>
     <key name="feature-pinned-objects" type="b">
       <default>false</default>

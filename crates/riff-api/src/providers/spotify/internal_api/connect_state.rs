@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -17,6 +17,9 @@ const CLUSTER_URI: &str = "hm://connect-state/v1/cluster";
 const CONNECTIONS_URI: &str = "hm://pusher/v1/connections/";
 const TRACK_URI_PREFIX: &str = "spotify:track:";
 const QUEUE_PROVIDER: &str = "queue";
+const CONTEXT_PROVIDER: &str = "context";
+const AUTOPLAY_PROVIDER: &str = "autoplay";
+const DELIMITER_URI: &str = "spotify:delimiter";
 const MAX_VOLUME: u32 = 65535;
 
 pub(in crate::providers::spotify) async fn endpoint(
@@ -370,6 +373,8 @@ struct WireTrack {
     #[serde(default)]
     uri: String,
     #[serde(default)]
+    uid: String,
+    #[serde(default)]
     provider: String,
     #[serde(default)]
     metadata: HashMap<String, String>,
@@ -439,10 +444,29 @@ fn text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::
 fn queue_entry(wire: serde_json::Value) -> QueueEntry {
     let track = WireTrack::deserialize(&wire).unwrap_or_default();
     QueueEntry {
-        track_id: track.track_id(),
+        track_id: track.track_id().filter(|_| !track.hidden()),
         queued: track.queued(),
+        suggested: track.provider == AUTOPLAY_PROVIDER,
         wire,
     }
+}
+
+fn this_pass(current: Option<&WireTrack>, next: Vec<serde_json::Value>) -> Vec<QueueEntry> {
+    let mut listed: HashSet<String> = current.map(WireTrack::position).into_iter().collect();
+    let mut ended = false;
+    next.into_iter()
+        .map(|wire| {
+            let track = WireTrack::deserialize(&wire).unwrap_or_default();
+            ended = ended
+                || track.uri == DELIMITER_URI
+                || (track.track_id().is_some() && !listed.insert(track.position()));
+            let mut entry = queue_entry(wire);
+            if ended && track.provider == CONTEXT_PROVIDER && !entry.queued {
+                entry.track_id = None;
+            }
+            entry
+        })
+        .collect()
 }
 
 fn queue_edit_entry(entry: QueueEntry) -> serde_json::Value {
@@ -468,6 +492,18 @@ impl WireTrack {
                 .metadata
                 .get("provider")
                 .is_some_and(|v| v == QUEUE_PROVIDER)
+    }
+
+    fn position(&self) -> String {
+        if self.uid.is_empty() {
+            self.uri.clone()
+        } else {
+            self.uid.clone()
+        }
+    }
+
+    fn hidden(&self) -> bool {
+        self.metadata.get("hidden").is_some_and(|v| v == "true")
     }
 
     fn track_id(&self) -> Option<String> {
@@ -532,7 +568,7 @@ impl WirePlayerState {
             duration_ms: (self.duration > 0).then_some(self.duration as u32),
             shuffle: self.options.shuffling_context,
             repeat,
-            next: self.next_tracks.into_iter().map(queue_entry).collect(),
+            next: this_pass(self.track.as_ref(), self.next_tracks),
             previous: self.prev_tracks.into_iter().map(queue_entry).collect(),
             queue_revision: self.queue_revision,
         }
@@ -589,7 +625,8 @@ mod tests {
                             "metadata": {"iteration": "0", "provider": "queue"}},
                         {"uri": "spotify:track:t3", "metadata": {}},
                         {"uri": "spotify:track:gone", "metadata": {"hidden_in_queue": "true"}},
-                        {"uri": "spotify:delimiter", "metadata": {}}
+                        {"uri": "spotify:delimiter", "metadata": {"hidden": "true"}},
+                        {"uri": "spotify:track:t2", "metadata": {"hidden": "true", "iteration": "1"}}
                     ],
                     "prev_tracks": [{"uri": "spotify:track:t1"}]
                 },
@@ -647,9 +684,70 @@ mod tests {
             "queued, though only its metadata says so"
         );
         assert!(!playback.next[2].queued);
-        assert_eq!(playback.next.len(), 5);
+        assert_eq!(playback.next.len(), 6);
         assert_eq!(playback.previous[0].track_id.as_deref(), Some("t1"));
         assert_eq!(playback.queue_revision, "15130871412783076140");
+    }
+
+    fn shown(current: (&str, &str), next: &[(&str, &str)]) -> Vec<String> {
+        let track = |(id, uid): (&str, &str)| json!({"uri": format!("{TRACK_URI_PREFIX}{id}"), "uid": uid, "provider": "context"});
+        let current = WireTrack::deserialize(track(current)).unwrap();
+        let next = next
+            .iter()
+            .map(|&(id, uid)| match id {
+                "-" => json!({"uri": DELIMITER_URI, "uid": uid}),
+                "q" => json!({"uri": format!("{TRACK_URI_PREFIX}q"), "uid": uid, "provider": "queue"}),
+                "s" => json!({"uri": format!("{TRACK_URI_PREFIX}s"), "uid": uid, "provider": "autoplay"}),
+                _ => track((id, uid)),
+            })
+            .collect();
+        this_pass(Some(&current), next)
+            .into_iter()
+            .filter_map(|e| e.track_id)
+            .collect()
+    }
+
+    #[test]
+    fn only_the_rest_of_the_current_pass_is_listed() {
+        let in_order = [("d", "4"), ("-", "d0"), ("a", "1"), ("b", "2"), ("c", "3")];
+        assert_eq!(shown(("c", "3"), &in_order), ["d"]);
+
+        let shuffled = [("c", "3"), ("b", "2"), ("-", "d0"), ("b", "2"), ("a", "1")];
+        assert_eq!(shown(("a", "1"), &shuffled), ["c", "b"]);
+
+        let last = [("-", "d0"), ("b", "2"), ("a", "1")];
+        assert!(shown(("c", "3"), &last).is_empty());
+
+        let no_delimiter = [("c", "3"), ("a", "1"), ("b", "2")];
+        assert_eq!(shown(("b", "2"), &no_delimiter), ["c", "a"]);
+    }
+
+    #[test]
+    fn queued_and_suggested_tracks_outlive_the_pass() {
+        let next = [
+            ("q", "q0"),
+            ("c", "3"),
+            ("-", "d0"),
+            ("a", "1"),
+            ("s", "s0"),
+        ];
+        assert_eq!(shown(("b", "2"), &next), ["q", "c", "s"]);
+
+        let suggested = this_pass(
+            None,
+            vec![json!({"uri": format!("{TRACK_URI_PREFIX}s"), "provider": "autoplay"})],
+        );
+        assert!(suggested[0].suggested);
+        assert!(!suggested[0].queued);
+    }
+
+    #[test]
+    fn the_same_track_twice_in_a_context_stays_listed() {
+        let playlist = [("b", "2"), ("a", "3"), ("c", "4")];
+        assert_eq!(shown(("a", "1"), &playlist), ["b", "a", "c"]);
+
+        let queued_again = [("a", "q0"), ("b", "2")];
+        assert_eq!(shown(("a", "1"), &queued_again), ["a", "b"]);
     }
 
     #[test]

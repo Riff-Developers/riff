@@ -38,25 +38,10 @@ impl SpotifyPlayer {
         let backend = self.settings.backend.clone();
         let audio_format = self.settings.audio_format;
 
-        // Convert attack/release from milliseconds to coefficients
-        let normalisation_attack_cf = librespot::playback::player::duration_to_coefficient(
-            std::time::Duration::from_secs_f64(self.settings.normalisation_attack_ms / 1000.0),
-        );
-        let normalisation_release_cf = librespot::playback::player::duration_to_coefficient(
-            std::time::Duration::from_secs_f64(self.settings.normalisation_release_ms / 1000.0),
-        );
-
         let player_config = PlayerConfig {
             gapless: self.settings.gapless,
-            bitrate: self.settings.bitrate,
             normalisation: self.settings.normalisation,
-            normalisation_type: self.settings.normalisation_type,
-            normalisation_method: self.settings.normalisation_method,
-            normalisation_pregain_db: self.settings.normalisation_pregain_db,
-            normalisation_threshold_dbfs: self.settings.normalisation_threshold_dbfs,
-            normalisation_attack_cf,
-            normalisation_release_cf,
-            normalisation_knee_db: self.settings.normalisation_knee_db,
+            bitrate: self.settings.bitrate,
             position_update_interval: Some(POSITION_UPDATE_INTERVAL),
             ..Default::default()
         };
@@ -66,14 +51,6 @@ impl SpotifyPlayer {
             self.settings.volume_curve,
             VolumeCtrl::DEFAULT_DB_RANGE
         );
-        if player_config.normalisation {
-            info!(
-                "normalisation: type={:?}, method={:?}, pregain={:.1}dB",
-                player_config.normalisation_type,
-                player_config.normalisation_method,
-                player_config.normalisation_pregain_db
-            );
-        }
 
         let volume = self.settings.volume;
         let volume_curve = self.settings.volume_curve;

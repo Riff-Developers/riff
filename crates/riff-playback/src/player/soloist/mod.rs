@@ -1,6 +1,7 @@
 mod archive;
 pub mod download;
 mod install_manager;
+mod prefs;
 mod process;
 mod protocol;
 mod recovery;

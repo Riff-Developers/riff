@@ -50,6 +50,12 @@ mod imp {
         pub volume_slider: TemplateChild<gtk::Scale>,
 
         #[template_child]
+        pub volume_box: TemplateChild<gtk::Box>,
+
+        #[template_child]
+        pub volume_button: TemplateChild<gtk::MenuButton>,
+
+        #[template_child]
         pub queue_button: TemplateChild<gtk::ToggleButton>,
 
         #[template_child]
@@ -267,6 +273,12 @@ impl PlaybackWidget {
     pub fn set_volume(&self, value: f64) {
         let widget = self.imp();
         widget.volume_slider.set_value(value)
+    }
+
+    pub fn set_volume_enabled(&self, enabled: bool) {
+        let widget = self.imp();
+        widget.volume_box.set_sensitive(enabled);
+        widget.volume_button.set_sensitive(enabled);
     }
 
     pub fn connect_play_pause<F>(&self, f: F)

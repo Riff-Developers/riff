@@ -83,7 +83,9 @@ mod imp {
         }
 
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
-            self.flowbox.allocate(width, height, baseline, None);
+            let (_, natural, _, _) = self.flowbox.measure(gtk::Orientation::Vertical, width);
+            self.flowbox
+                .allocate(width, height.min(natural), baseline, None);
             if self.align_to_edges.get() {
                 self.align_cells(width);
             }
@@ -113,7 +115,7 @@ mod imp {
             let mut child = grid.first_child();
             while let Some(c) = child {
                 child = c.next_sibling();
-                if !c.should_layout() {
+                if !c.should_layout() || !c.is_child_visible() {
                     continue;
                 }
                 if let Some(bounds) = c.compute_bounds(grid) {

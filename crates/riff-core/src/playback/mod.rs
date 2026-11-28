@@ -2,6 +2,7 @@ mod devices;
 mod start;
 
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use riff_api::models::{RepeatMode, Track};
 
@@ -17,6 +18,7 @@ pub use devices::{DeviceEntry, DeviceList};
 pub use start::{PlayContext, PlayRequest};
 
 const UNMUTE_FALLBACK_VOLUME: f64 = 0.5;
+const SUGGESTION_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Default)]
 pub struct PlaybackState {
@@ -31,6 +33,21 @@ pub struct PlaybackState {
     skip_explicit: bool,
     explicit_filter_locked: bool,
     placing: Option<Placing>,
+    suggestion_wait: Option<SuggestionWait>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SuggestionWait {
+    LastTrack(Instant),
+    Ended(Instant),
+}
+
+impl SuggestionWait {
+    fn deadline(self) -> Instant {
+        match self {
+            Self::LastTrack(deadline) | Self::Ended(deadline) => deadline,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -77,7 +94,53 @@ impl PlaybackState {
     }
 
     pub fn queue_is_empty(&self) -> bool {
-        self.rows.is_empty()
+        self.rows.is_empty() && self.awaited_suggestions().is_none() && !self.is_loading_rows()
+    }
+
+    pub fn is_loading_rows(&self) -> bool {
+        self.playing()
+            .is_some_and(|p| p.track_id.is_some() && p.track.is_none())
+    }
+
+    pub fn awaited_suggestions(&self) -> Option<Instant> {
+        self.suggestion_wait
+            .map(SuggestionWait::deadline)
+            .filter(|deadline| *deadline > Instant::now())
+    }
+
+    fn await_suggestions(&mut self, ended: bool) -> Vec<Event> {
+        let awaited = self.awaited_suggestions();
+        let playing = self.playing();
+        let upcoming = playing.is_some_and(|p| p.next.iter().any(|next| !next.queued));
+        let deadline = Instant::now() + SUGGESTION_WAIT;
+        self.suggestion_wait = match (playing, self.suggestion_wait) {
+            _ if self.repeat != RepeatMode::Off || upcoming => None,
+            (
+                Some(Playing {
+                    track_id: Some(_), ..
+                }),
+                wait @ Some(SuggestionWait::LastTrack(_)),
+            ) => wait,
+            (
+                Some(Playing {
+                    track_id: Some(_),
+                    context: Some(_),
+                    ..
+                }),
+                _,
+            ) => Some(SuggestionWait::LastTrack(deadline)),
+            _ if ended => Some(SuggestionWait::Ended(deadline)),
+            (
+                Some(Playing { track_id: None, .. }) | None,
+                wait @ Some(SuggestionWait::Ended(_)),
+            ) => wait,
+            _ => None,
+        };
+        if self.awaited_suggestions() == awaited {
+            vec![]
+        } else {
+            vec![QueueChanged.into()]
+        }
     }
 
     pub fn is_playing(&self) -> bool {
@@ -295,6 +358,8 @@ impl PlaybackState {
                 let next = playing.next.iter().enumerate().filter_map(|(i, next)| {
                     let (role, section) = if next.queued {
                         (QueueRole::Queued, QueueSection::Queued)
+                    } else if next.suggested {
+                        (QueueRole::Context, QueueSection::Suggested)
                     } else {
                         (QueueRole::Context, context.clone())
                     };
@@ -334,6 +399,12 @@ impl PlaybackState {
     fn show(&mut self, view: PlaybackView) -> Vec<Event> {
         let before = std::mem::replace(&mut self.shown, view);
         let (old, new) = (before.playback.as_ref(), self.shown.playback.clone());
+        let ended = old.is_some_and(|p| p.track_id.is_some() && p.context.is_some())
+            && new.as_ref().and_then(|p| p.track_id.as_ref()).is_none()
+            && !self
+                .rows
+                .iter()
+                .any(|row| matches!(row.section, QueueSection::Context(_)));
         let mut events = vec![];
 
         let mut devices = DeviceFields::empty();
@@ -361,9 +432,9 @@ impl PlaybackState {
         if old.map(|p| &p.context) != new.map(|p| &p.context) {
             fields |= PlaybackFields::CONTEXT;
         }
-        if fields.contains(PlaybackFields::TRACK)
-            || old.map(|p| (&p.track, &p.next)) != new.map(|p| (&p.track, &p.next))
-        {
+        let rows_changed = fields.contains(PlaybackFields::TRACK)
+            || old.map(|p| (&p.track, &p.next)) != new.map(|p| (&p.track, &p.next));
+        if rows_changed {
             self.refresh_rows();
             events.push(QueueChanged.into());
         }
@@ -387,15 +458,15 @@ impl PlaybackState {
                     self.repeat = playing.repeat;
                     fields |= PlaybackFields::REPEAT;
                 }
-                if let Some(percent) = playing.volume_percent {
-                    let volume = percent as f64 / 100.0;
-                    if self.volume.is_none_or(|v| (volume - v).abs() >= 0.01) {
-                        self.volume = Some(volume);
-                        fields |= PlaybackFields::VOLUME;
-                    }
-                }
                 self.seek_position
                     .set(playing.position_ms, playing.is_playing);
+            }
+        }
+        if let Some(percent) = self.shown.volume_percent {
+            let volume = percent as f64 / 100.0;
+            if self.volume.is_none_or(|v| (volume - v).abs() >= 0.01) {
+                self.volume = Some(volume);
+                fields |= PlaybackFields::VOLUME;
             }
         }
         if !fields.is_empty() {
@@ -403,6 +474,10 @@ impl PlaybackState {
         }
         if new.is_some() {
             events.push(self.seeked(PositionOrigin::Player));
+        }
+        let waiting = self.await_suggestions(ended);
+        if !rows_changed {
+            events.extend(waiting);
         }
         events.extend(self.place_dropped());
         events
@@ -430,10 +505,12 @@ impl PlaybackState {
 
     fn set_repeat(&mut self, mode: RepeatMode) -> Vec<Event> {
         self.repeat = mode;
-        vec![
+        let mut events = vec![
             self.changed(PlaybackFields::REPEAT),
             Self::request(Intent::SetRepeat(mode)),
-        ]
+        ];
+        events.extend(self.await_suggestions(false));
+        events
     }
 
     fn set_shuffled(&mut self, shuffled: bool) -> Vec<Event> {
@@ -594,6 +671,13 @@ impl PlaybackState {
             }
             PlaybackAction::Show(view) => self.show(*view),
             PlaybackAction::Failed(failure) => vec![ErrorKind::Device(failure).into()],
+            PlaybackAction::SuggestionWaitOver => {
+                if self.suggestion_wait.is_some() && self.awaited_suggestions().is_none() {
+                    vec![QueueChanged.into()]
+                } else {
+                    vec![]
+                }
+            }
         }
     }
 }
@@ -633,6 +717,7 @@ pub enum PlaybackAction {
     PlayerReport(PlayerReport),
     Show(Box<PlaybackView>),
     Failed(Failure),
+    SuggestionWaitOver,
 }
 
 #[cfg(any(test, feature = "test-support"))]
@@ -649,6 +734,7 @@ pub fn test_playing_from(
             .map(|track| UpNext {
                 track_id: track.rri.id.clone(),
                 queued,
+                suggested: false,
                 track: Some(track.clone()),
             })
             .collect()
@@ -679,6 +765,7 @@ mod tests {
         UpNext {
             track_id: id.to_string(),
             queued,
+            suggested: false,
             track: Some(track(id)),
         }
     }
@@ -697,9 +784,9 @@ mod tests {
                     .iter()
                     .map(|(id, queued)| up_next(id, *queued))
                     .collect(),
-                volume_percent: Some(40),
                 ..Default::default()
             }),
+            volume_percent: Some(40),
             ..Default::default()
         }
     }
@@ -777,7 +864,6 @@ mod tests {
             .into()
         ));
         assert!(!state.snapshot().local);
-        assert_eq!(state.device_list().current_volume(), Some(30));
     }
 
     #[test]
@@ -879,6 +965,104 @@ mod tests {
         );
     }
 
+    fn suggested(current: &str, next: &[&str]) -> PlaybackView {
+        let mut view = view(current, &[]);
+        let playing = view.playback.as_mut().unwrap();
+        playing.next = next
+            .iter()
+            .map(|id| UpNext {
+                suggested: true,
+                ..up_next(id, false)
+            })
+            .collect();
+        view
+    }
+
+    #[test]
+    fn the_last_track_awaits_suggestions_until_they_arrive() {
+        let mut state = PlaybackState::default();
+        show(&mut state, view("t1", &[("t2", false)]));
+        assert!(state.awaited_suggestions().is_none());
+
+        show(&mut state, view("t2", &[("q1", true)]));
+        let deadline = state.awaited_suggestions().expect("awaiting");
+        let mut paused = view("t2", &[("q1", true)]);
+        paused.playback.as_mut().unwrap().is_playing = false;
+        show(&mut state, paused);
+        assert_eq!(state.awaited_suggestions(), Some(deadline));
+
+        let events = show(&mut state, suggested("t2", &["s1"]));
+        assert!(events.contains(&QueueChanged.into()));
+        assert!(state.awaited_suggestions().is_none());
+        assert_eq!(state.queue_rows()[1].section, QueueSection::Suggested);
+    }
+
+    #[test]
+    fn suggestions_are_awaited_after_the_context_ends() {
+        let mut state = PlaybackState::default();
+        show(&mut state, suggested("t2", &["s1"]));
+        let mut ended = view("t2", &[]);
+        ended.playback.as_mut().unwrap().track_id = None;
+        show(&mut state, ended.clone());
+        assert!(state.awaited_suggestions().is_some());
+        assert!(!state.queue_is_empty());
+
+        let mut other = PlaybackState::default();
+        show(&mut other, view("t1", &[("t2", false)]));
+        show(&mut other, ended);
+        assert!(other.awaited_suggestions().is_none());
+    }
+
+    #[test]
+    fn a_track_still_loading_keeps_the_queue_from_looking_empty() {
+        let mut state = PlaybackState::default();
+        let mut loading = suggested("t2", &["s1"]);
+        let playing = loading.playback.as_mut().unwrap();
+        playing.track = None;
+        for next in &mut playing.next {
+            next.track = None;
+        }
+        show(&mut state, loading);
+        assert!(state.queue_rows().is_empty());
+        assert!(state.is_loading_rows());
+        assert!(!state.queue_is_empty());
+        assert!(state.awaited_suggestions().is_none());
+
+        show(&mut state, suggested("t2", &["s1"]));
+        assert!(!state.is_loading_rows());
+        assert_eq!(state.queue_rows().len(), 2);
+    }
+
+    #[test]
+    fn repeat_means_no_suggestions_are_awaited() {
+        let mut state = PlaybackState::default();
+        show(&mut state, view("t1", &[]));
+        assert!(state.awaited_suggestions().is_some());
+        let events = state.update(PlaybackAction::SetRepeatMode(RepeatMode::Context));
+        assert!(events.contains(&QueueChanged.into()));
+        assert!(state.awaited_suggestions().is_none());
+    }
+
+    #[test]
+    fn the_wait_runs_out_once_per_track() {
+        let mut state = PlaybackState::default();
+        show(&mut state, view("t1", &[]));
+        assert!(state.update(PlaybackAction::SuggestionWaitOver).is_empty());
+
+        state.suggestion_wait = Some(SuggestionWait::LastTrack(
+            Instant::now() - Duration::from_millis(1),
+        ));
+        assert_eq!(
+            state.update(PlaybackAction::SuggestionWaitOver),
+            [QueueChanged.into()]
+        );
+        assert!(state.awaited_suggestions().is_none());
+        let mut paused = view("t1", &[]);
+        paused.playback.as_mut().unwrap().is_playing = false;
+        show(&mut state, paused);
+        assert!(state.awaited_suggestions().is_none());
+    }
+
     #[test]
     fn queue_sections_name_the_context() {
         let mut state = PlaybackState::default();
@@ -905,6 +1089,32 @@ mod tests {
                 QueueSection::Context(Some("An Album".into())),
             ]
         );
+    }
+
+    #[test]
+    fn suggestions_get_their_own_section() {
+        let mut state = PlaybackState::default();
+        let mut playing = view("t1", &[("t2", false), ("s1", false)]);
+        playing.playback.as_mut().unwrap().next[1].suggested = true;
+        show(&mut state, playing);
+        state.update(PlaybackAction::SetContextName(
+            SongsSource::Album("a".into()),
+            "An Album".into(),
+        ));
+        let sections: Vec<_> = state
+            .queue_rows()
+            .iter()
+            .map(|r| r.section.clone())
+            .collect();
+        assert_eq!(
+            sections,
+            [
+                QueueSection::NowPlaying,
+                QueueSection::Context(Some("An Album".into())),
+                QueueSection::Suggested,
+            ]
+        );
+        assert_eq!(state.queue_rows()[2].role, QueueRole::Context);
     }
 
     #[test]
@@ -989,10 +1199,27 @@ mod tests {
     }
 
     #[test]
+    fn the_volume_is_shown_with_nothing_playing() {
+        let mut state = PlaybackState::default();
+        let idle = PlaybackView {
+            online: true,
+            volume_percent: Some(30),
+            ..Default::default()
+        };
+        let events = show(&mut state, idle);
+        assert!(changed(&events).contains(PlaybackFields::VOLUME));
+        assert_eq!(state.snapshot().volume, 0.3);
+        assert_eq!(
+            requests(&state.update(PlaybackAction::AdjustVolume(0.05))),
+            [Intent::SetVolume(35)]
+        );
+    }
+
+    #[test]
     fn an_unknown_volume_is_left_alone() {
         let mut state = PlaybackState::default();
         let mut quiet = view("t1", &[]);
-        quiet.playback.as_mut().unwrap().volume_percent = None;
+        quiet.volume_percent = None;
         show(&mut state, quiet);
         assert!(requests(&state.update(PlaybackAction::AdjustVolume(0.05))).is_empty());
         assert!(requests(&state.update(PlaybackAction::ToggleMute)).is_empty());

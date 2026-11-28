@@ -22,6 +22,10 @@
   min-height: 5px;
 }
 
+.volume-icon:disabled {
+  filter: opacity(var(--disabled-opacity));
+}
+
 .seek-bar slider,
 .volume-slider slider {
   opacity: 0;

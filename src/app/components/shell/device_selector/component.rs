@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gtk::prelude::Cast;
 
 use crate::app::components::{Component, EventListener};
-use crate::app::state::{DeviceList, PlaybackAction, PlaybackFields};
+use crate::app::state::{DeviceList, PlaybackAction};
 use crate::app::{AppEvent, AppModel, Dispatcher};
 
 use super::widget::DeviceSelectorWidget;
@@ -30,11 +30,6 @@ impl DeviceSelectorModel {
         self.dispatcher
             .dispatch(PlaybackAction::TransferTo(id).into());
     }
-
-    pub fn set_volume(&self, volume: f64) {
-        self.dispatcher
-            .dispatch(PlaybackAction::SetVolume(volume).into());
-    }
 }
 
 pub struct DeviceSelector {
@@ -54,14 +49,6 @@ impl DeviceSelector {
             }
         ));
 
-        widget.connect_volume_changed(clone!(
-            #[weak]
-            model,
-            move |volume| {
-                model.set_volume(volume);
-            }
-        ));
-
         widget.update(&model.device_list());
 
         Self { widget, model }
@@ -76,7 +63,7 @@ impl Component for DeviceSelector {
 
 impl EventListener for DeviceSelector {
     fn on_event(&mut self, event: &AppEvent) {
-        if event.devices().is_some() || event.playback_changed(PlaybackFields::VOLUME) {
+        if event.devices().is_some() {
             self.widget.update(&self.model.device_list());
         }
     }

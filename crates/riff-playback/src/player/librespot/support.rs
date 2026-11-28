@@ -9,13 +9,22 @@ const QUALITY: &[Choice] = &[
 ];
 
 pub(crate) fn settings_support() -> SettingsSupport {
-    let others: Vec<Setting> = Setting::ALL
-        .iter()
-        .copied()
-        .filter(|&setting| setting.depends_on_player() && setting != Setting::PlayerBitrate)
-        .collect();
     SettingsSupport::none()
-        .with(&others)
+        .with(&[
+            Setting::AudioBackend,
+            Setting::GaplessPlayback,
+            Setting::Normalisation,
+            Setting::SkipExplicit,
+            Setting::AlsaDevice,
+            Setting::ApPort,
+            Setting::VolumeCurve,
+            Setting::AudioFormat,
+            Setting::MonoAudio,
+            Setting::Pan,
+            Setting::PitchCents,
+            Setting::AudioCacheSizeMb,
+        ])
+        .with(&Setting::EQ_BANDS)
         .with_values(Setting::PlayerBitrate, Values::Choices(QUALITY))
 }
 
@@ -24,11 +33,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn supports_every_player_setting() {
+    fn supports_what_librespot_implements() {
         let support = settings_support();
-        for &setting in Setting::ALL {
-            assert!(support.supports(setting), "{setting:?}");
-        }
+        assert!(support.supports(Setting::AudioBackend));
+        assert!(support.supports(Setting::GaplessPlayback));
+        assert!(support.supports_any(&Setting::EQ_BANDS));
+        assert!(support.supports(Setting::AudioCacheSizeMb));
+        assert!(support.supports(Setting::Normalisation));
+        assert!(support.supports(Setting::ThemePreference));
     }
 
     #[test]
