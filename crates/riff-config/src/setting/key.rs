@@ -66,16 +66,8 @@ settings! {
     ApPort = "ap-port" (restart, player),
     VolumeCurve = "volume-curve" (restart, player),
     AudioFormat = "audio-format" (restart, player),
-    Volume = "volume",
 
     Normalisation = "normalisation" (restart, player),
-    NormalisationType = "normalisation-type" (restart, player),
-    NormalisationMethod = "normalisation-method" (restart, player),
-    NormalisationPregainDb = "normalisation-pregain-db" (restart, player),
-    NormalisationThresholdDbfs = "normalisation-threshold-dbfs" (restart, player),
-    NormalisationAttackMs = "normalisation-attack-ms" (restart, player),
-    NormalisationReleaseMs = "normalisation-release-ms" (restart, player),
-    NormalisationKneeDb = "normalisation-knee-db" (restart, player),
 
     MonoAudio = "mono-audio" (player),
     Pan = "pan" (player),
@@ -91,7 +83,6 @@ settings! {
     EqBand8 = "eq-band-8" (player),
     EqBand9 = "eq-band-9" (player),
 
-    FeatureNormalisation = "feature-normalisation",
     FeaturePinnedObjects = "feature-pinned-objects",
 
     QueueSidePanel = "queue-side-panel",
@@ -295,7 +286,7 @@ mod tests {
         let mut set: SettingSet = [Setting::Pan, Setting::EqBand3].into_iter().collect();
         assert!(set.contains(Setting::Pan));
         assert!(set.contains_any(&Setting::EQ_BANDS));
-        assert!(!set.contains(Setting::Volume));
+        assert!(!set.contains(Setting::MonoAudio));
         set |= Setting::AudioCacheSizeMb.into();
         assert_eq!(
             set.iter().collect::<Vec<_>>(),

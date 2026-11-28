@@ -1,10 +1,10 @@
 use crate::app::{
     components::{CardLayout, CardSize, EventListener, SortOrder},
-    state::{PlaybackChanged, PlaybackFields, ViewPreferencesChanged},
+    state::ViewPreferencesChanged,
     AppEvent,
 };
 use libadwaita::ColorScheme;
-use librespot::playback::config::{AudioFormat, Bitrate, NormalisationMethod, NormalisationType};
+use librespot::playback::config::{AudioFormat, Bitrate};
 use riff_playback::player::{AudioBackend, SpotifyPlayerSettings, VolumeCurveType};
 
 pub use riff_config::setting::{CloseWindowBehavior, WindowGeometry};
@@ -43,7 +43,7 @@ fn player_settings_from(settings: &SettingsStore) -> Option<SpotifyPlayerSetting
     let bitrate = match settings.enum_(Setting::PlayerBitrate) {
         0 => Some(Bitrate::Bitrate96),
         1 => Some(Bitrate::Bitrate160),
-        2 => Some(Bitrate::Bitrate320),
+        2 | 3 => Some(Bitrate::Bitrate320),
         _ => None,
     }?;
     let backend = match settings.enum_(Setting::AudioBackend) {
@@ -52,6 +52,7 @@ fn player_settings_from(settings: &SettingsStore) -> Option<SpotifyPlayerSetting
         _ => None,
     }?;
     let gapless = settings.bool(Setting::GaplessPlayback);
+    let normalisation = settings.bool(Setting::Normalisation);
 
     let ap_port_val = settings.uint(Setting::ApPort);
     let ap_port = match ap_port_val {
@@ -59,7 +60,6 @@ fn player_settings_from(settings: &SettingsStore) -> Option<SpotifyPlayerSetting
         _ => None,
     };
 
-    let volume = settings.double(Setting::Volume);
     let skip_explicit = settings.bool(Setting::SkipExplicit);
 
     let volume_curve = match settings.enum_(Setting::VolumeCurve) {
@@ -68,24 +68,6 @@ fn player_settings_from(settings: &SettingsStore) -> Option<SpotifyPlayerSetting
         2 => VolumeCurveType::Cubic,
         _ => VolumeCurveType::Log,
     };
-
-    let normalisation = settings.bool(Setting::Normalisation);
-    let normalisation_type = match settings.enum_(Setting::NormalisationType) {
-        0 => NormalisationType::Auto,
-        1 => NormalisationType::Track,
-        2 => NormalisationType::Album,
-        _ => NormalisationType::Auto,
-    };
-    let normalisation_method = match settings.enum_(Setting::NormalisationMethod) {
-        0 => NormalisationMethod::Dynamic,
-        1 => NormalisationMethod::Basic,
-        _ => NormalisationMethod::Dynamic,
-    };
-    let normalisation_pregain_db = settings.double(Setting::NormalisationPregainDb);
-    let normalisation_threshold_dbfs = settings.double(Setting::NormalisationThresholdDbfs);
-    let normalisation_attack_ms = settings.double(Setting::NormalisationAttackMs);
-    let normalisation_release_ms = settings.double(Setting::NormalisationReleaseMs);
-    let normalisation_knee_db = settings.double(Setting::NormalisationKneeDb);
 
     let audio_format = match settings.enum_(Setting::AudioFormat) {
         0 => AudioFormat::S16,
@@ -106,25 +88,15 @@ fn player_settings_from(settings: &SettingsStore) -> Option<SpotifyPlayerSetting
     let pitch_cents = settings.double(Setting::PitchCents);
 
     Some(SpotifyPlayerSettings {
-        volume,
-
         skip_explicit,
 
         bitrate,
         backend,
         gapless,
+        normalisation,
         ap_port,
 
         volume_curve,
-
-        normalisation,
-        normalisation_type,
-        normalisation_method,
-        normalisation_pregain_db,
-        normalisation_threshold_dbfs,
-        normalisation_attack_ms,
-        normalisation_release_ms,
-        normalisation_knee_db,
 
         audio_format,
 
@@ -135,6 +107,7 @@ fn player_settings_from(settings: &SettingsStore) -> Option<SpotifyPlayerSetting
         pitch_cents,
 
         eq_bands,
+        ..Default::default()
     })
 }
 
@@ -159,18 +132,7 @@ impl StateTracker {
             settings: SettingsStore::new(),
         }
     }
-    fn on_playback_event(&self, event: &PlaybackChanged) -> GResult {
-        let state = &event.state;
-        if event.changed.contains(PlaybackFields::VOLUME) && state.local {
-            self.settings.set_double(Setting::Volume, state.volume)?;
-        }
-        Ok(())
-    }
-
     fn handle_event(&self, event: &AppEvent) -> GResult {
-        if let Some(playback) = event.playback() {
-            self.on_playback_event(playback)?;
-        }
         match event {
             AppEvent::ViewPreferences(ViewPreferencesChanged::CardLayout(layout)) => {
                 self.save_card_layout(*layout);

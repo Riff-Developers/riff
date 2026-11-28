@@ -77,28 +77,6 @@ Popover popover {
           }
         }
       }
-
-      Box volume_box {
-        visible: false;
-        spacing: 6;
-
-        Image {
-          icon-name: "multimedia-volume-control-symbolic";
-        }
-
-        Scale volume_scale {
-          hexpand: true;
-          /* Translators: Accessible name of the volume slider of the device music plays on. */
-          tooltip-text: _("Device Volume");
-
-          adjustment: Adjustment {
-            lower: 0;
-            upper: 100;
-            step-increment: 1;
-            page-increment: 10;
-          };
-        }
-      }
     }
 
     Separator {}
@@ -134,7 +112,7 @@ Popover popover {
       }
 
       Label empty_label {
-        label: _("No other devices found. Open the app on another device to see it here.");
+        label: _("No other devices found");
         wrap: true;
         xalign: 0;
 

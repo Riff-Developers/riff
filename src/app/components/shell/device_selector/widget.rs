@@ -1,6 +1,4 @@
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-use std::time::Duration;
+use std::cell::RefCell;
 
 use crate::app::components::labels;
 use crate::app::models::{Device as ConnectDevice, DeviceKind};
@@ -9,8 +7,6 @@ use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::CompositeTemplate;
-
-const VOLUME_DEBOUNCE: Duration = Duration::from_millis(250);
 
 mod imp {
 
@@ -32,12 +28,6 @@ mod imp {
         pub current_subtitle: TemplateChild<gtk::Label>,
 
         #[template_child]
-        pub volume_box: TemplateChild<gtk::Box>,
-
-        #[template_child]
-        pub volume_scale: TemplateChild<gtk::Scale>,
-
-        #[template_child]
         pub devices_list: TemplateChild<gtk::ListBox>,
 
         #[template_child]
@@ -47,8 +37,6 @@ mod imp {
         pub spinner: TemplateChild<gtk::Spinner>,
 
         pub row_targets: RefCell<Vec<Option<String>>>,
-        pub syncing_volume: Cell<bool>,
-        pub pending_volume: RefCell<Option<glib::SourceId>>,
     }
 
     #[glib::object_subclass]
@@ -171,40 +159,6 @@ impl DeviceSelectorWidget {
         ));
     }
 
-    pub fn connect_volume_changed<F>(&self, f: F)
-    where
-        F: Fn(f64) + 'static,
-    {
-        let f = Rc::new(f);
-        self.imp().volume_scale.connect_value_changed(clone!(
-            #[weak(rename_to = this)]
-            self,
-            move |scale| {
-                let widget = this.imp();
-                if widget.syncing_volume.get() {
-                    return;
-                }
-                if let Some(pending) = widget.pending_volume.take() {
-                    pending.remove();
-                }
-                let volume = scale.value() / 100.0;
-                let f = f.clone();
-                let source = glib::timeout_add_local_once(
-                    VOLUME_DEBOUNCE,
-                    clone!(
-                        #[weak]
-                        this,
-                        move || {
-                            this.imp().pending_volume.take();
-                            f(volume);
-                        }
-                    ),
-                );
-                widget.pending_volume.replace(Some(source));
-            }
-        ));
-    }
-
     pub fn update(&self, list: &DeviceList) {
         let widget = self.imp();
         widget.spinner.set_visible(!list.online);
@@ -234,16 +188,6 @@ impl DeviceSelectorWidget {
         } else {
             self.remove_css_class("accent");
             self.set_tooltip_text(Some(&gettext("Connect to a Device")));
-        }
-
-        let volume = list.current_volume();
-        widget.volume_box.set_visible(volume.is_some());
-        if let Some(volume) = volume {
-            if widget.pending_volume.borrow().is_none() {
-                widget.syncing_volume.set(true);
-                widget.volume_scale.set_value(volume as f64);
-                widget.syncing_volume.set(false);
-            }
         }
 
         widget.devices_list.remove_all();

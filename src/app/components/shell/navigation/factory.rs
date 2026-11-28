@@ -52,7 +52,7 @@ impl ScreenFactory {
             Rc::clone(&self.shared_size),
             self.dispatcher.clone(),
         );
-        self.register_card_page("library", &gettext("Library"), page)
+        self.register_card_page("library", &gettext("Albums"), page)
     }
 
     pub fn make_navigation_panel(&self, listbox: gtk::ListBox) -> impl ListenerComponent {

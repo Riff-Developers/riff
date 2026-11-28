@@ -18,6 +18,7 @@ pub struct PlaybackView {
     pub current: CurrentDevice,
     pub others: Vec<Device>,
     pub this_device_listed: bool,
+    pub volume_percent: Option<u8>,
     pub playback: Option<Playing>,
 }
 
@@ -32,7 +33,6 @@ pub struct Playing {
     pub shuffle: bool,
     pub repeat: RepeatMode,
     pub next: Vec<UpNext>,
-    pub volume_percent: Option<u8>,
     pub queue_revision: String,
 }
 
@@ -40,6 +40,7 @@ pub struct Playing {
 pub struct UpNext {
     pub track_id: String,
     pub queued: bool,
+    pub suggested: bool,
     pub track: Option<Track>,
 }
 
@@ -110,6 +111,11 @@ impl State {
         (!self.is_this_device(id)).then(|| id.to_string())
     }
 
+    pub fn listed_this_device(&self) -> Option<&Device> {
+        let id = self.this_device_id.as_deref()?;
+        self.cluster.devices.iter().find(|d| d.id == id)
+    }
+
     fn device(&self, id: &str) -> Device {
         self.cluster
             .devices
@@ -172,11 +178,11 @@ pub fn view(state: &State, online: bool) -> PlaybackView {
                     Some(UpNext {
                         track_id: e.track_id.clone()?,
                         queued: e.queued,
+                        suggested: e.suggested,
                         track: None,
                     })
                 })
                 .collect(),
-            volume_percent,
             queue_revision: p.queue_revision.clone(),
         });
 
@@ -185,6 +191,7 @@ pub fn view(state: &State, online: bool) -> PlaybackView {
         current,
         others,
         this_device_listed,
+        volume_percent,
         playback,
     }
 }
@@ -207,10 +214,17 @@ pub fn route(
     let command = match intent {
         Intent::SwitchTo(to) => return switch(to, state),
         Intent::SetVolume(percent) => {
-            return Some(match target {
-                Some(to) => Route::Send(Request::Volume { to, percent }),
-                None => Route::LocalVolume(percent),
-            })
+            return match target {
+                Some(to) if !state.device(&to).supports_volume => None,
+                Some(to) => Some(Route::Send(Request::Volume { to, percent })),
+                None => Some(match state.listed_this_device() {
+                    Some(device) if device.supports_volume => Route::Send(Request::Volume {
+                        to: device.id.clone(),
+                        percent,
+                    }),
+                    _ => Route::LocalVolume(percent),
+                }),
+            }
         }
         Intent::Play {
             context: Some(context),
@@ -424,6 +438,7 @@ mod tests {
         assert_eq!(view.current, CurrentDevice::ThisDevice);
         assert_eq!(view.others, [device("phone"), device("tv")]);
         assert!(view.this_device_listed);
+        assert_eq!(view.volume_percent, Some(40));
         assert_eq!(view.playback, None);
     }
 
@@ -432,9 +447,9 @@ mod tests {
         let view = view(&state(Some("phone")), true);
         assert_eq!(view.current, CurrentDevice::Other(device("phone")));
         assert_eq!(view.others, [device("tv")]);
+        assert_eq!(view.volume_percent, Some(40));
         let playing = view.playback.unwrap();
         assert_eq!(playing.track_id.as_deref(), Some("t1"));
-        assert_eq!(playing.volume_percent, Some(40));
     }
 
     #[test]
@@ -460,7 +475,40 @@ mod tests {
         );
         assert_eq!(
             route(Intent::SetVolume(20), &state(None)),
+            Some(Route::Send(Request::Volume {
+                to: "own".to_string(),
+                percent: 20
+            }))
+        );
+    }
+
+    #[test]
+    fn this_devices_volume_goes_through_the_provider_once_listed() {
+        let mut unlisted = state(None);
+        unlisted.this_device_id = None;
+        assert_eq!(
+            route(Intent::SetVolume(20), &unlisted),
             Some(Route::LocalVolume(20))
+        );
+        let mut fixed = state(None);
+        fixed.cluster.devices[0].supports_volume = false;
+        assert_eq!(
+            route(Intent::SetVolume(20), &fixed),
+            Some(Route::LocalVolume(20))
+        );
+    }
+
+    #[test]
+    fn volume_skips_a_device_that_cant_change_it() {
+        let mut fixed = state(Some("phone"));
+        fixed.cluster.devices[1].supports_volume = false;
+        assert_eq!(route(Intent::SetVolume(20), &fixed), None);
+        assert_eq!(
+            route(Intent::SetVolume(20), &state(Some("phone"))),
+            Some(Route::Send(Request::Volume {
+                to: "phone".to_string(),
+                percent: 20
+            }))
         );
     }
 

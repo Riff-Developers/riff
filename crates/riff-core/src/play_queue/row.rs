@@ -14,6 +14,7 @@ pub enum QueueSection {
     NowPlaying,
     Queued,
     Context(Option<String>),
+    Suggested,
 }
 
 #[derive(Clone, Debug, PartialEq)]

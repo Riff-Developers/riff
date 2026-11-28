@@ -22,6 +22,7 @@ use crate::app::{AppEvent, ProvidesApi};
 use riff_config::feature_flag::{is_enabled, FeatureFlag};
 
 const SKELETON_ROW_COUNT: usize = 10;
+const TRAILING_SKELETON_ROW_COUNT: usize = 3;
 
 const GTK_MAX_ROW_WIDGETS: u32 = 200;
 
@@ -177,6 +178,14 @@ pub trait TrackListModel: ProvidesApi {
 
     fn show_loading_skeleton(&self) -> bool {
         true
+    }
+
+    fn trailing_skeleton(&self) -> Option<String> {
+        None
+    }
+
+    fn is_loading(&self) -> bool {
+        false
     }
 
     fn actions_for(&self, _row: &SongModel, _song: &Track) -> Option<SimpleActionGroup> {
@@ -362,6 +371,8 @@ struct Projection {
     positions: Vec<Option<usize>>,
     wrappers: HashMap<(String, usize), glib::BoxedAnyObject>,
     hides_row: Option<RowFilter>,
+    trailing_skeleton: Option<Box<dyn Fn() -> Option<String>>>,
+    is_loading: Option<Box<dyn Fn() -> bool>>,
 }
 
 impl Projection {
@@ -412,7 +423,29 @@ impl Projection {
             entries.push((song.row_key(), entry, Some(i)));
         }
 
-        if self.show_skeleton && entries.is_empty() && !songs.is_complete() {
+        let trailing = self
+            .trailing_skeleton
+            .as_ref()
+            .and_then(|trailing| trailing());
+        if let Some(text) = trailing {
+            if groups.last() != Some(&Some(text.clone())) {
+                let header = ListEntry::Header {
+                    text: text.clone(),
+                    disc: false,
+                };
+                entries.push((format!("header {text}"), header, None));
+            }
+            for n in 0..TRAILING_SKELETON_ROW_COUNT {
+                let entry = ListEntry::Placeholder {
+                    disc_start: n == 0,
+                    disc_end: n == TRAILING_SKELETON_ROW_COUNT - 1,
+                };
+                entries.push(("placeholder".to_string(), entry, None));
+            }
+        }
+
+        let loading = self.is_loading.as_ref().is_some_and(|loading| loading());
+        if self.show_skeleton && entries.is_empty() && (!songs.is_complete() || loading) {
             for n in 0..SKELETON_ROW_COUNT {
                 let entry = ListEntry::Placeholder {
                     disc_start: n == 0,
@@ -459,11 +492,19 @@ where
 
         let store = gio::ListStore::new::<glib::Object>();
         let hides_model = Rc::downgrade(&model);
+        let trailing_model = Rc::downgrade(&model);
+        let loading_model = Rc::downgrade(&model);
         let projection = Rc::new(RefCell::new(Projection {
             show_disc_headers: model.show_disc_headers(),
             show_skeleton: model.show_loading_skeleton(),
             hides_row: Some(Box::new(move |row| {
                 hides_model.upgrade().is_some_and(|m| m.hides_row(row))
+            })),
+            trailing_skeleton: Some(Box::new(move || {
+                trailing_model.upgrade()?.trailing_skeleton()
+            })),
+            is_loading: Some(Box::new(move || {
+                loading_model.upgrade().is_some_and(|m| m.is_loading())
             })),
             ..Default::default()
         }));
@@ -1583,6 +1624,53 @@ mod tests {
         );
         assert_eq!(disc_edges(&store)[2], Some((false, true)));
         assert_eq!(disc_edges(&store)[4], Some((true, true)));
+    }
+
+    #[test]
+    fn test_projection_placeholders_while_a_complete_list_is_loading() {
+        let mut list_model = SongListModel::new(50);
+        list_model.replace_models(vec![]).commit();
+        let store = gio::ListStore::new::<glib::Object>();
+        let mut projection = Projection {
+            show_skeleton: true,
+            is_loading: Some(Box::new(|| true)),
+            ..Default::default()
+        };
+        projection.rebuild(&list_model, &store);
+        assert_eq!(store.n_items() as usize, SKELETON_ROW_COUNT);
+        assert!((0..store.n_items()).all(|i| is_placeholder(&store, i)));
+    }
+
+    #[test]
+    fn test_projection_trailing_skeleton_gets_its_own_section() {
+        let mut list_model = SongListModel::new(50);
+        let song = SongModel::new_keyed(crate::app::models::make_track("a"), "key0".into());
+        song.set_group(Some("Album".to_string()));
+        list_model.replace_models(vec![song]).commit();
+        let store = gio::ListStore::new::<glib::Object>();
+
+        for (trailing, header) in [("Next Up", true), ("Album", false)] {
+            let mut projection = Projection {
+                trailing_skeleton: Some(Box::new(move || Some(trailing.to_string()))),
+                ..Default::default()
+            };
+            projection.rebuild(&list_model, &store);
+            let skeleton_start = if header { 3 } else { 2 };
+            assert_eq!(
+                store.n_items() as usize,
+                skeleton_start + TRAILING_SKELETON_ROW_COUNT
+            );
+            if header {
+                assert!(
+                    entry_at(&store, 2)
+                        == ListEntry::Header {
+                            text: "Next Up".to_string(),
+                            disc: false
+                        }
+                );
+            }
+            assert!((skeleton_start as u32..store.n_items()).all(|i| is_placeholder(&store, i)));
+        }
     }
 
     /// Action names of each section of `menu`, in order.

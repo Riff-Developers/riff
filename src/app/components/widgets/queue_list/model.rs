@@ -2,10 +2,11 @@ use gettextrs::gettext;
 use gio::prelude::*;
 use gio::SimpleActionGroup;
 use libadwaita::prelude::*;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::ops::Deref;
 use std::rc::Rc;
+use std::time::Instant;
 
 use crate::app::components::{
     build_song_menu, labels, DetailsPageModel, GroupButton, QueueMenuEntry, SongActions,
@@ -27,6 +28,7 @@ pub struct QueueListModel {
     view: SongListModel,
     models: RefCell<HashMap<EntryKey, SongModel>>,
     dragged: RefCell<Option<String>>,
+    wait_over_at: Cell<Option<Instant>>,
 }
 
 fn section_label(section: &QueueSection) -> Option<String> {
@@ -34,7 +36,9 @@ fn section_label(section: &QueueSection) -> Option<String> {
         QueueSection::NowPlaying => Some(labels::QUEUE_NOW_PLAYING.clone()),
         QueueSection::Queued => Some(labels::QUEUE_NEXT_IN_QUEUE.clone()),
         QueueSection::Context(Some(name)) => Some(labels::queue_context_label(name)),
-        QueueSection::Context(None) => Some(labels::QUEUE_NEXT_UP.clone()),
+        QueueSection::Context(None) | QueueSection::Suggested => {
+            Some(labels::QUEUE_NEXT_UP.clone())
+        }
     }
 }
 
@@ -46,6 +50,7 @@ impl QueueListModel {
             view: SongListModel::new(PAGE_SIZE as u32),
             models: RefCell::new(HashMap::new()),
             dragged: RefCell::new(None),
+            wait_over_at: Cell::new(None),
         };
         model.sync_rows();
         model
@@ -84,8 +89,17 @@ impl QueueListModel {
             .collect();
         let listed: HashSet<EntryKey> = queue.queue_rows().iter().map(|row| row.key).collect();
         models.retain(|key, _| listed.contains(key));
+        let awaited = queue.awaited_suggestions();
         drop(queue);
         self.view.clone().replace_models(songs).commit();
+        if let Some(deadline) = awaited.filter(|d| self.wait_over_at.get() != Some(*d)) {
+            self.wait_over_at.set(Some(deadline));
+            let dispatcher = self.base.dispatcher.clone();
+            glib::timeout_add_local_once(
+                deadline.saturating_duration_since(Instant::now()),
+                move || dispatcher.dispatch(PlaybackAction::SuggestionWaitOver.into()),
+            );
+        }
     }
 
     fn queue(&self) -> impl Deref<Target = PlaybackState> + '_ {
@@ -221,6 +235,12 @@ impl TrackListModel for QueueListModel {
         self.queue().current_song_id()
     }
 
+    fn trailing_skeleton(&self) -> Option<String> {
+        self.queue()
+            .awaited_suggestions()
+            .map(|_| labels::QUEUE_NEXT_UP.clone())
+    }
+
     fn hides_row(&self, row: &SongModel) -> bool {
         !self.show_now_playing && row.group().as_deref() == Some(labels::QUEUE_NOW_PLAYING.as_str())
     }
@@ -239,8 +259,8 @@ impl TrackListModel for QueueListModel {
         true
     }
 
-    fn show_loading_skeleton(&self) -> bool {
-        false
+    fn is_loading(&self) -> bool {
+        self.queue().is_loading_rows()
     }
 
     fn deselect_song(&self, key: &str) {

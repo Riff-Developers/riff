@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 20:44-0800\n"
+"POT-Creation-Date: 2026-11-28 13:39-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,9 +73,7 @@ msgid "Remove from Playlist"
 msgstr ""
 
 #. translators: Name of the user's saved tracks, as the source of what's playing (e.g. "Next from: Saved Tracks").
-#. translators: This is a navigation panel entry to browse to saved tracks.
 #: src/app/components/labels.rs:26
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
 msgid "Saved Tracks"
 msgstr ""
 
@@ -210,7 +208,6 @@ msgstr ""
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
 #: src/app/components/labels.rs:98 src/app/components/labels.rs:192
-#: src/app/components/pages/settings/settings.blp:178
 msgid "Album"
 msgstr ""
 
@@ -334,12 +331,12 @@ msgid "The playlist's cover could not be uploaded."
 msgstr ""
 
 #. translators: This notification is shown when Spotify throttles requests.
-#: src/app/components/mod.rs:202
+#: src/app/components/mod.rs:201
 msgid "Rate limited by Spotify. Please wait a moment and try again."
 msgstr ""
 
 #. translators: This notification is the default message for unhandled errors. Logs refer to console output.
-#: src/app/components/mod.rs:213
+#: src/app/components/mod.rs:212
 msgid "An error occured. Check logs for details!"
 msgstr ""
 
@@ -373,7 +370,7 @@ msgstr ""
 #. translators: Title of the queue, listing what plays next, when it's shown beside the content.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
 #: src/app/components/pages/queue/component.rs:57
-#: src/app/components/shell/playback/playback_widget.blp:140
+#: src/app/components/shell/playback/playback_widget.blp:139
 msgid "Queue"
 msgstr ""
 
@@ -456,7 +453,7 @@ msgstr ""
 #. Translators: Button label. Exits selection mode.
 #. translators: Button of a dialog asking to confirm something that cannot be undone: leaves things as they are.
 #: src/app/components/shell/clipboard_import/mod.rs:108
-#: src/app/components/widgets/queue_list/model.rs:332
+#: src/app/components/widgets/queue_list/model.rs:351
 #: src/app/components/pages/queue/queue_page.blp:19
 #: src/app/components/shell/headerbar/headerbar.blp:116
 #: src/app/components/shell/utility_panel/utility_panel.blp:52
@@ -468,40 +465,40 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:116
+#: src/app/components/shell/device_selector/widget.rs:104
 msgid "Phone"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:117
+#: src/app/components/shell/device_selector/widget.rs:105
 msgid "Computer"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:118
+#: src/app/components/shell/device_selector/widget.rs:106
 msgid "Speaker"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:119
+#: src/app/components/shell/device_selector/widget.rs:107
 msgid "TV"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:120
+#: src/app/components/shell/device_selector/widget.rs:108
 msgid "Device"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:126
-#: src/app/components/shell/device_selector/widget.rs:214
+#: src/app/components/shell/device_selector/widget.rs:114
+#: src/app/components/shell/device_selector/widget.rs:168
 #: src/app/components/shell/device_selector/device_selector.blp:58
 msgid "This Device"
 msgstr ""
 
 #. translators: Tooltip of the device button while another device plays. {} is its name.
-#: src/app/components/shell/device_selector/widget.rs:232
+#: src/app/components/shell/device_selector/widget.rs:186
 #, rust-format
 msgid "Playing on {}"
 msgstr ""
 
 #. Translators: Tooltip of the button that picks the device music plays on.
-#: src/app/components/shell/device_selector/widget.rs:236
+#: src/app/components/shell/device_selector/widget.rs:190
 #: src/app/components/shell/device_selector/device_selector.blp:5
 msgid "Connect to a Device"
 msgstr ""
@@ -509,8 +506,9 @@ msgstr ""
 #. translators: This is a navigation panel entry to browse to saved albums.
 #: src/app/components/shell/navigation/factory.rs:55
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:148
-msgid "Library"
+#: src/app/models/card_enums.rs:173
+#: src/app/components/pages/shortcuts/shortcuts.blp:89
+msgid "Albums"
 msgstr ""
 
 #. translators: This is a navigation panel entry that marks that the entries below are playlists.
@@ -527,23 +525,23 @@ msgstr ""
 msgid "Artists"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:52
+#: src/app/components/shell/navigation_panel/model.rs:51
 msgid "Unnamed Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:284
+#: src/app/components/shell/navigation_panel/model.rs:280
 msgid "Pinned Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:285
+#: src/app/components/shell/navigation_panel/model.rs:281
 msgid "Pinned Album"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:286
+#: src/app/components/shell/navigation_panel/model.rs:282
 msgid "Pinned Artist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:287
+#: src/app/components/shell/navigation_panel/model.rs:283
 msgid "Pinned Track"
 msgstr ""
 
@@ -553,12 +551,24 @@ msgstr ""
 msgid "New Playlist"
 msgstr ""
 
+#. translators: This is a navigation panel entry to browse to saved tracks.
+#. Translators: This refers to a number of tracks
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
+#: src/app/components/pages/details_album/release_details.blp:56
+#: src/app/components/pages/shortcuts/shortcuts.blp:99
+msgid "Tracks"
+msgstr ""
+
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:130
 msgid "All Playlists"
 msgstr ""
 
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:139
 msgid "Pinned"
+msgstr ""
+
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:148
+msgid "Library"
 msgstr ""
 
 #. translators: Shown in a toast after closing settings when a changed setting needs an app restart.
@@ -631,19 +641,19 @@ msgid "Add to Library"
 msgstr ""
 
 #. translators: Title of the dialog asking to confirm clearing the play queue, from its trash button.
-#: src/app/components/widgets/queue_list/model.rs:327
+#: src/app/components/widgets/queue_list/model.rs:346
 msgid "Clear the Queue?"
 msgstr ""
 
 #. translators: Body of the dialog asking to confirm clearing the play queue.
-#: src/app/components/widgets/queue_list/model.rs:329
+#: src/app/components/widgets/queue_list/model.rs:348
 msgid "All tracks added to the queue will be removed."
 msgstr ""
 
 #. translators: Button of the dialog asking to confirm clearing the play queue: clears it.
 #. Translators: Label for the button that clears the cache
-#: src/app/components/widgets/queue_list/model.rs:334
-#: src/app/components/pages/settings/settings.blp:359
+#: src/app/components/widgets/queue_list/model.rs:353
+#: src/app/components/pages/settings/settings.blp:264
 msgid "Clear"
 msgstr ""
 
@@ -689,11 +699,6 @@ msgstr ""
 msgid "Popularity"
 msgstr ""
 
-#: src/app/models/card_enums.rs:173
-#: src/app/components/pages/shortcuts/shortcuts.blp:89
-msgid "Albums"
-msgstr ""
-
 #: src/app/models/card_enums.rs:174
 msgid "Singles"
 msgstr ""
@@ -706,15 +711,15 @@ msgstr ""
 msgid "Compilations"
 msgstr ""
 
-#: src/app/player_events.rs:30
+#: src/app/player_events.rs:29
 msgid "Playback is Temporarily Unavailable"
 msgstr ""
 
-#: src/app/player_events.rs:45
+#: src/app/player_events.rs:43
 msgid "Soloist stops working today, and an update couldn’t be downloaded"
 msgstr ""
 
-#: src/app/player_events.rs:48
+#: src/app/player_events.rs:46
 #, rust-format
 msgid "Soloist stops working in {} day, and an update couldn’t be downloaded"
 msgid_plural ""
@@ -742,155 +747,198 @@ msgstr ""
 msgid "Released"
 msgstr ""
 
-#. Translators: This refers to a number of tracks
-#: src/app/components/pages/details_album/release_details.blp:56
-#: src/app/components/pages/shortcuts/shortcuts.blp:99
-msgid "Tracks"
-msgstr ""
-
 #: src/app/components/pages/details_album/release_details.blp:65
 msgid "Copyright"
 msgstr ""
 
 #. Translators: Tooltip of the button that goes back to choosing how to log in
 #. Translators: Tooltip for the header bar button that navigates back.
-#: src/app/components/pages/login/login.blp:21
+#: src/app/components/pages/login/login.blp:22
 #: src/app/components/shell/headerbar/headerbar.blp:52
 msgid "Back"
 msgstr ""
 
 #. Translators: Tooltip of the button that opens the About dialog
-#: src/app/components/pages/login/login.blp:32 src/window.blp:289
+#: src/app/components/pages/login/login.blp:33 src/window.blp:289
 msgid "About Riff"
 msgstr ""
 
 #. Translators: Read out while the app starts
-#: src/app/components/pages/login/login.blp:60
+#: src/app/components/pages/login/login.blp:61
 msgid "Loading"
 msgstr ""
 
-#: src/app/components/pages/login/login.blp:91
+#: src/app/components/pages/login/login.blp:93
 msgid "Welcome to Riff"
 msgstr ""
 
 #. Translators: Premium requirement notice shown on the login page.
-#: src/app/components/pages/login/login.blp:111
+#: src/app/components/pages/login/login.blp:113
 msgid "A Spotify Premium subscription is required."
 msgstr ""
 
 #. Translators: Log in button label. Soloist is the name of the service's own player that plays on this computer.
-#: src/app/components/pages/login/login.blp:123
+#: src/app/components/pages/login/login.blp:125
 msgid "Log In with Soloist"
 msgstr ""
 
 #. Translators: Log in button label. Librespot is the name of the open-source player that plays on this computer.
-#: src/app/components/pages/login/login.blp:129
+#: src/app/components/pages/login/login.blp:131
 msgid "Log In with Librespot"
 msgstr ""
 
+#. Translators: Button that opens the sign-in page in the browser
+#: src/app/components/pages/login/login.blp:185
+#: src/app/components/pages/login/login.blp:235
+#: src/app/components/pages/login/login.blp:288
+msgid "Continue"
+msgstr ""
+
 #. Translators: Title of the page that signs in through the browser
-#: src/app/components/pages/login/login.blp:152
+#: src/app/components/pages/login/login.blp:207
 msgid "Authentication"
 msgstr ""
 
-#: src/app/components/pages/login/login.blp:158
+#: src/app/components/pages/login/login.blp:213
 msgid "Click the button below and follow the steps in your browser"
 msgstr ""
 
 #. Translators: Tooltip of the button that opens the sign-in page
-#: src/app/components/pages/login/login.blp:171
+#: src/app/components/pages/login/login.blp:226
 msgid "Opens in your browser"
 msgstr ""
 
-#. Translators: Button that opens the sign-in page in the browser
-#: src/app/components/pages/login/login.blp:180
-#: src/app/components/pages/login/login.blp:233
-msgid "Continue"
-msgstr ""
-
-#: src/app/components/pages/login/login.blp:206
+#: src/app/components/pages/login/login.blp:261
 msgid "Your API Key"
 msgstr ""
 
-#: src/app/components/pages/login/login.blp:228
+#: src/app/components/pages/login/login.blp:283
 msgid "API key"
 msgstr ""
 
 #. Translators: Tab showing how it's done in the app on a computer
-#: src/app/components/pages/login/login.blp:301
-#: src/app/components/pages/login/login.rs:139
+#: src/app/components/pages/login/login.blp:356
+#: src/app/components/pages/login/login.rs:153
 msgid "Desktop"
 msgstr ""
 
 #. Translators: Tooltip of the button that shows the setup video larger
-#: src/app/components/pages/login/login.blp:318
-#: src/app/components/pages/login/login.blp:346
+#: src/app/components/pages/login/login.blp:373
+#: src/app/components/pages/login/login.blp:401
 msgid "Expand"
 msgstr ""
 
 #. Translators: Tab showing how it's done in the app on a phone
-#: src/app/components/pages/login/login.blp:329
-#: src/app/components/pages/login/login.rs:144
+#: src/app/components/pages/login/login.blp:384
+#: src/app/components/pages/login/login.rs:158
 msgid "Mobile"
 msgstr ""
 
 #. Translators: Opens a bug report on the project's tracker
-#: src/app/components/pages/login/login.blp:358
+#: src/app/components/pages/login/login.blp:413
 msgid "Report a Bug"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:248
+#: src/app/components/pages/login/login.rs:294
 msgid ""
 "That doesn’t look like an API key. Copy it with the copy button next to the "
 "key"
 msgstr ""
 
 #. Translators: Shown when a non-premium account is detected.
-#: src/app/components/pages/login/login.rs:421
+#: src/app/components/pages/login/login.rs:448
 msgid "Your account does not have a Spotify Premium subscription"
 msgstr ""
 
 #. Translators: Shown when login fails. Browser extensions such
 #. as ad or privacy blockers can break the login page.
-#: src/app/components/pages/login/login.rs:426
+#: src/app/components/pages/login/login.rs:453
 msgid ""
 "Login failed. Please check your connection and browser extensions before "
 "trying again"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:498
+#: src/app/components/pages/login/login.rs:516
 #, rust-format
 msgid ""
 "Soloist requires an API key from your account. <a href=\"{}\">Please create "
 "a key</a> and paste it below."
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:510
+#: src/app/components/pages/login/login.rs:528
 msgid ""
 "That key didn’t work. Check that you copied the whole key, or create a new "
 "one"
 msgstr ""
 
+#: src/app/components/pages/login/login.rs:660
+msgid ""
+"Soloist is Spotify’s official player for Linux, and the recommended choice "
+"for Riff. Riff will download and manage Soloist for you."
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:663
+msgid "Works with any Spotify Premium account"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:664
+msgid "Lossless audio, up to 24-bit/44.1 kHz"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:665
+msgid "Only supports PipeWire or PulseAudio"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:666
+msgid "Some settings can only be changed in the official app"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:672
+msgid ""
+"Librespot is an open-source Spotify player made by the community, and the "
+"legacy choice for Riff."
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:675
+msgid "Unsupported on most Spotify accounts"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:676
+msgid "No lossless audio"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:677
+msgid "Requires no additional binary or setup"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:678
+msgid "Supports PulseAudio, PipeWire, ALSA, and advanced audio controls"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:683
+#, rust-format
+msgid "Spotify via {}"
+msgstr ""
+
 #. Translators: Shown while the player is downloaded. Soloist is
 #. its name and isn't translated.
-#: src/app/components/pages/login/login.rs:655
+#: src/app/components/pages/login/login.rs:703
 msgid "Downloading Soloist"
 msgstr ""
 
 #. Translators: Shown while a newer player is downloaded for one
 #. that stopped working. Soloist is its name and isn't translated.
-#: src/app/components/pages/login/login.rs:665
+#: src/app/components/pages/login/login.rs:713
 msgid "Updating Soloist"
 msgstr ""
 
 #. Translators: Shown while the player waits to be picked as a
-#. device in another app, which signs it in. Soloist is its
-#. name and isn't translated.
-#: src/app/components/pages/login/login.rs:680
+#. device in another app, which signs it in.
+#: src/app/components/pages/login/login.rs:727
 msgid "Setup Soloist"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:684
+#: src/app/components/pages/login/login.rs:731
 #, rust-format
 msgid ""
 "In the official app on your phone or computer, choose “{}” as the device to "
@@ -898,25 +946,17 @@ msgid ""
 msgstr ""
 
 #. Translators: Soloist is the player's name and isn't translated
-#: src/app/components/pages/login/login.rs:691
+#: src/app/components/pages/login/login.rs:738
 msgid "Soloist Isn’t Available"
 msgstr ""
 
-#. / Why it can't be used, on its page while signing in and in a toast once
-
-#. / the app is open.
-
 #. Translators: Soloist is the player's name and isn't translated
-#: src/app/components/pages/login/login.rs:705
+#: src/app/components/pages/login/login.rs:750
 msgid "Soloist couldn’t be downloaded or set up on this computer."
 msgstr ""
 
-#. / Told in a toast once the app is open, when a build that stopped working
-
-#. / is replaced.
-
 #. Translators: Soloist is the player's name and isn't translated
-#: src/app/components/pages/login/login.rs:712
+#: src/app/components/pages/login/login.rs:755
 msgid "Soloist needs an update. Downloading it now…"
 msgstr ""
 
@@ -1230,158 +1270,78 @@ msgid ""
 "Mix left and right channels together so both speakers play the same audio"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:162
-msgid "Normalisation"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:163
-msgid "Adjust volume levels between tracks for consistent loudness"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:166
+#: src/app/components/pages/settings/settings.blp:160
 msgid "Enable Normalisation"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:167
+#: src/app/components/pages/settings/settings.blp:161
 msgid "Automatically adjust volume between tracks"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:171
-msgid "Normalisation Type"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:172
-msgid "How gain values are selected"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:176
-msgid "Auto"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:177
-msgid "Track"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:184
-msgid "Normalisation Method"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:185
-msgid "Basic clips peaks, Dynamic uses a limiter"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:189
-msgid "Dynamic"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:190
-msgid "Basic"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:196
-msgid "Pre-gain (dB)"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:197
-msgid "Additional gain applied before normalisation"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:209
-msgid "Threshold (dBFS)"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:210
-msgid "Ceiling for dynamic normalisation"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:222
-msgid "Attack (ms)"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:223
-msgid "How quickly the limiter reacts to peaks"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:235
-msgid "Release (ms)"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:236
-msgid "How quickly the limiter recovers after peaks"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:248
-msgid "Knee (dB)"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:249
-msgid "Width of the soft knee for the limiter"
-msgstr ""
-
 #. Translators: Header for a group of preference items regarding network
-#: src/app/components/pages/settings/settings.blp:270
+#: src/app/components/pages/settings/settings.blp:175
 msgid "Network"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:275
+#: src/app/components/pages/settings/settings.blp:180
 msgid "Access Point Port"
 msgstr ""
 
 #. Translators: Longer description for an item (Access Point Port) in preferences
-#: src/app/components/pages/settings/settings.blp:279
+#: src/app/components/pages/settings/settings.blp:184
 msgid ""
 "Port used for connections to Spotify’s Access Point. Set to 0 if any port is "
 "fine."
 msgstr ""
 
 #. Translators: Header for a group of preference items regarding data caching
-#: src/app/components/pages/settings/settings.blp:290
+#: src/app/components/pages/settings/settings.blp:195
 msgid "Caching"
 msgstr ""
 
 #. Translators: Description under the Caching preferences header
-#: src/app/components/pages/settings/settings.blp:294
+#: src/app/components/pages/settings/settings.blp:199
 msgid "Control how Riff caches data locally."
 msgstr ""
 
 #. Translators: Title for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:299
+#: src/app/components/pages/settings/settings.blp:204
 msgid "Memory Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:303
+#: src/app/components/pages/settings/settings.blp:208
 msgid "Maximum memory allocated for caching data while Riff is running."
 msgstr ""
 
 #. Translators: Title for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:316
+#: src/app/components/pages/settings/settings.blp:221
 msgid "Disk Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:320
+#: src/app/components/pages/settings/settings.blp:225
 msgid "Maximum disk space allocated for caching data between sessions."
 msgstr ""
 
 #. Translators: Title for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:333
+#: src/app/components/pages/settings/settings.blp:238
 msgid "Audio Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:337
+#: src/app/components/pages/settings/settings.blp:242
 msgid "Maximum disk space allocated for caching downloaded audio."
 msgstr ""
 
 #. Translators: Title for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:350
+#: src/app/components/pages/settings/settings.blp:255
 msgid "Clear Cache"
 msgstr ""
 
 #. Translators: Description for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:354
+#: src/app/components/pages/settings/settings.blp:259
 msgid "Remove all cached data and images stored on disk"
 msgstr ""
 
@@ -1461,18 +1421,13 @@ msgstr ""
 msgid "Listening On"
 msgstr ""
 
-#. Translators: Accessible name of the volume slider of the device music plays on.
-#: src/app/components/shell/device_selector/device_selector.blp:92
-msgid "Device Volume"
-msgstr ""
-
 #. Translators: Heading above the devices music can be moved to.
-#: src/app/components/shell/device_selector/device_selector.blp:115
+#: src/app/components/shell/device_selector/device_selector.blp:93
 msgid "Select Another Device"
 msgstr ""
 
-#: src/app/components/shell/device_selector/device_selector.blp:137
-msgid "No other devices found. Open the app on another device to see it here."
+#: src/app/components/shell/device_selector/device_selector.blp:115
+msgid "No other devices found"
 msgstr ""
 
 #. Translators: Tooltip for the header bar button that navigates forward.
@@ -1488,14 +1443,14 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/app/components/shell/playback/playback_widget.blp:201
+#: src/app/components/shell/playback/playback_widget.blp:203
 msgid "Volume"
 msgstr ""
 
 #. Translators: tooltip of the button picking the cover image of a new playlist
 #. translators: Title of the dialog picking a playlist's cover.
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:30
-#: src/app/components/widgets/playlist_dialog/widget.rs:258
+#: src/app/components/widgets/playlist_dialog/widget.rs:256
 msgid "Choose Cover"
 msgstr ""
 
@@ -1602,41 +1557,41 @@ msgid "Delete"
 msgstr ""
 
 #. translators: Title of the dialog editing the details of a playlist.
-#: src/app/components/widgets/playlist_dialog/widget.rs:172
+#: src/app/components/widgets/playlist_dialog/widget.rs:170
 msgid "Edit Playlist Details"
 msgstr ""
 
 #. translators: Button of the dialog editing the details of a playlist: saves them.
-#: src/app/components/widgets/playlist_dialog/widget.rs:174
+#: src/app/components/widgets/playlist_dialog/widget.rs:172
 msgid "Save"
 msgstr ""
 
 #. translators: Shown in the dialog editing the details of a playlist when saving them failed.
-#: src/app/components/widgets/playlist_dialog/widget.rs:177
+#: src/app/components/widgets/playlist_dialog/widget.rs:175
 msgid "The playlist could not be saved."
 msgstr ""
 
 #. translators: Name of the file filter of the dialog picking a playlist's cover.
-#: src/app/components/widgets/playlist_dialog/widget.rs:250
+#: src/app/components/widgets/playlist_dialog/widget.rs:248
 msgid "Images"
 msgstr ""
 
 #. translators: Shown when a playback control can't reach the account's other devices.
-#: src/app/state/app_state.rs:201
+#: src/app/state/app_state.rs:194
 msgid "Not connected to your other devices"
 msgstr ""
 
 #. translators: Shown when the device playing didn't respond to a playback control.
-#: src/app/state/app_state.rs:203
+#: src/app/state/app_state.rs:196
 msgid "The device didn't respond"
 msgstr ""
 
 #. translators: Shown when the device playing turned down a playback control, e.g. skipping where it can't.
-#: src/app/state/app_state.rs:205
+#: src/app/state/app_state.rs:198
 msgid "The device can't do that right now"
 msgstr ""
 
 #. translators: Shown when playback can't move to this app yet, as other devices can't see it.
-#: src/app/state/app_state.rs:207
+#: src/app/state/app_state.rs:200
 msgid "This device isn't ready to play yet"
 msgstr ""

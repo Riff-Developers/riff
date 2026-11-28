@@ -78,6 +78,7 @@ pub struct RemotePlayback {
 pub struct QueueEntry {
     pub track_id: Option<String>,
     pub queued: bool,
+    pub suggested: bool,
     pub(crate) wire: serde_json::Value,
 }
 
@@ -86,6 +87,7 @@ impl QueueEntry {
         Self {
             track_id: Some(track_id.to_string()),
             queued,
+            suggested: false,
             wire: serde_json::Value::String(key),
         }
     }
@@ -99,6 +101,7 @@ impl QueueEntry {
         Self {
             track_id: track_id.map(str::to_string),
             queued,
+            suggested: false,
             wire: serde_json::Value::String(track_id.unwrap_or("hidden").to_string()),
         }
     }

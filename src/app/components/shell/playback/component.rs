@@ -40,6 +40,10 @@ impl PlaybackModel {
         self.state().playback.is_playing()
     }
 
+    fn controls_volume(&self) -> bool {
+        self.state().playback.device_list().controls_volume()
+    }
+
     fn is_shuffled(&self) -> bool {
         self.state().playback.is_shuffled()
     }
@@ -219,6 +223,9 @@ impl EventListener for PlaybackControl {
             ) {
                 self.update_queue_bar();
             }
+        }
+        if event.devices().is_some() {
+            self.widget.set_volume_enabled(self.model.controls_volume());
         }
         match event {
             _ if event.queue_changed() => self.update_queue_bar(),

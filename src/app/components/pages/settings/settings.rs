@@ -2,7 +2,7 @@ use crate::app::components::EventListener;
 use crate::app::AppEvent;
 use riff_config::feature_flag::FeatureFlag;
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use gtk::prelude::*;
@@ -26,8 +26,6 @@ const CHOICES: &[(Setting, &[&str])] = &[
         &["s16", "s24", "s24_3", "s32", "f32", "f64"],
     ),
     (Setting::VolumeCurve, &["log", "linear", "cubic"]),
-    (Setting::NormalisationType, &["auto", "track", "album"]),
-    (Setting::NormalisationMethod, &["dynamic", "basic"]),
 ];
 
 #[derive(Debug)]
@@ -126,31 +124,7 @@ mod imp {
         pub audio_format: TemplateChild<libadwaita::ComboRow>,
 
         #[template_child]
-        pub normalisation_group: TemplateChild<libadwaita::PreferencesGroup>,
-
-        #[template_child]
         pub normalisation_switch: TemplateChild<libadwaita::SwitchRow>,
-
-        #[template_child]
-        pub normalisation_type: TemplateChild<libadwaita::ComboRow>,
-
-        #[template_child]
-        pub normalisation_method: TemplateChild<libadwaita::ComboRow>,
-
-        #[template_child]
-        pub normalisation_pregain: TemplateChild<libadwaita::SpinRow>,
-
-        #[template_child]
-        pub normalisation_threshold: TemplateChild<libadwaita::SpinRow>,
-
-        #[template_child]
-        pub normalisation_attack: TemplateChild<libadwaita::SpinRow>,
-
-        #[template_child]
-        pub normalisation_release: TemplateChild<libadwaita::SpinRow>,
-
-        #[template_child]
-        pub normalisation_knee: TemplateChild<libadwaita::SpinRow>,
 
         #[template_child]
         pub equalizer: TemplateChild<EqualizerWidget>,
@@ -176,7 +150,6 @@ mod imp {
         pub support: RefCell<SettingsSupport>,
         pub choices: RefCell<Vec<ChoiceRow>>,
         pub numbers: RefCell<Vec<NumberRow>>,
-        pub watcher: OnceCell<SettingsStore>,
     }
 
     #[glib::object_subclass]
@@ -247,9 +220,6 @@ impl SettingsDialog {
             number.apply(&SettingsSupport::none(), &settings);
             widget.numbers.borrow_mut().push(number);
         };
-        let bind_double_adjustment = |setting: Setting, adjustment: &gtk::Adjustment| {
-            bind_adjustment(setting, adjustment, false)
-        };
         let bind_uint_adjustment = |setting: Setting, adjustment: &gtk::Adjustment| {
             bind_adjustment(setting, adjustment, true)
         };
@@ -289,51 +259,6 @@ impl SettingsDialog {
         settings
             .bind(Setting::Normalisation, normalisation_switch, "active")
             .build();
-
-        let normalisation_pregain = widget
-            .normalisation_pregain
-            .downcast_ref::<libadwaita::SpinRow>()
-            .unwrap();
-        bind_double_adjustment(
-            Setting::NormalisationPregainDb,
-            &normalisation_pregain.adjustment(),
-        );
-
-        let normalisation_threshold = widget
-            .normalisation_threshold
-            .downcast_ref::<libadwaita::SpinRow>()
-            .unwrap();
-        bind_double_adjustment(
-            Setting::NormalisationThresholdDbfs,
-            &normalisation_threshold.adjustment(),
-        );
-
-        let normalisation_attack = widget
-            .normalisation_attack
-            .downcast_ref::<libadwaita::SpinRow>()
-            .unwrap();
-        bind_double_adjustment(
-            Setting::NormalisationAttackMs,
-            &normalisation_attack.adjustment(),
-        );
-
-        let normalisation_release = widget
-            .normalisation_release
-            .downcast_ref::<libadwaita::SpinRow>()
-            .unwrap();
-        bind_double_adjustment(
-            Setting::NormalisationReleaseMs,
-            &normalisation_release.adjustment(),
-        );
-
-        let normalisation_knee = widget
-            .normalisation_knee
-            .downcast_ref::<libadwaita::SpinRow>()
-            .unwrap();
-        bind_double_adjustment(
-            Setting::NormalisationKneeDb,
-            &normalisation_knee.adjustment(),
-        );
 
         let theme = widget.theme.downcast_ref::<libadwaita::ComboRow>().unwrap();
         settings
@@ -462,8 +387,6 @@ impl SettingsDialog {
                 Setting::AudioBackend => &widget.audio_backend,
                 Setting::AudioFormat => &widget.audio_format,
                 Setting::VolumeCurve => &widget.volume_curve,
-                Setting::NormalisationType => &widget.normalisation_type,
-                Setting::NormalisationMethod => &widget.normalisation_method,
                 _ => unreachable!("{:?} has no choice row", setting),
             };
             ChoiceRow::new(setting, row, values)
@@ -507,34 +430,6 @@ impl SettingsDialog {
             (
                 &[Setting::Normalisation],
                 widget.normalisation_switch.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationType],
-                widget.normalisation_type.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationMethod],
-                widget.normalisation_method.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationPregainDb],
-                widget.normalisation_pregain.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationThresholdDbfs],
-                widget.normalisation_threshold.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationAttackMs],
-                widget.normalisation_attack.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationReleaseMs],
-                widget.normalisation_release.get().upcast(),
-            ),
-            (
-                &[Setting::NormalisationKneeDb],
-                widget.normalisation_knee.get().upcast(),
             ),
             (&Setting::EQ_BANDS, widget.equalizer.get().upcast()),
             (&[Setting::Pan], widget.pan.get().upcast()),
@@ -596,11 +491,6 @@ impl SettingsDialog {
         widget
             .network_group
             .set_visible(has_rows(&widget.network_group));
-        let normalisation = &widget.normalisation_group;
-        normalisation.set_visible(
-            riff_config::feature_flag::is_enabled(FeatureFlag::Normalisation)
-                && has_rows(normalisation),
-        );
     }
 
     /// Updates what's shown when the backend or a feature flag changes.
@@ -612,17 +502,6 @@ impl SettingsDialog {
                 dialog.refresh_visibility();
             }
         });
-
-        let store = SettingsStore::new();
-        let dialog = self.downgrade();
-        store.watch(move |changed| {
-            if changed.contains(FeatureFlag::Normalisation.setting()) {
-                if let Some(dialog) = dialog.upgrade() {
-                    dialog.refresh_visibility();
-                }
-            }
-        });
-        let _ = widget.watcher.set(store);
     }
 
     fn connect_theme_select(&self) {

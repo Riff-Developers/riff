@@ -35,12 +35,10 @@ impl DeviceList {
         }
     }
 
-    pub fn current_volume(&self) -> Option<u8> {
+    pub fn controls_volume(&self) -> bool {
         match &self.current {
-            DeviceEntry::Other(device) if device.supports_volume => {
-                Some(device.volume_percent.unwrap_or(0))
-            }
-            _ => None,
+            DeviceEntry::ThisDevice => true,
+            DeviceEntry::Other(device) => device.supports_volume,
         }
     }
 }
@@ -70,7 +68,7 @@ mod tests {
         let list = DeviceList::from_view(&view);
         assert_eq!(list.current, DeviceEntry::ThisDevice);
         assert_eq!(list.others, [DeviceEntry::Other(device("phone", None))]);
-        assert_eq!(list.current_volume(), None);
+        assert!(list.controls_volume());
     }
 
     #[test]
@@ -83,7 +81,7 @@ mod tests {
         };
         let list = DeviceList::from_view(&view);
         assert_eq!(list.current, DeviceEntry::Other(device("phone", Some(30))));
-        assert_eq!(list.current_volume(), Some(30));
+        assert!(list.controls_volume());
         assert_eq!(
             list.others,
             [
@@ -91,5 +89,18 @@ mod tests {
                 DeviceEntry::Other(device("tv", None))
             ]
         );
+    }
+
+    #[test]
+    fn a_device_without_volume_cant_have_it_changed() {
+        let mut fixed = device("phone", Some(30));
+        fixed.supports_volume = false;
+        let view = PlaybackView {
+            online: true,
+            current: CurrentDevice::Other(fixed),
+            ..Default::default()
+        };
+        let list = DeviceList::from_view(&view);
+        assert!(!list.controls_volume());
     }
 }

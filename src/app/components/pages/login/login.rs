@@ -49,6 +49,20 @@ mod imp {
         pub login_with_soloist_button: TemplateChild<gtk::Button>,
 
         #[template_child]
+        pub info_title: TemplateChild<gtk::Label>,
+
+        #[template_child]
+        pub info_body: TemplateChild<gtk::Label>,
+
+        #[template_child]
+        pub info_points: TemplateChild<gtk::Label>,
+
+        #[template_child]
+        pub info_continue_button: TemplateChild<gtk::Button>,
+
+        pub chosen_engine: Cell<Option<Engine>>,
+
+        #[template_child]
         pub toast_overlay: TemplateChild<libadwaita::ToastOverlay>,
 
         #[template_child]
@@ -215,14 +229,48 @@ impl LoginWindow {
     where
         F: Fn(Engine) + 'static,
     {
-        let on_login = Rc::new(on_login);
-        let librespot = Rc::clone(&on_login);
-        self.imp()
-            .login_with_librespot_button
-            .connect_clicked(move |_| librespot(Engine::Librespot));
-        self.imp()
-            .login_with_soloist_button
-            .connect_clicked(move |_| on_login(Engine::Soloist));
+        let imp = self.imp();
+        for (button, engine) in [
+            (&imp.login_with_librespot_button, Engine::Librespot),
+            (&imp.login_with_soloist_button, Engine::Soloist),
+        ] {
+            button.connect_clicked(clone!(
+                #[weak(rename_to = window)]
+                self,
+                move |_| window.show_info_page(engine)
+            ));
+        }
+        imp.info_continue_button.connect_clicked(clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_| {
+                if let Some(engine) = window.imp().chosen_engine.get() {
+                    on_login(engine);
+                }
+            }
+        ));
+        let pages = imp.pages.get();
+        self.connect_back("info", move || pages.set_visible_child_name("choose"));
+    }
+
+    fn show_info_page(&self, engine: Engine) {
+        let imp = self.imp();
+        let info = info_for(engine);
+        imp.chosen_engine.set(Some(engine));
+        imp.info_title.set_label(&info.title);
+        imp.info_body.set_label(&info.body);
+        imp.info_body.set_visible(!info.body.is_empty());
+        let points = info
+            .points
+            .iter()
+            .map(|point| format!("•  {point}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        imp.info_points.set_label(&points);
+        imp.info_points.set_visible(!points.is_empty());
+        self.reset_status();
+        imp.pages.set_visible_child_name("info");
+        imp.info_continue_button.grab_focus();
     }
 
     fn connect_key<K, B>(&self, on_key: K, on_back: B)
@@ -290,7 +338,7 @@ impl LoginWindow {
         let imp = self.imp();
         let page = imp.pages.visible_child_name();
         let shown = match page.as_deref() {
-            Some("auth" | "key") => true,
+            Some("info" | "auth" | "key") => true,
             Some("setup") => imp.setup_back.get(),
             _ => false,
         };
@@ -596,6 +644,46 @@ fn slide_in(content: &gtk::Box) {
             move || content.remove_css_class(WELCOME_ENTERING)
         ),
     );
+}
+
+struct EngineInfo {
+    title: String,
+    body: String,
+    points: Vec<String>,
+}
+
+fn info_for(engine: Engine) -> EngineInfo {
+    let (name, body, points) = match engine {
+        Engine::Soloist => (
+            "Soloist",
+            gettext(
+                "Soloist is Spotify’s official player for Linux, and the recommended choice for Riff. Riff will download and manage Soloist for you.",
+            ),
+            vec![
+                gettext("Works with any Spotify Premium account"),
+                gettext("Lossless audio, up to 24-bit/44.1 kHz"),
+                gettext("Only supports PipeWire or PulseAudio"),
+                gettext("Some settings can only be changed in the official app"),
+            ],
+        ),
+        Engine::Librespot => (
+            "Librespot",
+            gettext(
+                "Librespot is an open-source Spotify player made by the community, and the legacy choice for Riff.",
+            ),
+            vec![
+                gettext("Unsupported on most Spotify accounts"),
+                gettext("No lossless audio"),
+                gettext("Requires no additional binary or setup"),
+                gettext("Supports PulseAudio, PipeWire, ALSA, and advanced audio controls"),
+            ],
+        ),
+    };
+    EngineInfo {
+        title: gettext("Spotify via {}").replace("{}", name),
+        body,
+        points,
+    }
 }
 
 pub(super) fn step_for(engine: &EngineStatus) -> Option<Step> {

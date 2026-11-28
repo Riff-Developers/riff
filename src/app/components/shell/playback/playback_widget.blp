@@ -55,7 +55,7 @@ template $PlaybackWidget : Box {
     margin-top: 4;
 
     Adw.Breakpoint {
-      condition("max-width:764sp")
+      condition("max-width:872sp")
 
       setters {
         now_playing_box.visible: false;
@@ -134,7 +134,6 @@ template $PlaybackWidget : Box {
 
         ToggleButton queue_button {
           width-request: 40;
-          margin-end: 6;
           icon-name: "queue-symbolic";
           /* Translators: Tooltip of the playback bar button that shows or hides the queue. */
           tooltip-text: _("Queue");
@@ -151,7 +150,6 @@ template $PlaybackWidget : Box {
 
         $DeviceSelectorWidget device_selector {
           width-request: 40;
-          margin-end: 6;
           halign: end;
           valign: center;
           focus-on-click: false;
@@ -170,6 +168,11 @@ template $PlaybackWidget : Box {
 
             Image {
               icon-name: 'multimedia-volume-control-symbolic';
+              margin-start: 12;
+
+              styles [
+                'volume-icon'
+              ]
             }
 
             Scale volume_slider {
@@ -184,7 +187,7 @@ template $PlaybackWidget : Box {
 
               adjustment: Adjustment {
                 lower: 0.0;
-                value: 0.7;
+                value: 0.4;
                 upper: 1.0;
                 step-increment: 0.01;
                 page-increment: 0.05;
@@ -217,7 +220,6 @@ template $PlaybackWidget : Box {
             };
           };
         }
-
       }
     };
   }
