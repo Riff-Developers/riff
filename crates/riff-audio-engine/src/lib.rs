@@ -9,6 +9,7 @@ mod eq_processor;
 mod mix_processor;
 mod mono_processor;
 mod pan_processor;
+pub mod pipewire_support;
 mod pitch_processor;
 
 pub use buffer::AudioBuffer;

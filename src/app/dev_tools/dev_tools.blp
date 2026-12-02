@@ -19,6 +19,32 @@ MenuButton dev_menu {
       margin-end: 8;
 
       Label {
+        label: "General";
+        styles ["heading"]
+        halign: start;
+      }
+
+      Label {
+        label: "Show Warning";
+        halign: start;
+      }
+
+      Box {
+        orientation: horizontal;
+        spacing: 8;
+
+        DropDown dev_warning_choice {
+          hexpand: true;
+        }
+
+        Button dev_warning_show {
+          label: "Show";
+        }
+      }
+
+      Separator {}
+
+      Label {
         label: "Interface";
         styles ["heading"]
         halign: start;
