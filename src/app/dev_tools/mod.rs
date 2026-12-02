@@ -14,6 +14,7 @@ mod panel_sizes;
 use super::components::{soloist_failed_text, soloist_updating_text, LoginWindow};
 use super::player_events::soloist_error;
 use super::state::{AppAction, AppModel};
+use riff_audio_engine::pipewire_support::PipewireSupport;
 use riff_playback::player::{soloist, Command, ThisComputer};
 
 /// Wire up the dev tools menu and all of its controls.
@@ -268,7 +269,37 @@ pub fn wire_dev_tools(
         let _ = app_sender.unbounded_send(AppAction::ShowDrmBlockedDialog);
     });
 
+    wire_warnings(&dev_builder, sender);
     wire_soloist(&dev_builder, sender, this_computer);
+}
+
+fn wire_warnings(dev_builder: &gtk::Builder, sender: &UnboundedSender<AppAction>) {
+    let warnings: Vec<(&str, AppAction)> = vec![
+        (
+            "Old PipeWire",
+            AppAction::ShowAudioUnsupported(PipewireSupport::TooOld {
+                version: "0.3.48".to_string(),
+            }),
+        ),
+        (
+            "No PipeWire",
+            AppAction::ShowAudioUnsupported(PipewireSupport::Missing),
+        ),
+        (
+            "No Audio Output",
+            AppAction::ShowAudioUnsupported(PipewireSupport::NoAudioOutput),
+        ),
+    ];
+    let choice: gtk::DropDown = dev_builder.object("dev_warning_choice").unwrap();
+    let names: Vec<&str> = warnings.iter().map(|(name, _)| *name).collect();
+    choice.set_model(Some(&gtk::StringList::new(&names)));
+    let show: gtk::Button = dev_builder.object("dev_warning_show").unwrap();
+    let app_sender = sender.clone();
+    show.connect_clicked(move |_| {
+        if let Some((_, action)) = warnings.get(choice.selected() as usize) {
+            let _ = app_sender.unbounded_send(action.clone());
+        }
+    });
 }
 
 fn wire_soloist(

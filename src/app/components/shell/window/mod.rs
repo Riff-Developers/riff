@@ -8,11 +8,12 @@ use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use crate::app::components::EventListener;
+use crate::app::components::{labels, EventListener};
 use crate::app::state::{ErrorKind, Event, SessionStatus};
 use crate::app::{AppEvent, AppModel};
 use crate::settings::{CloseWindowBehavior, WindowGeometry};
 
+use riff_audio_engine::pipewire_support::{self, PipewireSupport};
 use riff_config::SettingsStore;
 
 thread_local! {
@@ -101,6 +102,45 @@ impl MainWindow {
         dialog.present(Some(&self.window));
     }
 
+    fn show_audio_unsupported_dialog(&self, support: &PipewireSupport) {
+        let minimum = pipewire_support::min_version();
+        let (heading, body) = match support {
+            PipewireSupport::Supported => return,
+            PipewireSupport::TooOld { version } => (
+                gettext("Unsupported PipeWire Version"),
+                labels::fill(
+                    gettext(
+                        "Riff requires PipeWire {} or later to play audio. This system \
+                         has PipeWire {}.",
+                    ),
+                    &[&minimum, version],
+                ),
+            ),
+            PipewireSupport::Missing => (
+                gettext("PipeWire Not Found"),
+                labels::fill(
+                    gettext("Riff requires PipeWire {} or later to play audio."),
+                    &[&minimum],
+                ),
+            ),
+            PipewireSupport::NoAudioOutput => (
+                gettext("No Audio Output Available"),
+                gettext("No audio can be played as PipeWire is not the system sound server."),
+            ),
+        };
+        let dialog = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
+        dialog.add_response("close", &gettext("_Close"));
+        dialog.set_default_response(Some("close"));
+        dialog.set_close_response("close");
+        dialog.set_prefer_wide_layout(true);
+        let parent = self
+            .window
+            .application()
+            .and_then(|app| app.active_window())
+            .unwrap_or_else(|| self.window.clone().upcast());
+        dialog.present(Some(&parent));
+    }
+
     fn start(&self) {
         self.window.set_default_size(
             self.initial_window_geometry.width,
@@ -147,6 +187,7 @@ impl EventListener for MainWindow {
             AppEvent::Started => self.start(),
             AppEvent::Raised => self.raise(),
             AppEvent::Core(Event::Error(ErrorKind::DrmBlocked)) => self.show_drm_blocked_dialog(),
+            AppEvent::AudioUnsupportedShown(support) => self.show_audio_unsupported_dialog(support),
             _ => {}
         }
         if let Some(session) = event.session() {

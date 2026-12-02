@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 13:39-0800\n"
+"POT-Creation-Date: 2026-11-28 14:35-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,7 +30,7 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: crates/riff-api/src/defaults.rs:48
+#: crates/riff-api/src/defaults.rs:48 crates/riff-api/src/models.rs:144
 msgid "Unknown Artist"
 msgstr ""
 
@@ -353,6 +353,14 @@ msgstr ""
 msgid "A playlist's description can't be removed, so it was kept."
 msgstr ""
 
+#: src/app/components/pages/details_playlist/model.rs:136
+#: src/app/components/pages/saved_tracks/model.rs:70
+#, rust-format
+msgid "{} Track"
+msgid_plural "{} Tracks"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/app/components/pages/details_user/model.rs:71
 msgid "Profile"
 msgstr ""
@@ -418,12 +426,39 @@ msgstr ""
 msgid "All Tracks"
 msgstr ""
 
-#: src/app/components/pages/saved_tracks/model.rs:70
-#, rust-format
-msgid "{} Track"
-msgid_plural "{} Tracks"
-msgstr[0] ""
-msgstr[1] ""
+#. translators: This is a navigation panel entry to browse to saved tracks.
+#. Translators: This refers to a number of tracks
+#: src/app/components/pages/search/search.rs:383
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
+#: src/app/components/pages/details_album/release_details.blp:56
+#: src/app/components/pages/shortcuts/shortcuts.blp:99
+msgid "Tracks"
+msgstr ""
+
+#. translators: This is a navigation panel entry to browse to followed artists.
+#: src/app/components/pages/search/search.rs:419
+#: src/app/components/shell/navigation/factory.rs:82
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:84
+#: src/app/components/pages/shortcuts/shortcuts.blp:84
+msgid "Artists"
+msgstr ""
+
+#. translators: This is a navigation panel entry to browse to saved albums.
+#: src/app/components/pages/search/search.rs:429
+#: src/app/components/shell/navigation/factory.rs:55
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
+#: src/app/models/card_enums.rs:173
+#: src/app/components/pages/shortcuts/shortcuts.blp:89
+msgid "Albums"
+msgstr ""
+
+#. translators: This is a navigation panel entry that marks that the entries below are playlists.
+#: src/app/components/pages/search/search.rs:439
+#: src/app/components/shell/navigation/factory.rs:71
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:82
+#: src/app/components/pages/shortcuts/shortcuts.blp:94
+msgid "Playlists"
+msgstr ""
 
 #: src/app/components/shell/clipboard_import/mod.rs:83
 msgid "Open Spotify link?"
@@ -503,28 +538,6 @@ msgstr ""
 msgid "Connect to a Device"
 msgstr ""
 
-#. translators: This is a navigation panel entry to browse to saved albums.
-#: src/app/components/shell/navigation/factory.rs:55
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
-#: src/app/models/card_enums.rs:173
-#: src/app/components/pages/shortcuts/shortcuts.blp:89
-msgid "Albums"
-msgstr ""
-
-#. translators: This is a navigation panel entry that marks that the entries below are playlists.
-#: src/app/components/shell/navigation/factory.rs:71
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:82
-#: src/app/components/pages/shortcuts/shortcuts.blp:94
-msgid "Playlists"
-msgstr ""
-
-#. translators: This is a navigation panel entry to browse to followed artists.
-#: src/app/components/shell/navigation/factory.rs:82
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:84
-#: src/app/components/pages/shortcuts/shortcuts.blp:84
-msgid "Artists"
-msgstr ""
-
 #: src/app/components/shell/navigation_panel/model.rs:51
 msgid "Unnamed Playlist"
 msgstr ""
@@ -549,14 +562,6 @@ msgstr ""
 #: src/app/components/shell/navigation_panel/navigation_panel.rs:203
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:7
 msgid "New Playlist"
-msgstr ""
-
-#. translators: This is a navigation panel entry to browse to saved tracks.
-#. Translators: This refers to a number of tracks
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
-#: src/app/components/pages/details_album/release_details.blp:56
-#: src/app/components/pages/shortcuts/shortcuts.blp:99
-msgid "Tracks"
 msgstr ""
 
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:130
@@ -617,11 +622,11 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:87
+#: src/app/components/shell/window/mod.rs:88
 msgid "Playback Not Available"
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:90
+#: src/app/components/shell/window/mod.rs:91
 msgid ""
 "This account appears to be using Spotify's new PlayPlay DRM, which prevents "
 "playback in Riff. Spotify's PlayPlay DRM is proprietary and only works in "
@@ -631,8 +636,40 @@ msgid ""
 "PlayPlay DRM."
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:96
+#: src/app/components/shell/window/mod.rs:97
 msgid "Dismiss"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:132
+msgid "_Close"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:110
+msgid "Unsupported PipeWire Version"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:113
+#, rust-format
+msgid ""
+"Riff requires PipeWire {} or later to play audio. This system has PipeWire "
+"{}."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:120
+msgid "PipeWire Not Found"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:122
+#, rust-format
+msgid "Riff requires PipeWire {} or later to play audio."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:127
+msgid "No Audio Output Available"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:128
+msgid "No audio can be played as PipeWire is not the system sound server."
 msgstr ""
 
 #: src/app/components/widgets/details_page/header.rs:390
@@ -1577,21 +1614,21 @@ msgid "Images"
 msgstr ""
 
 #. translators: Shown when a playback control can't reach the account's other devices.
-#: src/app/state/app_state.rs:194
+#: src/app/state/app_state.rs:197
 msgid "Not connected to your other devices"
 msgstr ""
 
 #. translators: Shown when the device playing didn't respond to a playback control.
-#: src/app/state/app_state.rs:196
+#: src/app/state/app_state.rs:199
 msgid "The device didn't respond"
 msgstr ""
 
 #. translators: Shown when the device playing turned down a playback control, e.g. skipping where it can't.
-#: src/app/state/app_state.rs:198
+#: src/app/state/app_state.rs:201
 msgid "The device can't do that right now"
 msgstr ""
 
 #. translators: Shown when playback can't move to this app yet, as other devices can't see it.
-#: src/app/state/app_state.rs:200
+#: src/app/state/app_state.rs:203
 msgid "This device isn't ready to play yet"
 msgstr ""

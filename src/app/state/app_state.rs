@@ -11,6 +11,7 @@ use crate::app::state::{
     SearchChanged, SelectionAction, SelectionChanged, SessionAction, SessionChanged,
     SettingsChanged, Transition,
 };
+use riff_audio_engine::pipewire_support::PipewireSupport;
 use riff_core::remote::Failure;
 pub use riff_core::state::{Action, AppState};
 
@@ -22,6 +23,7 @@ pub enum AppAction {
     ShowNotification(String),
     ShowRestartRequired,
     ShowDrmBlockedDialog,
+    ShowAudioUnsupported(PipewireSupport),
     ChangeCardLayout(CardLayout),
     ChangeCardSize(CardSize),
     ChangeSortOrder(String, SortOrder),
@@ -78,6 +80,7 @@ pub enum AppEvent {
     Raised,
     NotificationShown(String),
     RestartRequiredShown,
+    AudioUnsupportedShown(PipewireSupport),
 }
 
 macro_rules! impl_from_core_event {
@@ -213,6 +216,7 @@ pub fn ui_events(action: AppAction, started: &mut bool) -> Vec<AppEvent> {
         AppAction::ShowNotification(content) => vec![AppEvent::NotificationShown(content)],
         AppAction::ShowRestartRequired => vec![AppEvent::RestartRequiredShown],
         AppAction::ShowDrmBlockedDialog => vec![ErrorKind::DrmBlocked.into()],
+        AppAction::ShowAudioUnsupported(support) => vec![AppEvent::AudioUnsupportedShown(support)],
         AppAction::ChangeCardLayout(layout) => {
             vec![ViewPreferencesChanged::CardLayout(layout).into()]
         }

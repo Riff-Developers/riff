@@ -34,6 +34,41 @@
   },
   "modules": [
     {
+      "name": "pipewire",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dauto_features=disabled",
+        "-Dsession-managers=[]",
+        "-Dexamples=disabled",
+        "-Dtests=disabled",
+        "-Dpipewire-jack=disabled",
+        "-Dpipewire-v4l2=disabled",
+        "-Djack-devel=false",
+        "-Dvideoconvert=disabled",
+        "-Dvideotestsrc=disabled",
+        "-Daudiotestsrc=disabled",
+        "-Dbluez5-backend-hsp-native=disabled",
+        "-Dbluez5-backend-hfp-native=disabled",
+        "-Dbluez5-backend-ofono=disabled",
+        "-Dbluez5-backend-hsphfpd=disabled",
+        "-Dflatpak=disabled",
+        "-Drlimits-install=false"
+      ],
+      "cleanup": [
+        "/bin",
+        "/include",
+        "/lib/pkgconfig",
+        "/share/man"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
+          "sha256": "73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
+        }
+      ]
+    },
+    {
       "name": "riff",
       "builddir": true,
       "buildsystem": "meson",
