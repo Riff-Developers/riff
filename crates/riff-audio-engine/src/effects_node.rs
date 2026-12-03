@@ -1,4 +1,4 @@
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io::ErrorKind;
 use std::rc::Rc;
@@ -10,10 +10,8 @@ use std::time::Duration;
 use pipewire as pw;
 use pw::properties::properties;
 use pw::spa;
-use pw::spa::node::command::{NodeCommand, NodeCommandId};
 use pw::spa::pod::Pod;
 
-use crate::pipewire_support::{inputs_work, library_version};
 use crate::{AudioBuffer, ProcessorChain};
 
 pub const NODE_NAME: &str = "riff-effects";
@@ -96,40 +94,7 @@ struct Router {
     source_node: Option<u32>,
     ports: HashMap<u32, Port>,
     linked: Vec<(u32, u32)>,
-    kick: Option<Rc<RefCell<Kick>>>,
-    listeners: Vec<pw::link::LinkListener>,
     links: Vec<pw::link::Link>,
-}
-
-struct Kick {
-    nodes: HashMap<u32, OwnNode>,
-    input: Option<u32>,
-    active: Vec<Rc<Cell<bool>>>,
-    done: bool,
-}
-
-struct OwnNode {
-    _listener: pw::node::NodeListener,
-    node: pw::node::Node,
-    running: Rc<Cell<bool>>,
-}
-
-impl Kick {
-    fn link_changed(&mut self) {
-        if self.done || self.active.is_empty() || !self.active.iter().all(|a| a.get()) {
-            return;
-        }
-        let Some(own) = self.input.and_then(|id| self.nodes.get(&id)) else {
-            return;
-        };
-        if !own.running.get() {
-            return;
-        }
-        let node = &own.node;
-        self.done = true;
-        info!("Suspending {NODE_NAME} once so this PipeWire hands it the linked audio");
-        node.send_command(&NodeCommand::new(NodeCommandId::SUSPEND));
-    }
 }
 
 struct Port {
@@ -139,22 +104,13 @@ struct Port {
 }
 
 impl Router {
-    fn new(source: String, kick: bool) -> Self {
+    fn new(source: String) -> Self {
         Self {
             source,
             input: None,
             source_node: None,
             ports: HashMap::new(),
             linked: Vec::new(),
-            kick: kick.then(|| {
-                Rc::new(RefCell::new(Kick {
-                    nodes: HashMap::new(),
-                    input: None,
-                    active: Vec::new(),
-                    done: false,
-                }))
-            }),
-            listeners: Vec::new(),
             links: Vec::new(),
         }
     }
@@ -189,15 +145,8 @@ impl Router {
         if wanted == self.linked {
             return;
         }
-        self.listeners.clear();
         self.links.clear();
         self.linked.clear();
-        if let Some(kick) = &self.kick {
-            let mut kick = kick.borrow_mut();
-            kick.input = self.input;
-            kick.active.clear();
-            kick.done = false;
-        }
         let (Some(source), Some(input)) = (self.source_node, self.input) else {
             return;
         };
@@ -210,19 +159,6 @@ impl Router {
             props.insert("object.linger", "false");
             match core.create_object::<pw::link::Link>("link-factory", &props) {
                 Ok(link) => {
-                    if let Some(kick) = &self.kick {
-                        let active = Rc::new(Cell::new(false));
-                        kick.borrow_mut().active.push(Rc::clone(&active));
-                        let kick = Rc::clone(kick);
-                        let listener = link
-                            .add_listener_local()
-                            .info(move |info| {
-                                active.set(matches!(info.state(), pw::link::LinkState::Active));
-                                kick.borrow_mut().link_changed();
-                            })
-                            .register();
-                        self.listeners.push(listener);
-                    }
                     self.links.push(link);
                     self.linked.push((output_port, input_port));
                 }
@@ -315,14 +251,6 @@ fn run(
         let _ = ready.send(Err("PipeWire didn't answer".to_string()));
         return Ok(());
     }
-    let library = library_version();
-    let kick = match server.borrow().as_deref() {
-        Some(server) if !inputs_work(&library, server) => {
-            info!("PipeWire {server} with libpipewire {library}: the effects need a suspend after linking");
-            true
-        }
-        _ => false,
-    };
 
     let shared = Rc::new(RefCell::new(Shared {
         chain,
@@ -330,48 +258,14 @@ fn run(
         scratch: Vec::with_capacity(MAX_HELD),
     }));
 
-    let router = Rc::new(RefCell::new(Router::new(source, kick)));
-    let registry = core.get_registry_rc()?;
+    let router = Rc::new(RefCell::new(Router::new(source)));
+    let registry = core.get_registry()?;
     let _registry_listener = registry
         .add_listener_local()
         .global({
-            let (router, core, registry) = (Rc::clone(&router), core.clone(), registry.clone());
+            let (router, core) = (Rc::clone(&router), core.clone());
             move |global| {
                 let mut router = router.borrow_mut();
-                if let Some(kick) = &router.kick {
-                    let ours = global.type_ == pw::types::ObjectType::Node
-                        && global.props.and_then(|props| props.get("node.name")) == Some(NODE_NAME);
-                    if ours {
-                        match registry.bind::<pw::node::Node, _>(global) {
-                            Ok(node) => {
-                                let running = Rc::new(Cell::new(false));
-                                let listener = node
-                                    .add_listener_local()
-                                    .info({
-                                        let (kick, running) =
-                                            (Rc::clone(kick), Rc::clone(&running));
-                                        move |info| {
-                                            running.set(matches!(
-                                                info.state(),
-                                                pw::node::NodeState::Running
-                                            ));
-                                            kick.borrow_mut().link_changed();
-                                        }
-                                    })
-                                    .register();
-                                kick.borrow_mut().nodes.insert(
-                                    global.id,
-                                    OwnNode {
-                                        _listener: listener,
-                                        node,
-                                        running,
-                                    },
-                                );
-                            }
-                            Err(e) => warn!("Couldn't reach {NODE_NAME} to suspend it: {e}"),
-                        }
-                    }
-                }
                 if router.added(global) {
                     router.relink(&core);
                 }
@@ -381,9 +275,6 @@ fn run(
             let (router, core) = (Rc::clone(&router), core.clone());
             move |id| {
                 let mut router = router.borrow_mut();
-                if let Some(kick) = &router.kick {
-                    kick.borrow_mut().nodes.remove(&id);
-                }
                 if router.removed(id) {
                     router.relink(&core);
                 }
