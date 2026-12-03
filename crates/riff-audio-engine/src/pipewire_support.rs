@@ -5,8 +5,7 @@ use std::time::Duration;
 
 use pipewire as pw;
 
-pub const MIN_VERSION: (u32, u32, u32) = (0, 3, 65);
-const MIX_INFO_SINCE: (u32, u32, u32) = (0, 3, 72);
+pub const MIN_VERSION: (u32, u32, u32) = (0, 3, 72);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,13 +130,6 @@ pub(crate) fn parse_version(version: &str) -> Option<(u32, u32, u32)> {
     Some((parts.next()??, parts.next()??, parts.next()??))
 }
 
-pub(crate) fn inputs_work(library: &str, server: &str) -> bool {
-    match (parse_version(library), parse_version(server)) {
-        (Some(library), Some(server)) => library < MIX_INFO_SINCE || server >= MIX_INFO_SINCE,
-        _ => true,
-    }
-}
-
 fn too_old(version: &str) -> bool {
     parse_version(version).is_some_and(|version| version < MIN_VERSION)
 }
@@ -154,23 +146,13 @@ mod tests {
     }
 
     #[test]
-    fn a_new_library_needs_a_server_that_sends_mix_info() {
-        assert!(!inputs_work("1.6.8", "0.3.65"));
-        assert!(!inputs_work("0.3.72", "0.3.71"));
-        assert!(inputs_work("1.6.8", "0.3.72"));
-        assert!(inputs_work("1.6.8", "1.6.12"));
-        assert!(inputs_work("0.3.65", "0.3.65"));
-        assert!(inputs_work("0.3.65", "1.6.12"));
-        assert!(inputs_work("1.6.8", "unknown"));
-    }
-
-    #[test]
     fn versions_before_the_minimum_are_too_old() {
         assert!(too_old("0.3.48"));
-        assert!(too_old("0.3.64"));
-        assert!(!too_old("0.3.65"));
+        assert!(too_old("0.3.65"));
+        assert!(too_old("0.3.71"));
+        assert!(!too_old("0.3.72"));
         assert!(!too_old("1.6.12"));
         assert!(!too_old("unknown"));
-        assert_eq!(min_version(), "0.3.65");
+        assert_eq!(min_version(), "0.3.72");
     }
 }

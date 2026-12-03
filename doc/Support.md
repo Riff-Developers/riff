@@ -1,6 +1,6 @@
 # Supported systems
 
-Riff needs PipeWire 0.3.65 or later as the system's sound server. Installing from
+Riff needs PipeWire 0.3.72 or later as the system's sound server. Installing from
 source also needs GTK 4.22, libadwaita 1.9 and GLib 2.88 or later from the
 system's own packages.
 
@@ -16,5 +16,5 @@ system's own packages.
 | Linux Mint 22        | 1.0.5    | 4.14.5 | 1.5.0      | 2.80.0 | ✅                  | ❌ GTK, libadwaita and GLib too old           |
 | Linux Mint 21        | 0.3.48   | 4.6.9  | 1.1.7      | 2.72.4 | ❌ PipeWire too old | ❌ PipeWire, GTK, libadwaita and GLib too old |
 | Debian 13 "Trixie"   | 1.4.2    | 4.18.6 | 1.7.6      | 2.84.4 | ✅                  | ❌ GTK, libadwaita and GLib too old           |
-| Debian 12 "Bookworm" | 0.3.65   | 4.8.3  | 1.2.2      | 2.74.6 | ✅                  | ❌ GTK, libadwaita and GLib too old           |
+| Debian 12 "Bookworm" | 0.3.65   | 4.8.3  | 1.2.2      | 2.74.6 | ❌ PipeWire too old | ❌ PipeWire, GTK, libadwaita and GLib too old |
 | openSUSE Leap 16     | 1.6.8    | 4.18.6 | 1.7.5      | 2.84.4 | ✅                  | ❌ GTK, libadwaita and GLib too old           |
