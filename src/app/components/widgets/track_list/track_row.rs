@@ -15,7 +15,7 @@ use riff_api::ApiService;
 
 use crate::app::components::utils::{add_hover_class, decode_px, set_css_class, set_missing_art};
 use crate::app::components::{
-    display_add_css_provider, labels, SubtitleLinksBox, PLAYLIST_PICKER_MENU_ID,
+    display_add_css_provider, labels, PlaybackIndicator, SubtitleLinksBox, PLAYLIST_PICKER_MENU_ID,
 };
 use crate::app::models::{SongModel, Track};
 use riff_core::load;
@@ -96,6 +96,8 @@ mod imp {
         #[template_child]
         pub song_cover: TemplateChild<gtk::Image>,
         #[template_child]
+        pub song_icon: TemplateChild<gtk::Image>,
+        #[template_child]
         pub song_checkbox: TemplateChild<gtk::CheckButton>,
         #[template_child]
         pub title_artist_box: TemplateChild<gtk::Box>,
@@ -162,7 +164,10 @@ mod imp {
             let obj = self.obj();
             let on: bool = value.get().expect("boolean property");
             match pspec.name() {
-                "playing" => set_css_class(&*obj, PLAYING_CLASS, on),
+                "playing" => {
+                    set_css_class(&*obj, PLAYING_CLASS, on);
+                    PlaybackIndicator::show(&self.song_icon, on);
+                }
                 "selected" => self.song_checkbox.set_active(on),
                 "liked" => {
                     set_css_class(&*obj, LIKED_CLASS, on);
@@ -475,6 +480,7 @@ impl TrackRow {
         for class in [imp::PLAYING_CLASS, imp::LIKED_CLASS, imp::UNPLAYABLE_CLASS] {
             self.remove_css_class(class);
         }
+        PlaybackIndicator::show(&imp.song_icon, false);
         self.set_tooltip_text(None);
         imp.song_checkbox.set_active(false);
         imp.song_cover.set_paintable(None::<&gdk::Paintable>);
