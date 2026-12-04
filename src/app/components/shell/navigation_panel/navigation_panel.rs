@@ -9,7 +9,7 @@ use super::{
     NavigationPanelDestination, NavigationPanelItem, NavigationPanelModel, LIBRARY_SECTION,
     PINNED_SECTION, SAVED_PLAYLISTS_SECTION,
 };
-use crate::app::components::PlaylistDialog;
+use crate::app::components::{PlaybackIndicator, PlaylistDialog};
 use crate::app::state::{HomePage, LibraryFields, PlaybackFields, Route, Transition};
 use crate::app::{AppEvent, Component, EventListener};
 
@@ -235,11 +235,13 @@ impl NavigationPanel {
     }
 
     fn update_playing(&self) {
-        if self.model.is_playing() {
+        let playing = self.model.is_playing();
+        if playing {
             self.listbox.remove_css_class("now-playing--idle");
         } else {
             self.listbox.add_css_class("now-playing--idle");
         }
+        PlaybackIndicator::set_playing(playing);
     }
 
     fn select_home_page(&self, page: HomePage) {

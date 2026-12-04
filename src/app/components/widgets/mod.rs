@@ -25,6 +25,9 @@ pub use segmented_button::*;
 pub mod track_list;
 pub use track_list::*;
 
+pub mod playback_indicator;
+pub use playback_indicator::PlaybackIndicator;
+
 pub mod queue_list;
 pub use queue_list::*;
 

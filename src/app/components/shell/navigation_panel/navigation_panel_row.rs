@@ -3,6 +3,7 @@ use gtk::subclass::prelude::*;
 use gtk::CompositeTemplate;
 
 use super::{NavigationPanelDestination, NavigationPanelItem};
+use crate::app::components::PlaybackIndicator;
 
 impl NavigationPanelRow {
     pub fn new(item: NavigationPanelItem) -> Self {
@@ -24,6 +25,9 @@ mod imp {
 
         #[template_child]
         pub now_playing_icon: TemplateChild<gtk::Overlay>,
+
+        #[template_child]
+        pub playing_indicator: TemplateChild<gtk::Image>,
 
         #[template_child]
         pub title: TemplateChild<gtk::Label>,
@@ -65,6 +69,7 @@ mod imp {
             Self {
                 icon: Default::default(),
                 now_playing_icon: Default::default(),
+                playing_indicator: Default::default(),
                 title: Default::default(),
                 item: RefCell::new(glib::Object::new()),
             }
@@ -72,7 +77,12 @@ mod imp {
     }
 
     #[glib::derived_properties]
-    impl ObjectImpl for NavigationPanelRow {}
+    impl ObjectImpl for NavigationPanelRow {
+        fn constructed(&self) {
+            self.parent_constructed();
+            PlaybackIndicator::show(&self.playing_indicator, true);
+        }
+    }
     impl WidgetImpl for NavigationPanelRow {}
     impl ListBoxRowImpl for NavigationPanelRow {}
 }

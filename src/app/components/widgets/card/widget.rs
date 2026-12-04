@@ -7,8 +7,8 @@
 //! Cards are typically arranged in a `FlowBox` via `CardList` and bound to a
 //! `CardModel` from the app state.
 
-use crate::app::components::display_add_css_provider;
-use crate::app::components::utils::{decode_px, set_css_class, set_missing_art};
+use crate::app::components::utils::{decode_px, set_missing_art};
+use crate::app::components::{display_add_css_provider, PlaybackIndicator};
 use crate::app::models::{CardLayout, CardModel, CardSize};
 use riff_api::models::is_resource_url;
 use riff_api::ApiService;
@@ -85,7 +85,7 @@ mod imp {
         pub cover_image: TemplateChild<gtk::Picture>,
 
         #[template_child]
-        pub playing_indicator: TemplateChild<gtk::Spinner>,
+        pub playing_indicator: TemplateChild<gtk::Image>,
 
         /// Current pixel size of the card image.
         pub icon_size: Cell<i32>,
@@ -335,8 +335,9 @@ impl CardWidget {
     }
 
     pub fn set_playing(&self, playing: Option<bool>) {
-        self.imp().playing_indicator.set_visible(playing.is_some());
-        set_css_class(self, "card--paused", playing == Some(false));
+        let indicator = &self.imp().playing_indicator;
+        indicator.set_visible(playing.is_some());
+        PlaybackIndicator::show(indicator, playing.is_some());
     }
 
     /// Update the layout orientation, adjusting label visibility and alignment.
