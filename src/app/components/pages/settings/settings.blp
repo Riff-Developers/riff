@@ -84,6 +84,11 @@ template $SettingsWindow : Adw.PreferencesDialog {
           page-increment: 1;
         };
       }
+
+      Adw.SwitchRow show_album_year_switch {
+        title: _("Show Album Year");
+        subtitle: _("Show the year when viewing an album");
+      }
     }
 
     Adw.PreferencesGroup {

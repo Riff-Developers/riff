@@ -286,6 +286,10 @@ pub fn set_sort_order(page: &str, order: &str) {
     }
 }
 
+pub fn show_album_year() -> bool {
+    gio::Settings::new(SETTINGS).boolean("show-album-year")
+}
+
 #[cfg(test)]
 mod pinned_playlists_tests {
     use super::*;

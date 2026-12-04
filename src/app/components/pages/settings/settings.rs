@@ -117,6 +117,9 @@ mod imp {
 
         #[template_child]
         pub clear_cache_button: TemplateChild<gtk::Button>,
+
+        #[template_child]
+        pub show_album_year_switch: TemplateChild<libadwaita::SwitchRow>,
     }
 
     #[glib::object_subclass]
@@ -644,6 +647,15 @@ impl SettingsDialog {
                 let _ = settings.set_uint("shuffle-separation", separation);
             });
         }
+
+        let show_album_year_switch = widget
+            .show_album_year_switch
+            .downcast_ref::<libadwaita::SwitchRow>()
+            .expect("show_album_year_switch must be a SwitchRow");
+
+        settings
+            .bind("show-album-year", show_album_year_switch, "active")
+            .build();
 
         // Memory cache size (MB). Bound manually rather than via `Settings::bind`
         // for the same spin-row feedback-loop reason noted above, and because the

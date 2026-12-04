@@ -306,5 +306,9 @@
       <summary>Maximum disk space (MB) for the on-disk audio cache</summary>
       <description>Upper bound on disk space used to cache downloaded audio data.</description>
     </key>
+    <key name="show-album-year" type="b">
+       <default>false</default>
+       <summary>Show the year when viewing an album</summary>
+    </key>
   </schema>
 </schemalist>

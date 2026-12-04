@@ -10,6 +10,7 @@
 use crate::app::components::display_add_css_provider;
 use crate::app::components::utils::{decode_px, set_css_class, set_missing_art};
 use crate::app::models::{CardLayout, CardModel, CardSize};
+use crate::settings;
 use riff_api::models::is_resource_url;
 use riff_api::ApiService;
 
@@ -419,7 +420,7 @@ impl CardWidget {
                     this.imp().release_year.set_label(&release_year);
                     this.imp()
                         .release_year
-                        .set_visible(!release_year.is_empty());
+                        .set_visible(!release_year.is_empty() && settings::show_album_year());
                     this.set_tooltip_text(Some(&title));
                     this.set_loaded();
                 }
