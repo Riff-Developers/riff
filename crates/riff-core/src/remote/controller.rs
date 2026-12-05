@@ -12,12 +12,14 @@ use crate::position::Position;
 use super::local::{LocalSession, PlayerReport, LOCAL_DEVICE_ID};
 use super::session::{RemoteSession, Request, SessionEvent};
 use super::view::{
-    plays_all_but_queue_edits, route, view, CurrentDevice, Intent, PlaybackView, Playing, Route,
-    State,
+    hold_volume, plays_all_but_queue_edits, route, view, CurrentDevice, Intent, PlaybackView,
+    Playing, Route, State,
 };
 
 const MAX_NEXT: usize = 50;
 const LOOKUP_RETRY: Duration = Duration::from_secs(30);
+const VOLUME_WAIT: Duration = Duration::from_secs(2);
+const VOLUME_WAIT_LIMIT: Duration = Duration::from_secs(10);
 
 pub trait LocalDevice: Send + Sync + 'static {
     fn command(&self, command: RemoteCommand);
@@ -76,6 +78,7 @@ enum Input {
     Reconnect,
     Report(PlayerReport),
     SkipExplicit(bool),
+    VolumeWaitOver,
     Resolved {
         asked: Vec<String>,
         found: TrackLookup,
@@ -178,6 +181,21 @@ struct Run {
     played_here: Option<(Playing, Instant)>,
     skip_explicit: bool,
     skipped: Option<String>,
+    volume_wanted: Option<VolumeWanted>,
+}
+
+struct VolumeWanted {
+    to: String,
+    percent: u8,
+    asked: Instant,
+    heard: Option<u8>,
+    quiet_since: Instant,
+}
+
+impl VolumeWanted {
+    fn over(&self) -> bool {
+        self.quiet_since.elapsed() >= VOLUME_WAIT || self.asked.elapsed() >= VOLUME_WAIT_LIMIT
+    }
 }
 
 async fn run(
@@ -211,6 +229,7 @@ async fn run(
         played_here: None,
         skip_explicit: false,
         skipped: None,
+        volume_wanted: None,
     };
     run.show();
     loop {
@@ -238,7 +257,10 @@ impl Run {
                 self.state.cluster = cluster;
                 self.find_this_device();
             }
-            SessionEvent::RequestFailed(error) => self.fail(classify(&error)),
+            SessionEvent::RequestFailed(error) => {
+                self.volume_wanted = None;
+                self.fail(classify(&error));
+            }
         }
         self.show();
     }
@@ -265,6 +287,11 @@ impl Run {
                 }
             }
             Input::SkipExplicit(skip) => self.skip_explicit = skip,
+            Input::VolumeWaitOver => {
+                if self.volume_wanted.as_ref().is_some_and(VolumeWanted::over) {
+                    self.volume_wanted = None;
+                }
+            }
             Input::Resolved { asked, found } => {
                 let TrackLookup { found, error } = found;
                 if let Some(e) = &error {
@@ -318,9 +345,46 @@ impl Run {
             Route::Send(request) => request,
         };
         if self.online {
+            if let Request::Volume { to, percent } = &request {
+                self.await_volume(to.clone(), *percent);
+            }
             self.session.request(request);
         } else {
             self.fail(Failure::Offline);
+        }
+    }
+
+    fn await_volume(&mut self, to: String, percent: u8) {
+        let now = Instant::now();
+        self.volume_wanted = Some(VolumeWanted {
+            to,
+            percent,
+            asked: now,
+            heard: None,
+            quiet_since: now,
+        });
+        self.wait_for_volume();
+    }
+
+    fn wait_for_volume(&self) {
+        let inputs = self.inputs.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(VOLUME_WAIT).await;
+            let _ = inputs.send(Input::VolumeWaitOver);
+        });
+    }
+
+    fn hold_volume(&mut self, shown: &mut PlaybackView) {
+        let Some(wanted) = self.volume_wanted.as_mut() else {
+            return;
+        };
+        let heard = shown.volume_percent;
+        if !hold_volume(shown, &self.state, &wanted.to, wanted.percent) {
+            self.volume_wanted = None;
+        } else if wanted.heard != heard {
+            wanted.heard = heard;
+            wanted.quiet_since = Instant::now();
+            self.wait_for_volume();
         }
     }
 
@@ -348,6 +412,7 @@ impl Run {
     fn show(&mut self) {
         let mut shown = view(&self.state, self.online);
         self.hold_playback_here(&mut shown);
+        self.hold_volume(&mut shown);
         if let Some(playing) = shown.playback.as_mut() {
             playing.next.truncate(MAX_NEXT);
             let wanted: Vec<String> = playing

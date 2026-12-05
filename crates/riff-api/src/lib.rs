@@ -28,5 +28,5 @@ pub use service::{ApiService, TrackLookup};
 #[cfg(debug_assertions)]
 pub use dev::{is_simulate_offline, set_injected_error, set_simulate_offline};
 
-pub use models::{Device, DeviceKind, RepeatMode};
+pub use models::{AudioOutput, AudioOutputKind, Device, DeviceKind, RepeatMode};
 pub use token::TokenProvider;

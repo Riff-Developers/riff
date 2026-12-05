@@ -55,6 +55,7 @@ mod tests {
             kind: DeviceKind::Speaker,
             volume_percent: volume,
             supports_volume: true,
+            output: None,
         }
     }
 

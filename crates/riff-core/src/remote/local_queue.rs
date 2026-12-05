@@ -347,6 +347,7 @@ impl LocalQueue {
             context: self.context.clone(),
             is_playing: self.position.is_running(),
             position_ms: self.position.now(),
+            position_report: self.position.report(),
             duration_ms: None,
             shuffle: self.shuffle,
             repeat: self.repeat,

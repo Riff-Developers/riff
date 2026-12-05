@@ -234,6 +234,7 @@ impl Run {
             kind: DeviceKind::Computer,
             volume_percent: self.volume,
             supports_volume: true,
+            output: None,
         };
         RemoteCluster {
             active_device_id: self.queue.is_loaded().then(|| LOCAL_DEVICE_ID.to_string()),
