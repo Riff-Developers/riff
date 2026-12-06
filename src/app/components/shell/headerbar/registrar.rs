@@ -33,6 +33,10 @@ pub struct PageHeader {
 }
 
 impl PageHeader {
+    pub fn bar(&self) -> AppHeaderBar {
+        self.widget.clone()
+    }
+
     pub fn set_title(&self, title: &str) {
         self.widget
             .update_page(&self.name, |page| page.title = title.to_string());

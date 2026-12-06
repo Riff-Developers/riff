@@ -1,3 +1,4 @@
+use gettextrs::gettext;
 use gio::SimpleActionGroup;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -337,7 +338,7 @@ fn should_load_more(
 fn disc_header_text(disc: u32) -> String {
     // translators: Header shown above the tracks of disc {} in a
     // multi-disc album.
-    labels::fill(gettextrs::gettext("Disc {}"), &[&disc.to_string()])
+    labels::fill(gettext("Disc {}"), &[&disc.to_string()])
 }
 
 #[derive(Clone, PartialEq)]
@@ -647,6 +648,10 @@ where
         track_list.update_selection_mode();
         track_list.update_song_states(false);
         track_list
+    }
+
+    pub fn set_flat(&self, flat: bool) {
+        set_css_class(&self.listview, "playlist--flat", flat);
     }
 
     fn update_paused(&self) {

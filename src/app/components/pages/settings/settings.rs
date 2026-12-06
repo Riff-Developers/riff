@@ -1,9 +1,14 @@
-use crate::app::components::EventListener;
+use crate::app::components::{
+    background_texture_label, background_textures, BackgroundTexture, EventListener,
+    LightnessRange, BACKGROUND_TEXTURE_FALLBACK,
+};
 use crate::app::AppEvent;
+use gettextrs::gettext;
 use riff_config::feature_flag::FeatureFlag;
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -16,6 +21,7 @@ use super::PanWidget;
 use super::PitchWidget;
 use super::SettingsModel;
 
+use riff_config::setting::{BackgroundMovement, BackgroundStyle};
 use riff_config::{Setting, SettingsStore, SettingsSupport};
 
 const CHOICES: &[(Setting, &[&str])] = &[
@@ -26,6 +32,15 @@ const CHOICES: &[(Setting, &[&str])] = &[
         &["s16", "s24", "s24_3", "s32", "f32", "f64"],
     ),
     (Setting::VolumeCurve, &["log", "linear", "cubic"]),
+    (
+        Setting::NowPlayingBackgroundStyle,
+        &["plain", "gradient", "animated"],
+    ),
+    (
+        Setting::NowPlayingBackgroundMovement,
+        &["none", "random", "linear", "sway"],
+    ),
+    (Setting::NowPlayingBackgroundFrameRate, &["30", "60"]),
 ];
 
 #[derive(Debug)]
@@ -147,6 +162,73 @@ mod imp {
         #[template_child]
         pub clear_cache_button: TemplateChild<gtk::Button>,
 
+        #[template_child]
+        pub background_style: TemplateChild<libadwaita::ComboRow>,
+
+        #[template_child]
+        pub background_texture: TemplateChild<libadwaita::ComboRow>,
+
+        #[template_child]
+        pub background_fade: TemplateChild<libadwaita::ExpanderRow>,
+
+        #[template_child]
+        pub background_fade_in: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_fade_hold: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_fade_out: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_fade_rest: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_colors: TemplateChild<libadwaita::ExpanderRow>,
+
+        #[template_child]
+        pub background_movement_controls: TemplateChild<libadwaita::ExpanderRow>,
+
+        #[template_child]
+        pub background_color_pool: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_layers: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_movement: TemplateChild<libadwaita::ComboRow>,
+
+        #[template_child]
+        pub background_direction: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_movement_speed: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_zoom: TemplateChild<libadwaita::ExpanderRow>,
+
+        #[template_child]
+        pub background_zoom_speed: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_zoom_hold: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_zoom_depth: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_frame_rate: TemplateChild<libadwaita::ComboRow>,
+
+        #[template_child]
+        pub background_color_swap_speed: TemplateChild<libadwaita::SpinRow>,
+
+        #[template_child]
+        pub background_color_intensity: TemplateChild<libadwaita::SpinRow>,
+        #[template_child]
+        pub background_lightness_row: TemplateChild<libadwaita::ActionRow>,
+        #[template_child]
+        pub background_lightness: TemplateChild<LightnessRange>,
+
         pub support: RefCell<SettingsSupport>,
         pub choices: RefCell<Vec<ChoiceRow>>,
         pub numbers: RefCell<Vec<NumberRow>>,
@@ -193,7 +275,114 @@ impl SettingsDialog {
         dialog.bind_feature_flags();
         dialog.connect_theme_select();
         dialog.watch_visibility();
+        dialog.watch_background_style();
+        dialog.show_seconds();
         dialog
+    }
+
+    fn list_textures(row: &libadwaita::ComboRow, textures: &[BackgroundTexture]) {
+        let labels: Vec<String> = textures
+            .iter()
+            .map(|texture| background_texture_label(&texture.name))
+            .collect();
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        row.set_expression(Some(gtk::PropertyExpression::new(
+            gtk::StringObject::static_type(),
+            None::<gtk::Expression>,
+            "string",
+        )));
+        row.set_model(Some(&gtk::StringList::new(&labels)));
+    }
+
+    fn show_seconds(&self) {
+        let widget = self.imp();
+        let rows: [&libadwaita::SpinRow; 5] = [
+            &widget.background_zoom_hold,
+            &widget.background_fade_in,
+            &widget.background_fade_hold,
+            &widget.background_fade_out,
+            &widget.background_fade_rest,
+        ];
+        for row in rows {
+            row.connect_output(|row| {
+                let number = format!("{:.*}", row.digits() as usize, row.value());
+                row.set_text(&gettext("{} s").replace("{}", &number));
+                true
+            });
+            row.connect_input(|row| {
+                let text = row.text();
+                let number: String = text
+                    .chars()
+                    .filter(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-'))
+                    .collect();
+                Some(number.replace(',', ".").parse::<f64>().map_err(|_| ()))
+            });
+            row.update();
+        }
+    }
+
+    fn watch_background_style(&self) {
+        let widget = self.imp();
+        let dialog = self.downgrade();
+        widget.background_style.connect_selected_notify({
+            let dialog = dialog.clone();
+            move |_| {
+                if let Some(dialog) = dialog.upgrade() {
+                    dialog.refresh_background_rows();
+                }
+            }
+        });
+        widget
+            .background_movement
+            .connect_selected_notify(move |_| {
+                if let Some(dialog) = dialog.upgrade() {
+                    dialog.refresh_background_rows();
+                }
+            });
+        self.refresh_background_rows();
+    }
+
+    fn refresh_background_rows(&self) {
+        let widget = self.imp();
+        let style = BackgroundStyle::ALL
+            .get(widget.background_style.selected() as usize)
+            .copied()
+            .unwrap_or_default();
+        let colored = style != BackgroundStyle::Plain;
+        let animated = style == BackgroundStyle::Animated;
+        widget.background_color_intensity.set_visible(colored);
+        widget.background_lightness_row.set_visible(colored);
+        widget.background_colors.set_visible(animated);
+        let animated_rows: [&gtk::Widget; 5] = [
+            widget.background_frame_rate.upcast_ref(),
+            widget.background_texture.upcast_ref(),
+            widget.background_movement_controls.upcast_ref(),
+            widget.background_zoom.upcast_ref(),
+            widget.background_fade.upcast_ref(),
+        ];
+        for row in animated_rows {
+            row.set_visible(animated);
+        }
+        let movement = BackgroundMovement::ALL
+            .get(widget.background_movement.selected() as usize)
+            .copied()
+            .unwrap_or_default();
+        let chosen = widget
+            .background_movement
+            .selected_item()
+            .and_downcast::<gtk::StringObject>()
+            .map(|item| item.string());
+        widget
+            .background_movement_controls
+            .set_subtitle(chosen.as_deref().unwrap_or_default());
+        widget
+            .background_movement_speed
+            .set_visible(movement != BackgroundMovement::None);
+
+        widget.background_direction.set_visible(matches!(
+            movement,
+            BackgroundMovement::Linear | BackgroundMovement::Sway
+        ));
     }
 
     fn bind_settings(&self) {
@@ -260,6 +449,22 @@ impl SettingsDialog {
             .bind(Setting::Normalisation, normalisation_switch, "active")
             .build();
 
+        settings
+            .bind(
+                Setting::NowPlayingBackgroundZoom,
+                &*widget.background_zoom,
+                "enable-expansion",
+            )
+            .build();
+
+        settings
+            .bind(
+                Setting::NowPlayingBackgroundFade,
+                &*widget.background_fade,
+                "enable-expansion",
+            )
+            .build();
+
         let theme = widget.theme.downcast_ref::<libadwaita::ComboRow>().unwrap();
         settings
             .bind(Setting::ThemePreference, theme, "selected")
@@ -286,6 +491,114 @@ impl SettingsDialog {
                 })
             })
             .build();
+
+        let textures = Arc::new(background_textures());
+        Self::list_textures(&widget.background_texture, &textures);
+        let shown_textures = Arc::clone(&textures);
+        settings
+            .bind(
+                Setting::NowPlayingBackgroundTexture,
+                &*widget.background_texture,
+                "selected",
+            )
+            .mapping(move |variant, _| {
+                let chosen = variant.str()?;
+                // The background shows the fallback when the chosen one isn't there
+                let position = |wanted: &str| {
+                    shown_textures
+                        .iter()
+                        .position(|texture| texture.name == wanted)
+                };
+                let index = position(chosen)
+                    .or_else(|| position(BACKGROUND_TEXTURE_FALLBACK))
+                    .unwrap_or(0);
+                Some((index as u32).to_value())
+            })
+            .set_mapping(move |value, _| {
+                let index = value.get::<u32>().ok()? as usize;
+                Some(textures.get(index)?.name.to_variant())
+            })
+            .build();
+
+        for (setting, row) in [
+            (
+                Setting::NowPlayingBackgroundDirection,
+                &widget.background_direction,
+            ),
+            (
+                Setting::NowPlayingBackgroundMovementSpeed,
+                &widget.background_movement_speed,
+            ),
+            (
+                Setting::NowPlayingBackgroundZoomSpeed,
+                &widget.background_zoom_speed,
+            ),
+            (
+                Setting::NowPlayingBackgroundZoomHold,
+                &widget.background_zoom_hold,
+            ),
+            (
+                Setting::NowPlayingBackgroundZoomDepth,
+                &widget.background_zoom_depth,
+            ),
+            (
+                Setting::NowPlayingBackgroundFadeIn,
+                &widget.background_fade_in,
+            ),
+            (
+                Setting::NowPlayingBackgroundFadeHold,
+                &widget.background_fade_hold,
+            ),
+            (
+                Setting::NowPlayingBackgroundFadeOut,
+                &widget.background_fade_out,
+            ),
+            (
+                Setting::NowPlayingBackgroundFadeRest,
+                &widget.background_fade_rest,
+            ),
+            (
+                Setting::NowPlayingBackgroundColorSwapSpeed,
+                &widget.background_color_swap_speed,
+            ),
+            (
+                Setting::NowPlayingBackgroundColorIntensity,
+                &widget.background_color_intensity,
+            ),
+        ] {
+            bind_adjustment(setting, &row.adjustment(), false);
+        }
+        settings
+            .bind(
+                Setting::NowPlayingBackgroundDarkest,
+                &*widget.background_lightness,
+                "darkest",
+            )
+            .build();
+        settings
+            .bind(
+                Setting::NowPlayingBackgroundLightest,
+                &*widget.background_lightness,
+                "lightest",
+            )
+            .build();
+        let row = widget.background_lightness_row.get();
+        let show_range = move |range: &LightnessRange| row.set_subtitle(&range.value_text());
+        show_range(&widget.background_lightness);
+        widget
+            .background_lightness
+            .connect_darkest_notify(show_range.clone());
+        widget
+            .background_lightness
+            .connect_lightest_notify(show_range);
+        bind_uint_adjustment(
+            Setting::NowPlayingBackgroundColorPool,
+            &widget.background_color_pool.adjustment(),
+        );
+        bind_uint_adjustment(
+            Setting::NowPlayingBackgroundLayers,
+            &widget.background_layers.adjustment(),
+        );
 
         settings
             .bind(
@@ -358,8 +671,8 @@ impl SettingsDialog {
     fn bind_feature_flags(&self) {
         let settings = SettingsStore::new();
         let group = libadwaita::PreferencesGroup::new();
-        group.set_title(&gettextrs::gettext("Experimental Features"));
-        group.set_description(Some(&gettextrs::gettext(
+        group.set_title(&gettext("Experimental Features"));
+        group.set_description(Some(&gettext(
             "These features are still in development and may be unstable or incomplete.",
         )));
 
@@ -387,6 +700,9 @@ impl SettingsDialog {
                 Setting::AudioBackend => &widget.audio_backend,
                 Setting::AudioFormat => &widget.audio_format,
                 Setting::VolumeCurve => &widget.volume_curve,
+                Setting::NowPlayingBackgroundStyle => &widget.background_style,
+                Setting::NowPlayingBackgroundMovement => &widget.background_movement,
+                Setting::NowPlayingBackgroundFrameRate => &widget.background_frame_rate,
                 _ => unreachable!("{:?} has no choice row", setting),
             };
             ChoiceRow::new(setting, row, values)
@@ -568,7 +884,7 @@ impl SettingsDialog {
         if locked {
             switch.set_active(true);
             switch.set_sensitive(false);
-            switch.set_tooltip_text(Some(&gettextrs::gettext(
+            switch.set_tooltip_text(Some(&gettext(
                 "Locked by a Family plan parental control and cannot be changed here.",
             )));
         } else {

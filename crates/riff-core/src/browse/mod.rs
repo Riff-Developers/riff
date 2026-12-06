@@ -4,7 +4,7 @@ use riff_api::models::SearchType;
 
 use crate::events::{Event, NavigationChanged, SearchChanged, SearchFields};
 use crate::load;
-use crate::navigation::{Navigator, Route, Transition};
+use crate::navigation::{HomePage, Navigator, Route, Transition};
 
 pub use actions::{BrowserAction, LibraryAction, NavigationAction, SearchAction};
 
@@ -18,6 +18,10 @@ pub struct Browser {
 impl Browser {
     pub fn current_screen(&self) -> &Route {
         self.navigator.current_route()
+    }
+
+    pub fn is_on_now_playing(&self) -> bool {
+        *self.current_screen() == Route::Home(HomePage::NowPlaying)
     }
 
     pub fn navigator(&self) -> &Navigator {
@@ -95,7 +99,7 @@ impl Browser {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::navigation::{Direction, HomePage};
+    use crate::navigation::Direction;
 
     const LIBRARY: Route = Route::Home(HomePage::Library);
 

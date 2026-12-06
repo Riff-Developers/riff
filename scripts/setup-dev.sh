@@ -66,6 +66,8 @@ case "$PKG_MANAGER" in
             gstreamer1-plugins-base-devel
             gettext-devel
             libcurl-devel
+            pipewire-devel
+            clang-devel
             blueprint-compiler
             libxml2
         )
@@ -86,6 +88,8 @@ case "$PKG_MANAGER" in
             libgstreamer-plugins-base1.0-dev
             gettext
             libcurl4-openssl-dev
+            libpipewire-0.3-dev
+            libclang-dev
             blueprint-compiler
             libxml2-utils
         )
@@ -108,6 +112,8 @@ case "$PKG_MANAGER" in
             gst-plugins-base
             gettext
             curl
+            pipewire
+            clang
             blueprint-compiler
             libxml2
         )

@@ -34,6 +34,10 @@ impl QueueList {
         self.track_list.connect_scrolling();
     }
 
+    pub fn set_flat(&self, flat: bool) {
+        self.track_list.set_flat(flat);
+    }
+
     pub fn model(&self) -> &Rc<QueueListModel> {
         &self.model
     }

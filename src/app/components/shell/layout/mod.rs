@@ -19,8 +19,7 @@ pub use clip_bin::expose_widgets;
 
 use gio::prelude::*;
 use gtk::prelude::*;
-use libadwaita::prelude::*;
-use libadwaita::{Breakpoint, BreakpointCondition, BreakpointConditionLengthType, LengthUnit};
+use libadwaita::LengthUnit;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -44,6 +43,7 @@ pub struct WindowLayout {
     navigation: Panel,
     utility: Panel,
     header: AppHeaderBar,
+    bottom_sheet: libadwaita::BottomSheet,
     closed_to_fit: Cell<bool>,
     hid_navigation: Cell<bool>,
     collapsing_navigation: Rc<Cell<bool>>,
@@ -53,7 +53,7 @@ pub struct WindowLayout {
 
 impl WindowLayout {
     pub fn new(builder: &gtk::Builder) -> Rc<Self> {
-        add_window_breakpoints(builder);
+        measure_overlays(builder);
 
         let navigation_split: libadwaita::OverlaySplitView =
             builder.object("navigation_split").unwrap();
@@ -71,6 +71,7 @@ impl WindowLayout {
             navigation,
             utility,
             header,
+            bottom_sheet: builder.object("bottom_sheet").unwrap(),
             closed_to_fit: Cell::new(false),
             hid_navigation: Cell::new(false),
             collapsing_navigation: Rc::new(Cell::new(false)),
@@ -308,8 +309,21 @@ impl WindowLayout {
         self.apply();
     }
 
+    fn apply_bottom_sheet(&self, window_width: i32) {
+        let narrow = window_width <= sp_to_px(NARROW_WIDTH_SP);
+        self.bottom_sheet.set_reveal_bottom_bar(narrow);
+        self.bottom_sheet.set_full_width(narrow);
+        // Full width, so without the side margins
+        if narrow {
+            self.bottom_sheet.remove_css_class("bottom-sheet--padded");
+        } else {
+            self.bottom_sheet.add_css_class("bottom-sheet--padded");
+        }
+    }
+
     fn apply(&self) {
         let window_width = self.window_width();
+        self.apply_bottom_sheet(window_width);
         self.navigation.set_capped(self.utility_beside());
         self.navigation
             .set_content_min_width(self.content_min_width());
@@ -428,30 +442,13 @@ impl WindowLayout {
     }
 }
 
-fn add_window_breakpoints(builder: &gtk::Builder) {
-    let window: libadwaita::ApplicationWindow = builder.object("window").unwrap();
-    let bottom_sheet: gtk::Widget = builder.object("bottom_sheet").unwrap();
-
-    // Full width, so without the side margins of its style class
-    let no_classes = bottom_sheet
-        .css_classes()
-        .iter()
-        .filter(|class| class.as_str() != "bottom-sheet--padded")
-        .map(|class| class.to_string())
-        .collect::<Vec<String>>()
-        .to_value();
-
-    let narrow = max_width_breakpoint(NARROW_WIDTH_SP);
-    narrow.add_setter(&bottom_sheet, "reveal-bottom-bar", Some(&true.to_value()));
-    narrow.add_setter(&bottom_sheet, "full-width", Some(&true.to_value()));
-    narrow.add_setter(&bottom_sheet, "css-classes", Some(&no_classes));
-    window.add_breakpoint(narrow);
-}
-
-fn max_width_breakpoint(width_sp: f64) -> Breakpoint {
-    Breakpoint::new(BreakpointCondition::new_length(
-        BreakpointConditionLengthType::MaxWidth,
-        width_sp,
-        LengthUnit::Sp,
-    ))
+fn measure_overlays(builder: &gtk::Builder) {
+    for (overlay, child) in [
+        ("content_panel", "content_foreground"),
+        ("playback_overlay", "selection_toolbar"),
+    ] {
+        let overlay: gtk::Overlay = builder.object(overlay).unwrap();
+        let child: gtk::Widget = builder.object(child).unwrap();
+        overlay.set_measure_overlay(&child, true);
+    }
 }

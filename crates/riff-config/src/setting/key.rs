@@ -99,6 +99,28 @@ settings! {
     MemoryCacheSizeMb = "memory-cache-size-mb",
     DiskCacheSizeMb = "disk-cache-size-mb",
     AudioCacheSizeMb = "audio-cache-size-mb" (restart, player),
+
+    NowPlayingBackgroundStyle = "now-playing-background-style",
+    NowPlayingBackgroundTexture = "now-playing-background-texture",
+    NowPlayingBackgroundColorPool = "now-playing-background-color-pool",
+    NowPlayingBackgroundLayers = "now-playing-background-layers",
+    NowPlayingBackgroundColorSwapSpeed = "now-playing-background-color-swap-speed",
+    NowPlayingBackgroundMovement = "now-playing-background-movement",
+    NowPlayingBackgroundDirection = "now-playing-background-direction",
+    NowPlayingBackgroundMovementSpeed = "now-playing-background-movement-speed",
+    NowPlayingBackgroundZoom = "now-playing-background-zoom",
+    NowPlayingBackgroundZoomSpeed = "now-playing-background-zoom-speed",
+    NowPlayingBackgroundZoomHold = "now-playing-background-zoom-hold",
+    NowPlayingBackgroundZoomDepth = "now-playing-background-zoom-depth",
+    NowPlayingBackgroundFade = "now-playing-background-fade",
+    NowPlayingBackgroundFadeIn = "now-playing-background-fade-in",
+    NowPlayingBackgroundFadeHold = "now-playing-background-fade-hold",
+    NowPlayingBackgroundFadeOut = "now-playing-background-fade-out",
+    NowPlayingBackgroundFadeRest = "now-playing-background-fade-rest",
+    NowPlayingBackgroundFrameRate = "now-playing-background-frame-rate",
+    NowPlayingBackgroundColorIntensity = "now-playing-background-color-intensity",
+    NowPlayingBackgroundDarkest = "now-playing-background-darkest",
+    NowPlayingBackgroundLightest = "now-playing-background-lightest",
 }
 
 const _: () = assert!(Setting::ALL.len() <= u128::BITS as usize);
@@ -115,6 +137,30 @@ impl Setting {
         Setting::EqBand7,
         Setting::EqBand8,
         Setting::EqBand9,
+    ];
+
+    pub const NOW_PLAYING_BACKGROUND: [Setting; 21] = [
+        Setting::NowPlayingBackgroundStyle,
+        Setting::NowPlayingBackgroundTexture,
+        Setting::NowPlayingBackgroundColorPool,
+        Setting::NowPlayingBackgroundLayers,
+        Setting::NowPlayingBackgroundColorSwapSpeed,
+        Setting::NowPlayingBackgroundMovement,
+        Setting::NowPlayingBackgroundDirection,
+        Setting::NowPlayingBackgroundMovementSpeed,
+        Setting::NowPlayingBackgroundZoom,
+        Setting::NowPlayingBackgroundZoomSpeed,
+        Setting::NowPlayingBackgroundZoomHold,
+        Setting::NowPlayingBackgroundZoomDepth,
+        Setting::NowPlayingBackgroundFade,
+        Setting::NowPlayingBackgroundFadeIn,
+        Setting::NowPlayingBackgroundFadeHold,
+        Setting::NowPlayingBackgroundFadeOut,
+        Setting::NowPlayingBackgroundFadeRest,
+        Setting::NowPlayingBackgroundFrameRate,
+        Setting::NowPlayingBackgroundColorIntensity,
+        Setting::NowPlayingBackgroundDarkest,
+        Setting::NowPlayingBackgroundLightest,
     ];
 
     pub fn from_key(key: &str) -> Option<Self> {

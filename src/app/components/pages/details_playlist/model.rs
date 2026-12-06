@@ -1,4 +1,4 @@
-use gettextrs::gettext;
+use gettextrs::{gettext, ngettext};
 use std::cell::Ref;
 use std::ops::Deref;
 use std::rc::Rc;
@@ -133,7 +133,7 @@ impl PageModel for PlaylistDetailsModel {
 
     fn get_subtitle_detail(&self) -> Option<String> {
         let count = self.get_playlist_info()?.total_tracks?;
-        let text = gettextrs::ngettext("{} Track", "{} Tracks", count);
+        let text = ngettext("{} Track", "{} Tracks", count);
         Some(labels::fill(text, &[&count.to_string()]))
     }
 

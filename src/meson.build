@@ -32,6 +32,8 @@ blueprints = custom_target('blueprints',
   input: files(
     'app/components/pages/details_album/release_details.blp',
     'app/components/widgets/details_page/header.blp',
+    'app/components/pages/now_playing/now_playing.blp',
+    'app/components/widgets/waveform/seek_row.blp',
     'app/components/widgets/details_page/details_page.blp',
     'app/components/widgets/details_page/details_section.blp',
     'app/components/shell/bottom_sheet/bottom_sheet.blp',

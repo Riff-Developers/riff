@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crate::service::ApiService;
 use crate::token::TokenProvider;
 
+mod audio_analysis;
 mod converter;
 pub mod domain;
 mod internal_api;

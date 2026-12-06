@@ -44,8 +44,14 @@
     <!-- details_user -->
     <!-- details_playlist -->
     <!-- now playing -->
+    <file alias="components/now_playing.ui">app/components/pages/now_playing/now_playing.ui</file>
+    <file alias="components/now_playing.css">app/components/pages/now_playing/now_playing.css</file>
     <file alias="components/device_selector.ui">app/components/shell/device_selector/device_selector.ui</file>
     <file alias="components/utility_panel.ui">app/components/shell/utility_panel/utility_panel.ui</file>
+    <!-- waveform -->
+    <file alias="components/waveform_seek_row.ui">app/components/widgets/waveform/seek_row.ui</file>
+    <file alias="components/waveform_seek_row.css">app/components/widgets/waveform/seek_row.css</file>
+    <file alias="components/lightness_range.css">app/components/widgets/lightness_range/lightness_range.css</file>
     <!-- bottom sheet -->
     <file alias="components/bottom_sheet.ui">app/components/shell/bottom_sheet/bottom_sheet.ui</file>
     <!-- queue -->

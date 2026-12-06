@@ -1,0 +1,229 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $NowPlayingWidget : Adw.Bin {
+  child: Overlay root {
+    $NowPlayingBakedBin baked_page {
+      child: Stack stack {
+        StackPage {
+          name: "content";
+
+          child: $NowPlayingArrangement arrangement {
+            hexpand: true;
+            vexpand: true;
+
+            styles [
+              "now-playing-layout",
+            ]
+
+            Picture art {
+              content-fit: cover;
+              can-shrink: true;
+              overflow: hidden;
+
+              styles [
+                "now-playing__art",
+                "card",
+                "skeleton",
+              ]
+            }
+
+            Box below_artwork {
+              orientation: vertical;
+              spacing: 4;
+
+              Box seek_slot {
+                margin-bottom: 8;
+
+                $WaveformSeekSpacer {
+                  hexpand: true;
+                }
+              }
+
+              $NowPlayingSlidingBin track_labels {
+                child: Box {
+                  orientation: vertical;
+                  spacing: 4;
+                  margin-bottom: 12;
+
+                  Label title {
+                    wrap: true;
+                    lines: 2;
+                    ellipsize: end;
+                    justify: center;
+
+                    styles [
+                      "title-2",
+                    ]
+                  }
+
+                  Label album {
+                    ellipsize: end;
+                    use-markup: true;
+                    justify: center;
+
+                    styles [
+                      "now-playing__link",
+                    ]
+                  }
+
+                  Label artists {
+                    ellipsize: end;
+                    use-markup: true;
+                    justify: center;
+
+                    styles [
+                      "now-playing__link",
+                    ]
+                  }
+                };
+              }
+
+              $PlaybackControlsWidget controls {
+                hexpand: false;
+                halign: center;
+              }
+            }
+
+            Box extra_controls {
+              Button like {
+                icon-name: "non-starred-symbolic";
+                halign: center;
+                valign: center;
+                focus-on-click: false;
+                can-focus: false;
+
+                styles [
+                  "flat",
+                ]
+              }
+
+              MenuButton volume_button {
+                icon-name: "multimedia-volume-control-symbolic";
+                /* Translators: Tooltip of the button on the Now Playing page that shows the volume slider. */
+                tooltip-text: _("Volume");
+                halign: center;
+                valign: center;
+                direction: up;
+                focus-on-click: false;
+                can-focus: false;
+
+                styles [
+                  "flat",
+                ]
+
+                popover: Popover {
+                  child: Scale volume {
+                    inverted: true;
+                    orientation: vertical;
+                    height-request: 160;
+                    show-fill-level: true;
+                    restrict-to-fill-level: false;
+
+                    styles [
+                      "volume-slider",
+                    ]
+
+                    adjustment: Adjustment {
+                      lower: 0.0;
+                      value: 0.7;
+                      upper: 1.0;
+                      step-increment: 0.01;
+                      page-increment: 0.05;
+                    };
+                  };
+                };
+              }
+            }
+
+            Box tabs {
+              styles [
+                "linked",
+                "now-playing__tabs",
+              ]
+
+              ToggleButton track_tab {
+                /* Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content. */
+                label: _("Track");
+
+                styles [
+                  "opaque",
+                ]
+              }
+
+              ToggleButton credits_tab {
+                /* Translators: A tab on the Now Playing page, about the current track. */
+                label: _("Credits");
+
+                styles [
+                  "opaque",
+                ]
+              }
+
+              ToggleButton lyrics_tab {
+                /* Translators: A tab on the Now Playing page. */
+                label: _("Lyrics");
+
+                styles [
+                  "opaque",
+                ]
+              }
+
+              ToggleButton queue_tab {
+                /* Translators: A tab on the Now Playing page. */
+                label: _("Queue");
+
+                styles [
+                  "opaque",
+                ]
+              }
+            }
+
+            Stack details {
+              StackPage {
+                name: "credits";
+
+                child: Adw.StatusPage {
+                  icon-name: "audio-x-generic-symbolic";
+                  /* Translators: Shown in the Credits tab of the Now Playing page. */
+                  title: _("No Credits Available");
+                };
+              }
+
+              StackPage {
+                name: "lyrics";
+
+                child: Adw.StatusPage {
+                  icon-name: "audio-x-generic-symbolic";
+                  /* Translators: Shown in the Lyrics tab of the Now Playing page. */
+                  title: _("No Lyrics Available");
+                };
+              }
+
+              StackPage {
+                name: "queue";
+
+                child: ScrolledWindow queue_scroller {
+                  hscrollbar-policy: never;
+                };
+              }
+            }
+          };
+        }
+
+        StackPage {
+          name: "empty";
+
+          child: Adw.StatusPage {
+            icon-name: "audio-x-generic-symbolic";
+            /* Translators: Shown on the Now Playing page when there is no track. */
+            title: _("No Track Playing");
+          };
+        }
+      };
+    }
+
+    [overlay]
+    $WaveformSeekRow seek_row {}
+  };
+}

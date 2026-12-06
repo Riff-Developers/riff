@@ -253,8 +253,13 @@ impl App {
         let window: libadwaita::ApplicationWindow = builder.object("window").unwrap();
 
         let model = NavigationModel::new(Rc::clone(&app_model), dispatcher.clone());
-        let screen_factory =
-            ScreenFactory::new(Rc::clone(&app_model), dispatcher.clone(), registrar);
+        let screen_factory = ScreenFactory::new(
+            Rc::clone(&app_model),
+            dispatcher.clone(),
+            registrar,
+            builder.object("content_backdrop").unwrap(),
+            builder.object("content_background").unwrap(),
+        );
         Box::new(Navigation::new(
             model,
             split_view,

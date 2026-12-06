@@ -26,6 +26,7 @@ pub trait MusicProvider: Send + Sync + 'static {
     async fn remove_albums(&self, ids: &str) -> Result<(), DomainError>;
 
     async fn get_track(&self, id: &str) -> Result<Track, DomainError>;
+    async fn get_track_waveform(&self, id: &str) -> Result<Waveform, DomainError>;
     async fn get_saved_tracks(
         &self,
         offset: usize,

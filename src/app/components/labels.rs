@@ -110,6 +110,11 @@ lazy_static! {
     pub static ref COMPILATION_CAPTION: String = gettext("Compilation");
 }
 
+pub fn lightness_range_label(darkest: &str, lightest: &str) -> String {
+    // translators: Read out by screen readers for the brightness range of the now playing background's colors; the first {} is the darkest as a percentage, the second {} the lightest.
+    fill(gettext("{}% to {}%"), &[darkest, lightest])
+}
+
 pub fn added_to_playlist_label(playlist: &str) -> String {
     // translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
     fill(gettext("Added to {}"), &[playlist])
@@ -128,6 +133,16 @@ pub fn added_to_playlist_skipping_label(playlist: &str, skipped: usize) -> Strin
         skipped as u32,
     );
     fill(text, &[playlist, &skipped.to_string()])
+}
+
+pub fn seek_bar_label() -> String {
+    // translators: What screen readers call the waveform on the Now Playing page, which shows and changes how far the track has played.
+    gettext("Position")
+}
+
+pub fn position_of_duration_label(position: &str, duration: &str) -> String {
+    // translators: What screen readers say the waveform on the Now Playing page is at; the first {} is how far the track has played, the second {} its length, e.g. "1:23 of 3:45".
+    fill(gettext("{} of {}"), &[position, duration])
 }
 
 pub fn n_tracks_selected_label(n: usize) -> String {

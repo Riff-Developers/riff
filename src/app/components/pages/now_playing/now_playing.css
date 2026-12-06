@@ -1,0 +1,52 @@
+.now-playing-layout {
+  padding: 24px;
+}
+
+.now-playing-layout--without-tabs {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.now-playing__art {
+  border-radius: 12px;
+}
+
+.now-playing__tabs button {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.now-playing__tab-selector button {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.now-playing-layout label.skeleton {
+  border-radius: 4px;
+}
+
+.now-playing-layout label.title-2.skeleton {
+  min-width: 192px;
+}
+
+.now-playing-layout label.now-playing__link.skeleton {
+  min-width: 128px;
+}
+
+.now-playing__link link {
+  color: inherit;
+  text-decoration-line: none;
+}
+
+.now-playing__link link:hover {
+  text-decoration-line: underline;
+}
+
+.now-playing__fades {
+  transition: opacity 250ms ease-out 200ms;
+}
+
+.now-playing__fades.now-playing__faded {
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}

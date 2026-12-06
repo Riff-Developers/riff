@@ -256,3 +256,29 @@ row:hover .song--skeleton .song__menu,
 .playlist row .song--drop-below .song__card {
   background-image: linear-gradient(to top, @accent_bg_color 2px, transparent 2px);
 }
+
+
+.playlist--flat .song__card {
+  background-color: @window_bg_color;
+  background-image: image(@card_bg_color);
+}
+
+.playlist--flat row:hover .song__card {
+  background-image: image(alpha(currentColor, 0.03)), image(@card_bg_color);
+}
+
+.playlist--flat row:active .song__card {
+  background-image: image(alpha(currentColor, 0.08)), image(@card_bg_color);
+}
+
+.playlist--flat row:hover .song--skeleton .song__card {
+  background-image: image(@card_bg_color);
+}
+
+.playlist--flat row .song--drop-above .song__card {
+  background-image: linear-gradient(to bottom, @accent_bg_color 2px, transparent 2px), image(@card_bg_color);
+}
+
+.playlist--flat row .song--drop-below .song__card {
+  background-image: linear-gradient(to top, @accent_bg_color 2px, transparent 2px), image(@card_bg_color);
+}

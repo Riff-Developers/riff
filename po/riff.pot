@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:35-0800\n"
+"POT-Creation-Date: 2026-12-05 23:06-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,7 +30,7 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: crates/riff-api/src/defaults.rs:48 crates/riff-api/src/models.rs:144
+#: crates/riff-api/src/defaults.rs:48 crates/riff-api/src/models.rs:145
 msgid "Unknown Artist"
 msgstr ""
 
@@ -85,7 +85,6 @@ msgstr ""
 #. translators: Header of the current track, on the queue page (when shown in the list).
 #. translators: This is a navigation panel entry to browse to saved playlists.
 #: src/app/components/labels.rs:32
-#: src/app/components/pages/now_playing/model.rs:67
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:80
 #: src/app/components/pages/shortcuts/shortcuts.blp:79
 #: src/app/components/shell/playback/playback_widget.blp:97
@@ -114,7 +113,7 @@ msgstr ""
 
 #. translators: This is part of a contextual menu attached to a single track; this entry saves the track to the user's saved tracks.
 #: src/app/components/labels.rs:47
-#: src/app/components/widgets/track_list/track_row.blp:159
+#: src/app/components/widgets/track_list/track_row.blp:160
 #: src/app/components/widgets/selection/selection_toolbar.blp:83
 msgid "Add to Saved Tracks"
 msgstr ""
@@ -207,7 +206,7 @@ msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:98 src/app/components/labels.rs:192
+#: src/app/components/labels.rs:98 src/app/components/labels.rs:207
 msgid "Album"
 msgstr ""
 
@@ -233,28 +232,45 @@ msgstr ""
 msgid "Compilation"
 msgstr ""
 
-#. translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
+#. translators: Read out by screen readers for the brightness range of the now playing background's colors; the first {} is the darkest as a percentage, the second {} the lightest.
 #: src/app/components/labels.rs:115
+#, rust-format
+msgid "{}% to {}%"
+msgstr ""
+
+#. translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
+#: src/app/components/labels.rs:120
 #, rust-format
 msgid "Added to {}"
 msgstr ""
 
 #. translators: This notification is shown when nothing was added to a playlist, as it already lists the tracks; {} is the name of the playlist.
-#: src/app/components/labels.rs:120
+#: src/app/components/labels.rs:125
 #, rust-format
 msgid "Already in {}"
 msgstr ""
 
 #. translators: This notification is shown when tracks were added to a playlist, except those it already lists; the first {} is the name of the playlist, the second {} is how many tracks were left out.
-#: src/app/components/labels.rs:126
+#: src/app/components/labels.rs:131
 #, rust-format
 msgid "Added to {}, skipping {} track already in it"
 msgid_plural "Added to {}, skipping {} tracks already in it"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: What screen readers call the waveform on the Now Playing page, which shows and changes how far the track has played.
+#: src/app/components/labels.rs:140
+msgid "Position"
+msgstr ""
+
+#. translators: What screen readers say the waveform on the Now Playing page is at; the first {} is how far the track has played, the second {} its length, e.g. "1:23 of 3:45".
+#: src/app/components/labels.rs:145
+#, rust-format
+msgid "{} of {}"
+msgstr ""
+
 #. translators: This shows up when in selection mode. This text should be as short as possible.
-#: src/app/components/labels.rs:135
+#: src/app/components/labels.rs:150
 #, rust-format
 msgid "{} track selected"
 msgid_plural "{} tracks selected"
@@ -262,7 +278,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing, the second its artist.
-#: src/app/components/labels.rs:157
+#: src/app/components/labels.rs:172
 #, rust-format
 msgid ""
 "<span size=\"small\" weight=\"light\">Now Playing</span> <b>{}</b> <span "
@@ -270,7 +286,7 @@ msgid ""
 msgstr ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue, while playback is paused. It's Pango markup: keep the tags, around the same words. The first {} is the title of the current track, the second its artist.
-#: src/app/components/labels.rs:163
+#: src/app/components/labels.rs:178
 #, rust-format
 msgid ""
 "<span size=\"small\" weight=\"light\">Current Track</span> <b>{}</b> <span "
@@ -278,7 +294,7 @@ msgid ""
 msgstr ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing next, the second its artist.
-#: src/app/components/labels.rs:169
+#: src/app/components/labels.rs:184
 #, rust-format
 msgid ""
 "<span size=\"small\" weight=\"light\">Up Next</span> <b>{}</b> <span "
@@ -286,57 +302,57 @@ msgid ""
 msgstr ""
 
 #. translators: Header above the rest of the album, playlist or artist being played, on the queue page. {} is its name.
-#: src/app/components/labels.rs:175
+#: src/app/components/labels.rs:190
 #, rust-format
 msgid "Next from: {}"
 msgstr ""
 
 #. translators: This is part of a contextual menu attached to a single track; the full text is "More from <artist>".
-#: src/app/components/labels.rs:180
+#: src/app/components/labels.rs:195
 #, rust-format
 msgid "More from {}"
 msgstr ""
 
 #. translators: This is part of a larger label that reads "<Album> by <Artist>"
-#: src/app/components/labels.rs:185
+#: src/app/components/labels.rs:200
 #, rust-format
 msgid "{} by {}"
 msgstr ""
 
 #. translators: An artist in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:194
+#: src/app/components/labels.rs:209
 msgid "Artist"
 msgstr ""
 
 #. translators: A playlist in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:196
+#: src/app/components/labels.rs:211
 #: src/app/components/pages/details_playlist/model.rs:149
 msgid "Playlist"
 msgstr ""
 
 #. translators: A user's page in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:198
+#: src/app/components/labels.rs:213
 msgid "User"
 msgstr ""
 
 #. translators: The search page in the back/forward history menu.
-#: src/app/components/labels.rs:200
+#: src/app/components/labels.rs:215
 #: src/app/components/pages/shortcuts/shortcuts.blp:64 src/window.blp:177
 msgid "Search"
 msgstr ""
 
 #. translators: This notification is shown when uploading the cover of a playlist failed.
-#: src/app/components/mod.rs:136
+#: src/app/components/mod.rs:138
 msgid "The playlist's cover could not be uploaded."
 msgstr ""
 
 #. translators: This notification is shown when Spotify throttles requests.
-#: src/app/components/mod.rs:201
+#: src/app/components/mod.rs:203
 msgid "Rate limited by Spotify. Please wait a moment and try again."
 msgstr ""
 
 #. translators: This notification is the default message for unhandled errors. Logs refer to console output.
-#: src/app/components/mod.rs:212
+#: src/app/components/mod.rs:214
 msgid "An error occured. Check logs for details!"
 msgstr ""
 
@@ -369,17 +385,51 @@ msgstr ""
 msgid "Public Playlists"
 msgstr ""
 
-#. translators: Short text displayed instead of a track title when nothing plays
-#: src/app/components/pages/now_playing/widget.rs:29
-#: src/app/components/shell/playback/playback_info.rs:73
-msgid "No Track Playing"
+#. Translators: Tooltip of the button on the Now Playing page that shows the volume slider.
+#: src/app/components/pages/now_playing/now_playing.blp:104
+#: src/app/components/shell/playback/playback_widget.blp:203
+msgid "Volume"
 msgstr ""
 
+#. Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content.
+#: src/app/components/pages/now_playing/now_playing.blp:147
+msgid "Track"
+msgstr ""
+
+#. Translators: A tab on the Now Playing page, about the current track.
+#: src/app/components/pages/now_playing/now_playing.blp:156
+msgid "Credits"
+msgstr ""
+
+#. Translators: A tab on the Now Playing page.
+#: src/app/components/pages/now_playing/now_playing.blp:165
+msgid "Lyrics"
+msgstr ""
+
+#. Translators: A tab on the Now Playing page.
 #. translators: Title of the queue, listing what plays next, when it's shown beside the content.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
+#: src/app/components/pages/now_playing/now_playing.blp:174
 #: src/app/components/pages/queue/component.rs:57
 #: src/app/components/shell/playback/playback_widget.blp:139
 msgid "Queue"
+msgstr ""
+
+#. Translators: Shown in the Credits tab of the Now Playing page.
+#: src/app/components/pages/now_playing/now_playing.blp:189
+msgid "No Credits Available"
+msgstr ""
+
+#. Translators: Shown in the Lyrics tab of the Now Playing page.
+#: src/app/components/pages/now_playing/now_playing.blp:199
+msgid "No Lyrics Available"
+msgstr ""
+
+#. Translators: Shown on the Now Playing page when there is no track.
+#. translators: Short text displayed instead of a track title when nothing plays
+#: src/app/components/pages/now_playing/now_playing.blp:220
+#: src/app/components/shell/playback/playback_info.rs:73
+msgid "No Track Playing"
 msgstr ""
 
 #: src/app/components/pages/saved_albums/model.rs:89
@@ -426,9 +476,13 @@ msgstr ""
 msgid "All Tracks"
 msgstr ""
 
+#: src/app/components/pages/search/search.rs:260
+msgid "Show All"
+msgstr ""
+
 #. translators: This is a navigation panel entry to browse to saved tracks.
 #. Translators: This refers to a number of tracks
-#: src/app/components/pages/search/search.rs:383
+#: src/app/components/pages/search/search.rs:384
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
 #: src/app/components/pages/details_album/release_details.blp:56
 #: src/app/components/pages/shortcuts/shortcuts.blp:99
@@ -436,16 +490,16 @@ msgid "Tracks"
 msgstr ""
 
 #. translators: This is a navigation panel entry to browse to followed artists.
-#: src/app/components/pages/search/search.rs:419
-#: src/app/components/shell/navigation/factory.rs:82
+#: src/app/components/pages/search/search.rs:420
+#: src/app/components/shell/navigation/factory.rs:88
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:84
 #: src/app/components/pages/shortcuts/shortcuts.blp:84
 msgid "Artists"
 msgstr ""
 
 #. translators: This is a navigation panel entry to browse to saved albums.
-#: src/app/components/pages/search/search.rs:429
-#: src/app/components/shell/navigation/factory.rs:55
+#: src/app/components/pages/search/search.rs:430
+#: src/app/components/shell/navigation/factory.rs:61
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
 #: src/app/models/card_enums.rs:173
 #: src/app/components/pages/shortcuts/shortcuts.blp:89
@@ -453,11 +507,33 @@ msgid "Albums"
 msgstr ""
 
 #. translators: This is a navigation panel entry that marks that the entries below are playlists.
-#: src/app/components/pages/search/search.rs:439
-#: src/app/components/shell/navigation/factory.rs:71
+#: src/app/components/pages/search/search.rs:440
+#: src/app/components/shell/navigation/factory.rs:77
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:82
 #: src/app/components/pages/shortcuts/shortcuts.blp:94
 msgid "Playlists"
+msgstr ""
+
+#: src/app/components/pages/settings/choice_row.rs:14
+msgid "Unsupported due to legal restrictions."
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:309
+#, rust-format
+msgid "{} s"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:674
+msgid "Experimental Features"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:676
+msgid ""
+"These features are still in development and may be unstable or incomplete."
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:888
+msgid "Locked by a Family plan parental control and cannot be changed here."
 msgstr ""
 
 #: src/app/components/shell/clipboard_import/mod.rs:83
@@ -488,9 +564,9 @@ msgstr ""
 #. Translators: Button label. Exits selection mode.
 #. translators: Button of a dialog asking to confirm something that cannot be undone: leaves things as they are.
 #: src/app/components/shell/clipboard_import/mod.rs:108
-#: src/app/components/widgets/queue_list/model.rs:351
+#: src/app/components/widgets/queue_list/model.rs:347
 #: src/app/components/pages/queue/queue_page.blp:19
-#: src/app/components/shell/headerbar/headerbar.blp:116
+#: src/app/components/shell/headerbar/headerbar.blp:115
 #: src/app/components/shell/utility_panel/utility_panel.blp:52
 #: src/app/components/utils.rs:226
 msgid "Cancel"
@@ -500,40 +576,40 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:104
+#: src/app/components/shell/device_selector/widget.rs:120
 msgid "Phone"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:105
+#: src/app/components/shell/device_selector/widget.rs:121
 msgid "Computer"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:106
+#: src/app/components/shell/device_selector/widget.rs:122
 msgid "Speaker"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:107
+#: src/app/components/shell/device_selector/widget.rs:123
 msgid "TV"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:108
+#: src/app/components/shell/device_selector/widget.rs:124
 msgid "Device"
 msgstr ""
 
-#: src/app/components/shell/device_selector/widget.rs:114
-#: src/app/components/shell/device_selector/widget.rs:168
+#: src/app/components/shell/device_selector/widget.rs:130
+#: src/app/components/shell/device_selector/widget.rs:184
 #: src/app/components/shell/device_selector/device_selector.blp:58
 msgid "This Device"
 msgstr ""
 
 #. translators: Tooltip of the device button while another device plays. {} is its name.
-#: src/app/components/shell/device_selector/widget.rs:186
+#: src/app/components/shell/device_selector/widget.rs:202
 #, rust-format
 msgid "Playing on {}"
 msgstr ""
 
 #. Translators: Tooltip of the button that picks the device music plays on.
-#: src/app/components/shell/device_selector/widget.rs:190
+#: src/app/components/shell/device_selector/widget.rs:206
 #: src/app/components/shell/device_selector/device_selector.blp:5
 msgid "Connect to a Device"
 msgstr ""
@@ -610,7 +686,7 @@ msgstr ""
 
 #: src/app/components/shell/window/close_dialog.rs:16
 #: src/app/components/pages/settings/settings.blp:48
-#: src/app/components/pages/shortcuts/shortcuts.blp:128 src/window.blp:301
+#: src/app/components/pages/shortcuts/shortcuts.blp:128 src/window.blp:314
 msgid "Quit"
 msgstr ""
 
@@ -638,10 +714,6 @@ msgstr ""
 
 #: src/app/components/shell/window/mod.rs:97
 msgid "Dismiss"
-msgstr ""
-
-#: src/app/components/shell/window/mod.rs:132
-msgid "_Close"
 msgstr ""
 
 #: src/app/components/shell/window/mod.rs:110
@@ -672,25 +744,33 @@ msgstr ""
 msgid "No audio can be played as PipeWire is not the system sound server."
 msgstr ""
 
+#: src/app/components/shell/window/mod.rs:132
+msgid "_Close"
+msgstr ""
+
 #: src/app/components/widgets/details_page/header.rs:390
 #: src/app/components/widgets/details_page/header.blp:166
 msgid "Add to Library"
 msgstr ""
 
+#: src/app/components/widgets/details_page/model.rs:368
+msgid "Link copied to clipboard"
+msgstr ""
+
 #. translators: Title of the dialog asking to confirm clearing the play queue, from its trash button.
-#: src/app/components/widgets/queue_list/model.rs:346
+#: src/app/components/widgets/queue_list/model.rs:342
 msgid "Clear the Queue?"
 msgstr ""
 
 #. translators: Body of the dialog asking to confirm clearing the play queue.
-#: src/app/components/widgets/queue_list/model.rs:348
+#: src/app/components/widgets/queue_list/model.rs:344
 msgid "All tracks added to the queue will be removed."
 msgstr ""
 
 #. translators: Button of the dialog asking to confirm clearing the play queue: clears it.
 #. Translators: Label for the button that clears the cache
-#: src/app/components/widgets/queue_list/model.rs:353
-#: src/app/components/pages/settings/settings.blp:264
+#: src/app/components/widgets/queue_list/model.rs:349
+#: src/app/components/pages/settings/settings.blp:571
 msgid "Clear"
 msgstr ""
 
@@ -698,11 +778,18 @@ msgstr ""
 msgid "Tracks saved!"
 msgstr ""
 
-#: src/app/components/widgets/track_list/track_row.rs:352
+#. translators: Header shown above the tracks of disc {} in a
+#. multi-disc album.
+#: src/app/components/widgets/track_list/track_list.rs:341
+#, rust-format
+msgid "Disc {}"
+msgstr ""
+
+#: src/app/components/widgets/track_list/track_row.rs:357
 msgid "Explicit Content is Disabled"
 msgstr ""
 
-#: src/app/components/widgets/track_list/track_row.rs:354
+#: src/app/components/widgets/track_list/track_row.rs:359
 msgid "Not Available in Your Region"
 msgstr ""
 
@@ -791,12 +878,12 @@ msgstr ""
 #. Translators: Tooltip of the button that goes back to choosing how to log in
 #. Translators: Tooltip for the header bar button that navigates back.
 #: src/app/components/pages/login/login.blp:22
-#: src/app/components/shell/headerbar/headerbar.blp:52
+#: src/app/components/shell/headerbar/headerbar.blp:51
 msgid "Back"
 msgstr ""
 
 #. Translators: Tooltip of the button that opens the About dialog
-#: src/app/components/pages/login/login.blp:33 src/window.blp:289
+#: src/app/components/pages/login/login.blp:33 src/window.blp:302
 msgid "About Riff"
 msgstr ""
 
@@ -1002,7 +1089,7 @@ msgstr ""
 #. Translators: Button label. Selects all visible songs.
 #. translators: Button label. Selects all visible songs.
 #: src/app/components/pages/queue/queue_page.blp:34
-#: src/app/components/shell/headerbar/headerbar.blp:129
+#: src/app/components/shell/headerbar/headerbar.blp:128
 #: src/app/components/pages/queue/widget.rs:113
 #: src/app/components/shell/headerbar/widget.rs:666
 #: src/app/components/shell/utility_panel/utility_panel.blp:60
@@ -1216,169 +1303,371 @@ msgstr ""
 msgid "Automatically skip tracks marked as explicit"
 msgstr ""
 
-#. Translators: Header for a group of preference items regarding audio
+#. Translators: Header for a group of preference items regarding the background of the Now Playing page
 #: src/app/components/pages/settings/settings.blp:77
-msgid "Audio"
+msgid "Now Playing Background"
 msgstr ""
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:82
-msgid "Audio Backend"
+msgid "Style"
+msgstr ""
+
+#. Translators: A kind of background for the Now Playing page: no colors
+#: src/app/components/pages/settings/settings.blp:86
+msgctxt "now playing background style"
+msgid "None"
+msgstr ""
+
+#. Translators: A kind of background for the Now Playing page: the album's colors, still
+#: src/app/components/pages/settings/settings.blp:88
+msgid "Static Gradient"
+msgstr ""
+
+#. Translators: A kind of background for the Now Playing page: the album's colors, moving
+#: src/app/components/pages/settings/settings.blp:90
+msgid "Animated"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:94
-msgid "ALSA Device"
-msgstr ""
-
-#. Translators: Description for the item (ALSA Device) in preferences
 #: src/app/components/pages/settings/settings.blp:98
-msgid "Applied only if audio backend is ALSA"
+msgid "Opacity"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:108
-msgid "Audio Quality"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:109
-msgid "Streaming bitrate from Spotify (higher uses more bandwidth)"
-msgstr ""
-
 #: src/app/components/pages/settings/settings.blp:112
-msgid "Normal"
+msgid "Brightness Filter"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:113
-msgid "High"
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:127
+msgid "Texture"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:114
-msgid "Very High"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:115
-msgid "Lossless"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:121
-msgid "Audio Format"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:122
-msgid "Sample bit depth for audio output"
+#. Translators: Title for a row in preferences that opens the settings of how the now playing background moves
+#: src/app/components/pages/settings/settings.blp:133
+msgid "Movement"
 msgstr ""
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:138
-msgid "Gapless Playback"
+msgid "Type"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:139
-msgid "Eliminates silence between consecutive tracks"
+#. Translators: A way the now playing background moves: it stays still
+#: src/app/components/pages/settings/settings.blp:142
+msgctxt "now playing background movement"
+msgid "None"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:143
-msgid "Volume Curve"
-msgstr ""
-
+#. Translators: A way the now playing background moves: along a slow path that never repeats
 #: src/app/components/pages/settings/settings.blp:144
-msgid "Controls how the volume slider responds"
+msgctxt "now playing background movement"
+msgid "Random"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:147
-msgid "Logarithmic"
-msgstr ""
-
-#: src/app/components/pages/settings/settings.blp:148
+#. Translators: A way the now playing background moves: steadily in one direction
+#: src/app/components/pages/settings/settings.blp:146
+msgctxt "now playing background movement"
 msgid "Linear"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:149
+#. Translators: A way the now playing background moves: back and forth, each layer a little behind the last
+#: src/app/components/pages/settings/settings.blp:148
+msgctxt "now playing background movement"
+msgid "Sway"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:156
+msgid "Direction"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:171
+msgid "Movement Speed"
+msgstr ""
+
+#. Translators: Title for a row in preferences that opens the settings of the now playing background's colors
+#: src/app/components/pages/settings/settings.blp:186
+msgid "Color Controls"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:191
+msgid "Colors"
+msgstr ""
+
+#. Translators: Description for the preference of how many album colors the now playing background uses
+#: src/app/components/pages/settings/settings.blp:195
+msgid "How many colors to take from the album cover"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:208
+msgid "Density"
+msgstr ""
+
+#. Translators: Description for the density preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:212
+msgid "How full the background looks"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:225
+msgid "Color Change Speed"
+msgstr ""
+
+#. Translators: Description for a speed preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:229
+msgid "How often the colors change"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:244
+msgid "Zoom"
+msgstr ""
+
+#. Translators: Description for a preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:248
+msgid "Gently zoom the background in and out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:254
+msgctxt "now playing background zoom"
+msgid "Speed"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:268
+msgctxt "now playing background zoom"
+msgid "Pause"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:282
+msgctxt "now playing background zoom"
+msgid "Amount"
+msgstr ""
+
+#. Translators: Description for how far the now playing background zooms
+#: src/app/components/pages/settings/settings.blp:286
+msgid "How far it zooms in and out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:301
+msgid "Fade"
+msgstr ""
+
+#. Translators: Description for a preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:305
+msgid "Slowly fade parts of the background in and out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:311
+msgctxt "now playing background fade"
+msgid "Fade In"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:325
+msgctxt "now playing background fade"
+msgid "Shown For"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:339
+msgctxt "now playing background fade"
+msgid "Fade Out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:353
+msgctxt "now playing background fade"
+msgid "Hidden For"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:368
+msgid "Frame Rate"
+msgstr ""
+
+#. Translators: A frame rate: frames per second
+#: src/app/components/pages/settings/settings.blp:372
+msgid "30 FPS"
+msgstr ""
+
+#. Translators: A frame rate: frames per second
+#: src/app/components/pages/settings/settings.blp:374
+msgid "60 FPS"
+msgstr ""
+
+#. Translators: Header for a group of preference items regarding audio
+#: src/app/components/pages/settings/settings.blp:384
+msgid "Audio"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:389
+msgid "Audio Backend"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:401
+msgid "ALSA Device"
+msgstr ""
+
+#. Translators: Description for the item (ALSA Device) in preferences
+#: src/app/components/pages/settings/settings.blp:405
+msgid "Applied only if audio backend is ALSA"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:415
+msgid "Audio Quality"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:416
+msgid "Streaming bitrate from Spotify (higher uses more bandwidth)"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:419
+msgid "Normal"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:420
+msgid "High"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:421
+msgid "Very High"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:422
+msgid "Lossless"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:428
+msgid "Audio Format"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:429
+msgid "Sample bit depth for audio output"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:445
+msgid "Gapless Playback"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:446
+msgid "Eliminates silence between consecutive tracks"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:450
+msgid "Volume Curve"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:451
+msgid "Controls how the volume slider responds"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:454
+msgid "Logarithmic"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:455
+msgid "Linear"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.blp:456
 msgid "Cubic"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:155
+#: src/app/components/pages/settings/settings.blp:462
 msgid "Mono Audio"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:156
+#: src/app/components/pages/settings/settings.blp:463
 msgid ""
 "Mix left and right channels together so both speakers play the same audio"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:160
+#: src/app/components/pages/settings/settings.blp:467
 msgid "Enable Normalisation"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:161
+#: src/app/components/pages/settings/settings.blp:468
 msgid "Automatically adjust volume between tracks"
 msgstr ""
 
 #. Translators: Header for a group of preference items regarding network
-#: src/app/components/pages/settings/settings.blp:175
+#: src/app/components/pages/settings/settings.blp:482
 msgid "Network"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:180
+#: src/app/components/pages/settings/settings.blp:487
 msgid "Access Point Port"
 msgstr ""
 
 #. Translators: Longer description for an item (Access Point Port) in preferences
-#: src/app/components/pages/settings/settings.blp:184
+#: src/app/components/pages/settings/settings.blp:491
 msgid ""
 "Port used for connections to Spotify’s Access Point. Set to 0 if any port is "
 "fine."
 msgstr ""
 
 #. Translators: Header for a group of preference items regarding data caching
-#: src/app/components/pages/settings/settings.blp:195
+#: src/app/components/pages/settings/settings.blp:502
 msgid "Caching"
 msgstr ""
 
 #. Translators: Description under the Caching preferences header
-#: src/app/components/pages/settings/settings.blp:199
+#: src/app/components/pages/settings/settings.blp:506
 msgid "Control how Riff caches data locally."
 msgstr ""
 
 #. Translators: Title for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:204
+#: src/app/components/pages/settings/settings.blp:511
 msgid "Memory Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:208
+#: src/app/components/pages/settings/settings.blp:515
 msgid "Maximum memory allocated for caching data while Riff is running."
 msgstr ""
 
 #. Translators: Title for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:221
+#: src/app/components/pages/settings/settings.blp:528
 msgid "Disk Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:225
+#: src/app/components/pages/settings/settings.blp:532
 msgid "Maximum disk space allocated for caching data between sessions."
 msgstr ""
 
 #. Translators: Title for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:238
+#: src/app/components/pages/settings/settings.blp:545
 msgid "Audio Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:242
+#: src/app/components/pages/settings/settings.blp:549
 msgid "Maximum disk space allocated for caching downloaded audio."
 msgstr ""
 
 #. Translators: Title for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:255
+#: src/app/components/pages/settings/settings.blp:562
 msgid "Clear Cache"
 msgstr ""
 
 #. Translators: Description for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:259
+#: src/app/components/pages/settings/settings.blp:566
 msgid "Remove all cached data and images stored on disk"
 msgstr ""
 
@@ -1437,7 +1726,7 @@ msgstr ""
 
 #. Translators: Tooltip for the button that shows/hides the navigation panel.
 #: src/app/components/pages/shortcuts/shortcuts.blp:104
-#: src/app/components/shell/headerbar/headerbar.blp:34
+#: src/app/components/shell/headerbar/headerbar.blp:33
 msgid "Toggle Sidebar"
 msgstr ""
 
@@ -1445,11 +1734,11 @@ msgstr ""
 msgid "Main Menu"
 msgstr ""
 
-#: src/app/components/pages/shortcuts/shortcuts.blp:118 src/window.blp:274
+#: src/app/components/pages/shortcuts/shortcuts.blp:118 src/window.blp:287
 msgid "Preferences"
 msgstr ""
 
-#: src/app/components/pages/shortcuts/shortcuts.blp:123 src/window.blp:279
+#: src/app/components/pages/shortcuts/shortcuts.blp:123 src/window.blp:292
 msgid "Keyboard Shortcuts"
 msgstr ""
 
@@ -1468,7 +1757,7 @@ msgid "No other devices found"
 msgstr ""
 
 #. Translators: Tooltip for the header bar button that navigates forward.
-#: src/app/components/shell/headerbar/headerbar.blp:72
+#: src/app/components/shell/headerbar/headerbar.blp:71
 msgid "Forward"
 msgstr ""
 
@@ -1478,10 +1767,6 @@ msgstr ""
 
 #: src/app/components/shell/playback/playback_controls.blp:56
 msgid "Next"
-msgstr ""
-
-#: src/app/components/shell/playback/playback_widget.blp:203
-msgid "Volume"
 msgstr ""
 
 #. Translators: tooltip of the button picking the cover image of a new playlist
@@ -1554,11 +1839,11 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: src/window.blp:284
+#: src/window.blp:297
 msgid "Report Issue"
 msgstr ""
 
-#: src/window.blp:296
+#: src/window.blp:309
 msgid "Log Out"
 msgstr ""
 

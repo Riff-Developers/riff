@@ -12,6 +12,8 @@ pub struct ScreenFactory {
     shared_layout: Rc<Cell<CardLayout>>,
     shared_size: Rc<Cell<CardSize>>,
     registrar: HeaderRegistrar,
+    content_backdrop: gtk::Revealer,
+    content_background: AnimatedBackground,
 }
 
 impl ScreenFactory {
@@ -19,6 +21,8 @@ impl ScreenFactory {
         app_model: Rc<AppModel>,
         dispatcher: Dispatcher,
         registrar: HeaderRegistrar,
+        content_backdrop: gtk::Revealer,
+        content_background: AnimatedBackground,
     ) -> Self {
         let tracker = StateTracker::new_from_gsettings();
         Self {
@@ -27,6 +31,8 @@ impl ScreenFactory {
             shared_layout: Rc::new(Cell::new(tracker.load_card_layout())),
             shared_size: Rc::new(Cell::new(tracker.load_card_size())),
             registrar,
+            content_backdrop,
+            content_background,
         }
     }
 
@@ -87,7 +93,12 @@ impl ScreenFactory {
             Rc::clone(&self.app_model),
             self.dispatcher.clone(),
         ));
-        NowPlaying::new(model, self.registrar.page("now_playing"))
+        NowPlaying::new(
+            model,
+            self.registrar.page("now_playing"),
+            self.content_backdrop.clone(),
+            self.content_background.clone(),
+        )
     }
 
     pub fn make_saved_tracks(&self) -> impl ListenerComponent {

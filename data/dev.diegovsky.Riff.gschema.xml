@@ -33,6 +33,21 @@
     <value value="4" nick="f32" />
     <value value="5" nick="f64" />
   </enum>
+  <enum id="dev.diegovsky.Riff.BackgroundStyle">
+    <value value="0" nick="plain" />
+    <value value="1" nick="gradient" />
+    <value value="2" nick="animated" />
+  </enum>
+  <enum id="dev.diegovsky.Riff.BackgroundMovement">
+    <value value="0" nick="none" />
+    <value value="1" nick="random" />
+    <value value="2" nick="linear" />
+    <value value="3" nick="sway" />
+  </enum>
+  <enum id="dev.diegovsky.Riff.BackgroundFrameRate">
+    <value value="30" nick="30" />
+    <value value="60" nick="60" />
+  </enum>
   <schema id="dev.diegovsky.Riff" path="/dev/diegovsky/Riff/">
     <key name='theme-preference' enum='dev.diegovsky.Riff.ThemePref'>
       <default>'system'</default>
@@ -250,6 +265,124 @@
       <default>1024</default>
       <summary>Maximum disk space (MB) for the on-disk audio cache</summary>
       <description>Upper bound on disk space used to cache downloaded audio data.</description>
+    </key>
+    <key name="now-playing-background-style" enum="dev.diegovsky.Riff.BackgroundStyle">
+      <default>'animated'</default>
+      <summary>What the now-playing page shows behind it</summary>
+      <description>A plain background, a still gradient of the album's colors, or those colors moving.</description>
+    </key>
+    <key name="now-playing-background-texture" type="s">
+      <default>'medium-blobs'</default>
+      <summary>The texture of the now-playing background</summary>
+      <description>The name of a file in the installed texture folder, without its extension.</description>
+    </key>
+    <key name="now-playing-background-color-pool" type="u">
+      <range min="1" max="10"/>
+      <default>6</default>
+      <summary>How many colors the now-playing background picks from the album cover</summary>
+      <description>The most used; a cover with fewer distinct colors uses those it has.</description>
+    </key>
+    <key name="now-playing-background-layers" type="u">
+      <range min="1" max="10"/>
+      <default>6</default>
+      <summary>How many layers of the now-playing background's texture show at once</summary>
+      <description>The colors of the pool take turns in these.</description>
+    </key>
+    <key name="now-playing-background-color-swap-speed" type="d">
+      <range min="0" max="100"/>
+      <default>1</default>
+      <summary>How fast the now-playing background changes the color of a layer, one at a time</summary>
+      <description>A multiple of the normal speed.</description>
+    </key>
+    <key name="now-playing-background-movement" enum="dev.diegovsky.Riff.BackgroundMovement">
+      <default>'random'</default>
+      <summary>How the now-playing background's texture moves around the page</summary>
+      <description>Still, random, linear in one direction, or swaying back and forth.</description>
+    </key>
+    <key name="now-playing-background-direction" type="d">
+      <range min="0" max="360"/>
+      <default>110</default>
+      <summary>Which way the now-playing background's texture moves when linear or swaying</summary>
+      <description>In degrees, clockwise like a compass: 0 is up, 90 is right, 180 is down and 270 is left.</description>
+    </key>
+    <key name="now-playing-background-movement-speed" type="d">
+      <range min="0" max="100"/>
+      <default>1</default>
+      <summary>How fast the now-playing background's texture moves</summary>
+      <description>A multiple of the normal speed.</description>
+    </key>
+    <key name="now-playing-background-zoom" type="b">
+      <default>true</default>
+      <summary>Whether the now-playing background zooms in and out</summary>
+    </key>
+    <key name="now-playing-background-zoom-speed" type="d">
+      <range min="0" max="100"/>
+      <default>1</default>
+      <summary>How fast the now-playing background grows and shrinks</summary>
+      <description>A multiple of the normal speed.</description>
+    </key>
+    <key name="now-playing-background-zoom-hold" type="d">
+      <range min="0" max="60"/>
+      <default>0</default>
+      <summary>How long the now-playing background holds its zoom before zooming the other way</summary>
+      <description>In seconds; 0 turns at once.</description>
+    </key>
+    <key name="now-playing-background-zoom-depth" type="d">
+      <range min="0" max="50"/>
+      <default>7</default>
+      <summary>How far the now-playing background zooms in and out</summary>
+      <description>A percentage of the texture's size either way.</description>
+    </key>
+    <key name="now-playing-background-fade" type="b">
+      <default>false</default>
+      <summary>Whether the now-playing background's layers fade in and out, in turn</summary>
+    </key>
+    <key name="now-playing-background-fade-in" type="d">
+      <range min="0" max="120"/>
+      <default>10</default>
+      <summary>How long each of the now-playing background's layers takes to fade in, in turn</summary>
+      <description>In seconds. A layer's strongest parts show first and its faintest last.</description>
+    </key>
+    <key name="now-playing-background-fade-hold" type="d">
+      <range min="0" max="60"/>
+      <default>1.5</default>
+      <summary>How long each of the now-playing background's layers stays fully shown before fading out</summary>
+      <description>In seconds.</description>
+    </key>
+    <key name="now-playing-background-fade-out" type="d">
+      <range min="0" max="120"/>
+      <default>10</default>
+      <summary>How long each of the now-playing background's layers takes to fade out, in turn</summary>
+      <description>In seconds.</description>
+    </key>
+    <key name="now-playing-background-fade-rest" type="d">
+      <range min="0" max="60"/>
+      <default>1</default>
+      <summary>How long each of the now-playing background's layers stays hidden before fading in again</summary>
+      <description>In seconds.</description>
+    </key>
+    <key name="now-playing-background-frame-rate" enum="dev.diegovsky.Riff.BackgroundFrameRate">
+      <default>'30'</default>
+      <summary>How many frames per second the now-playing background animates at</summary>
+      <description>Higher looks smoother and uses more power.</description>
+    </key>
+    <key name="now-playing-background-color-intensity" type="d">
+      <range min="0.1" max="1"/>
+      <default>0.55</default>
+      <summary>How opaque the now-playing background's colors are</summary>
+      <description>How much each color covers the theme's background where it fully covers the page.</description>
+    </key>
+    <key name="now-playing-background-darkest" type="d">
+      <range min="0" max="1"/>
+      <default>0.36</default>
+      <summary>The darkest album color the now-playing background uses</summary>
+      <description>Album colors darker than this are left out, from 0 for black to 1 for white.</description>
+    </key>
+    <key name="now-playing-background-lightest" type="d">
+      <range min="0" max="1"/>
+      <default>1</default>
+      <summary>The lightest album color the now-playing background uses</summary>
+      <description>Album colors lighter than this are left out, from 0 for black to 1 for white.</description>
     </key>
   </schema>
 </schemalist>

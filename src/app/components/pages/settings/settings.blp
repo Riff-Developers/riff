@@ -71,6 +71,313 @@ template $SettingsWindow : Adw.PreferencesDialog {
       }
     }
 
+    Adw.PreferencesGroup {
+      /* Translators: Header for a group of preference items regarding the background of the Now Playing page */
+
+      title: _("Now Playing Background");
+
+      Adw.ComboRow background_style {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Style");
+        model: StringList {
+          strings [
+            /* Translators: A kind of background for the Now Playing page: no colors */
+            C_("now playing background style", "None"),
+            /* Translators: A kind of background for the Now Playing page: the album's colors, still */
+            _("Static Gradient"),
+            /* Translators: A kind of background for the Now Playing page: the album's colors, moving */
+            _("Animated")
+          ]
+        };
+      }
+
+      Adw.SpinRow background_color_intensity {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Opacity");
+        digits: 2;
+        adjustment: Adjustment {
+          lower: 0.1;
+          upper: 1.0;
+          value: 0.55;
+          step-increment: 0.05;
+          page-increment: 0.1;
+        };
+      }
+
+      Adw.ActionRow background_lightness_row {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Brightness Filter");
+
+        [suffix]
+        $LightnessRange background_lightness {
+          valign: center;
+
+          accessibility {
+            labelled-by: background_lightness_row;
+          }
+        }
+      }
+
+      Adw.ComboRow background_texture {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Texture");
+      }
+
+      Adw.ExpanderRow background_movement_controls {
+        /* Translators: Title for a row in preferences that opens the settings of how the now playing background moves */
+
+        title: _("Movement");
+
+        Adw.ComboRow background_movement {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Type");
+          model: StringList {
+            strings [
+              /* Translators: A way the now playing background moves: it stays still */
+              C_("now playing background movement", "None"),
+              /* Translators: A way the now playing background moves: along a slow path that never repeats */
+              C_("now playing background movement", "Random"),
+              /* Translators: A way the now playing background moves: steadily in one direction */
+              C_("now playing background movement", "Linear"),
+              /* Translators: A way the now playing background moves: back and forth, each layer a little behind the last */
+              C_("now playing background movement", "Sway")
+            ]
+          };
+        }
+
+        Adw.SpinRow background_direction {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Direction");
+          digits: 0;
+          wrap: true;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 360.0;
+            value: 110.0;
+            step-increment: 5.0;
+            page-increment: 45.0;
+          };
+        }
+
+        Adw.SpinRow background_movement_speed {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Movement Speed");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 100.0;
+            value: 1.0;
+            step-increment: 0.1;
+            page-increment: 0.5;
+          };
+        }
+      }
+
+      Adw.ExpanderRow background_colors {
+        /* Translators: Title for a row in preferences that opens the settings of the now playing background's colors */
+
+        title: _("Color Controls");
+
+        Adw.SpinRow background_color_pool {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Colors");
+
+          /* Translators: Description for the preference of how many album colors the now playing background uses */
+
+          subtitle: _("How many colors to take from the album cover");
+          adjustment: Adjustment {
+            lower: 1.0;
+            upper: 10.0;
+            value: 6.0;
+            step-increment: 1.0;
+            page-increment: 1.0;
+          };
+        }
+
+        Adw.SpinRow background_layers {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Density");
+
+          /* Translators: Description for the density preference of the now playing background */
+
+          subtitle: _("How full the background looks");
+          adjustment: Adjustment {
+            lower: 1.0;
+            upper: 10.0;
+            value: 6.0;
+            step-increment: 1.0;
+            page-increment: 1.0;
+          };
+        }
+
+        Adw.SpinRow background_color_swap_speed {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Color Change Speed");
+
+          /* Translators: Description for a speed preference of the now playing background */
+
+          subtitle: _("How often the colors change");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 100.0;
+            value: 1.0;
+            step-increment: 0.1;
+            page-increment: 0.5;
+          };
+        }
+      }
+
+      Adw.ExpanderRow background_zoom {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Zoom");
+
+        /* Translators: Description for a preference of the now playing background */
+
+        subtitle: _("Gently zoom the background in and out");
+        show-enable-switch: true;
+
+        Adw.SpinRow background_zoom_speed {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background zoom", "Speed");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 100.0;
+            value: 1.0;
+            step-increment: 0.1;
+            page-increment: 0.5;
+          };
+        }
+
+        Adw.SpinRow background_zoom_hold {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background zoom", "Pause");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 60.0;
+            value: 0.0;
+            step-increment: 0.5;
+            page-increment: 1.0;
+          };
+        }
+
+        Adw.SpinRow background_zoom_depth {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background zoom", "Amount");
+
+          /* Translators: Description for how far the now playing background zooms */
+
+          subtitle: _("How far it zooms in and out");
+          digits: 0;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 50.0;
+            value: 7.0;
+            step-increment: 1.0;
+            page-increment: 5.0;
+          };
+        }
+      }
+
+      Adw.ExpanderRow background_fade {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Fade");
+
+        /* Translators: Description for a preference of the now playing background */
+
+        subtitle: _("Slowly fade parts of the background in and out");
+        show-enable-switch: true;
+
+        Adw.SpinRow background_fade_in {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background fade", "Fade In");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 120.0;
+            value: 10.0;
+            step-increment: 0.5;
+            page-increment: 5.0;
+          };
+        }
+
+        Adw.SpinRow background_fade_hold {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background fade", "Shown For");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 60.0;
+            value: 1.5;
+            step-increment: 0.5;
+            page-increment: 5.0;
+          };
+        }
+
+        Adw.SpinRow background_fade_out {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background fade", "Fade Out");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 120.0;
+            value: 10.0;
+            step-increment: 0.5;
+            page-increment: 5.0;
+          };
+        }
+
+        Adw.SpinRow background_fade_rest {
+          /* Translators: Title for an item in preferences */
+
+          title: C_("now playing background fade", "Hidden For");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 60.0;
+            value: 1.0;
+            step-increment: 0.5;
+            page-increment: 5.0;
+          };
+        }
+      }
+
+      Adw.ComboRow background_frame_rate {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Frame Rate");
+        model: StringList {
+          strings [
+            /* Translators: A frame rate: frames per second */
+            _("30 FPS"),
+            /* Translators: A frame rate: frames per second */
+            _("60 FPS")
+          ]
+        };
+      }
+
+    }
+
     Adw.PreferencesGroup audio_group {
       /* Translators: Header for a group of preference items regarding audio */
 
