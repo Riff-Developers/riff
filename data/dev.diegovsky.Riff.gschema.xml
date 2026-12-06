@@ -294,6 +294,12 @@
       <summary>How fast the now-playing background changes the color of a layer, one at a time</summary>
       <description>A multiple of the normal speed.</description>
     </key>
+    <key name="now-playing-background-crossfade" type="d">
+      <range min="0" max="5"/>
+      <default>1</default>
+      <summary>How long the now-playing background takes to fade to the next album's colors</summary>
+      <description>In seconds; 0 changes at once.</description>
+    </key>
     <key name="now-playing-background-movement" enum="dev.diegovsky.Riff.BackgroundMovement">
       <default>'random'</default>
       <summary>How the now-playing background's texture moves around the page</summary>

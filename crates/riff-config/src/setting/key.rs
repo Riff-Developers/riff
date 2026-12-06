@@ -105,6 +105,7 @@ settings! {
     NowPlayingBackgroundColorPool = "now-playing-background-color-pool",
     NowPlayingBackgroundLayers = "now-playing-background-layers",
     NowPlayingBackgroundColorSwapSpeed = "now-playing-background-color-swap-speed",
+    NowPlayingBackgroundCrossfade = "now-playing-background-crossfade",
     NowPlayingBackgroundMovement = "now-playing-background-movement",
     NowPlayingBackgroundDirection = "now-playing-background-direction",
     NowPlayingBackgroundMovementSpeed = "now-playing-background-movement-speed",
@@ -139,12 +140,13 @@ impl Setting {
         Setting::EqBand9,
     ];
 
-    pub const NOW_PLAYING_BACKGROUND: [Setting; 21] = [
+    pub const NOW_PLAYING_BACKGROUND: [Setting; 22] = [
         Setting::NowPlayingBackgroundStyle,
         Setting::NowPlayingBackgroundTexture,
         Setting::NowPlayingBackgroundColorPool,
         Setting::NowPlayingBackgroundLayers,
         Setting::NowPlayingBackgroundColorSwapSpeed,
+        Setting::NowPlayingBackgroundCrossfade,
         Setting::NowPlayingBackgroundMovement,
         Setting::NowPlayingBackgroundDirection,
         Setting::NowPlayingBackgroundMovementSpeed,
