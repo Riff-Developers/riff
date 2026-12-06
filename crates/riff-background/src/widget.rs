@@ -155,6 +155,31 @@ fn frame_time(ideal: i64, refresh: i64, presentation: i64) -> i64 {
     presentation + refreshes * refresh - lead
 }
 
+type LayerColors = [[f32; 4]; LAYER_COUNT];
+
+#[derive(Clone, Copy)]
+struct Crossfade {
+    from: LayerColors,
+    elapsed: f32,
+}
+
+fn crossfaded(from: &LayerColors, to: &LayerColors, progress: f32) -> LayerColors {
+    let progress = progress.clamp(0.0, 1.0);
+    let eased = progress * progress * (3.0 - 2.0 * progress);
+    let mut colors = *to;
+    for (color, (from, to)) in colors.iter_mut().zip(from.iter().zip(to)) {
+        let start = if from[3] <= 0.0 {
+            [to[0], to[1], to[2], 0.0]
+        } else {
+            *from
+        };
+        for (channel, (start, end)) in color.iter_mut().zip(start.iter().zip(to)) {
+            *channel = start + (end - start) * eased;
+        }
+    }
+    colors
+}
+
 fn fade_seconds(swap_speed: f64) -> f32 {
     FADE_SECONDS.min((COLOR_SWAP_SECONDS / swap_speed) as f32 / FADES_PER_SWAP)
 }
@@ -657,8 +682,10 @@ mod imp {
         pub gradient_colors: Cell<usize>,
         pub dither: OnceCell<gdk::Texture>,
         pub layers: Cell<usize>,
-        pub colors: Cell<[[f32; 4]; LAYER_COUNT]>,
-        pub target: Cell<[[f32; 4]; LAYER_COUNT]>,
+        pub colors: Cell<LayerColors>,
+        pub target: Cell<LayerColors>,
+        pub(super) crossfade: Cell<Option<Crossfade>>,
+        pub crossfade_seconds: Cell<f32>,
         pub playing: Cell<bool>,
         pub(super) motion: Cell<Motion>,
         pub(super) speeds: Cell<MotionSpeeds>,
@@ -804,6 +831,8 @@ impl AnimatedBackground {
         imp.frame_interval
             .set(1_000_000 / i64::from(settings.frame_rate.max(1)));
         imp.pacer.set(Pacer::default());
+        imp.crossfade_seconds
+            .set(settings.crossfade.clamp(0.0, 5.0) as f32);
         imp.color_pool.set(settings.color_pool as usize);
         imp.color_intensity
             .set(settings.color_intensity.clamp(0.0, 1.0));
@@ -820,8 +849,19 @@ impl AnimatedBackground {
     }
 
     fn set_colors(&self, colors: &[[u8; 3]]) {
-        self.imp().palette.replace(colors.to_vec());
-        self.update_target();
+        let imp = self.imp();
+        imp.palette.replace(colors.to_vec());
+        if self.is_mapped() && imp.crossfade_seconds.get() > 0.0 {
+            imp.crossfade.set(Some(Crossfade {
+                from: imp.colors.get(),
+                elapsed: 0.0,
+            }));
+            self.update_target();
+        } else {
+            imp.crossfade.set(None);
+            self.update_target();
+            imp.colors.set(imp.target.get());
+        }
     }
 
     pub fn set_artwork(&self, artwork: Option<&gdk::Texture>) {
@@ -840,6 +880,7 @@ impl AnimatedBackground {
         self.refresh_target();
         let imp = self.imp();
         if !self.settings().is_gtk_enable_animations() {
+            imp.crossfade.set(None);
             imp.colors.set(imp.target.get());
         }
         self.queue_draw();
@@ -902,6 +943,7 @@ impl AnimatedBackground {
                 && self.is_animated()
                 && imp.speeds.get().any_moving()
                 && !imp.palette.borrow().is_empty())
+                || imp.crossfade.get().is_some()
                 || imp.colors.get() != imp.target.get())
     }
 
@@ -968,6 +1010,28 @@ impl AnimatedBackground {
             imp.motion
                 .set(imp.motion.get().advanced(elapsed, imp.speeds.get()));
             self.refresh_target();
+        }
+
+        if let Some(mut crossfade) = imp.crossfade.get() {
+            crossfade.elapsed += elapsed as f32;
+            let seconds = imp.crossfade_seconds.get();
+            let progress = if seconds > 0.0 {
+                crossfade.elapsed / seconds
+            } else {
+                1.0
+            };
+            let target = imp.target.get();
+            if progress >= 1.0 {
+                imp.crossfade.set(None);
+                imp.colors.set(target);
+            } else {
+                imp.crossfade.set(Some(crossfade));
+                imp.colors
+                    .set(crossfaded(&crossfade.from, &target, progress));
+            }
+            imp.frame_pending.set(true);
+            self.queue_draw();
+            return;
         }
 
         let swap_speed = if self.is_animated() {
@@ -1171,6 +1235,26 @@ mod tests {
         assert_eq!(fade_seconds(0.0), FADE_SECONDS);
         assert_eq!(fade_seconds(1.0), FADE_SECONDS);
         assert!(fade_seconds(100.0) < 0.03);
+    }
+
+    #[test]
+    fn a_crossfade_eases_from_the_old_colors_to_the_new() {
+        let mut from = [[0.0; 4]; LAYER_COUNT];
+        from[0] = [0.0, 0.0, 0.0, 1.0];
+        let to = [[1.0, 0.5, 0.25, 1.0]; LAYER_COUNT];
+        assert_eq!(crossfaded(&from, &to, 0.0)[0], from[0]);
+        assert_eq!(crossfaded(&from, &to, 1.0), to);
+        let early = crossfaded(&from, &to, 0.1)[0][0];
+        let middle = crossfaded(&from, &to, 0.5)[0];
+        assert!(early < 0.1);
+        assert_eq!(middle, [0.5, 0.25, 0.125, 1.0]);
+    }
+
+    #[test]
+    fn a_crossfade_fades_new_layers_in_with_their_own_color() {
+        let from = [[0.0; 4]; LAYER_COUNT];
+        let to = [[1.0, 0.5, 0.25, 0.8]; LAYER_COUNT];
+        assert_eq!(crossfaded(&from, &to, 0.5)[3], [1.0, 0.5, 0.25, 0.4]);
     }
 
     #[test]
