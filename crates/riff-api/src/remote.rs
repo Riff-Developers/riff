@@ -66,6 +66,7 @@ pub struct RemotePlayback {
     pub context: Option<RemoteContext>,
     pub is_playing: bool,
     pub position_ms: u32,
+    pub position_report: u64,
     pub duration_ms: Option<u32>,
     pub shuffle: bool,
     pub repeat: RepeatMode,

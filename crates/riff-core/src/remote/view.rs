@@ -29,6 +29,7 @@ pub struct Playing {
     pub context: Option<RemoteContext>,
     pub is_playing: bool,
     pub position_ms: u32,
+    pub position_report: u64,
     pub duration_ms: Option<u32>,
     pub shuffle: bool,
     pub repeat: RepeatMode,
@@ -168,6 +169,7 @@ pub fn view(state: &State, online: bool) -> PlaybackView {
             context: p.context.clone(),
             is_playing: p.is_playing,
             position_ms: p.position_ms,
+            position_report: p.position_report,
             duration_ms: p.duration_ms,
             shuffle: p.shuffle,
             repeat: p.repeat,
@@ -194,6 +196,18 @@ pub fn view(state: &State, online: bool) -> PlaybackView {
         volume_percent,
         playback,
     }
+}
+
+pub fn hold_volume(shown: &mut PlaybackView, state: &State, to: &str, percent: u8) -> bool {
+    let device = match &shown.current {
+        CurrentDevice::Other(device) => Some(device.id.as_str()),
+        CurrentDevice::ThisDevice => state.this_device_id.as_deref(),
+    };
+    let held = device == Some(to) && shown.volume_percent.is_some_and(|p| p != percent);
+    if held {
+        shown.volume_percent = Some(percent);
+    }
+    held
 }
 
 pub fn plays_all_but_queue_edits(command: &RemoteCommand) -> bool {
@@ -413,6 +427,7 @@ mod tests {
             kind: DeviceKind::Phone,
             volume_percent: Some(40),
             supports_volume: true,
+            output: None,
         }
     }
 
@@ -430,6 +445,27 @@ mod tests {
             this_device_id: Some("own".to_string()),
             selected: None,
         }
+    }
+
+    #[test]
+    fn a_wanted_volume_is_held_until_the_device_reports_it() {
+        let state = state(Some("phone"));
+        let mut shown = view(&state, true);
+        assert!(hold_volume(&mut shown, &state, "phone", 70));
+        assert_eq!(shown.volume_percent, Some(70));
+
+        let mut shown = view(&state, true);
+        assert!(!hold_volume(&mut shown, &state, "phone", 40));
+        assert_eq!(shown.volume_percent, Some(40));
+
+        let mut shown = view(&state, true);
+        assert!(!hold_volume(&mut shown, &state, "tv", 70));
+        assert_eq!(shown.volume_percent, Some(40));
+
+        let here = self::state(None);
+        let mut shown = view(&here, true);
+        assert!(hold_volume(&mut shown, &here, "own", 70));
+        assert_eq!(shown.volume_percent, Some(70));
     }
 
     #[test]

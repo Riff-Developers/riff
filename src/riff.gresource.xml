@@ -91,8 +91,8 @@
     <file compressed="true" preprocess="xml-stripblanks" alias="search-filters-symbolic.svg">../data/hicolor/symbolic/actions/search-filters-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="view-pin-outline-symbolic.svg">../data/hicolor/symbolic/actions/view-pin-outline-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="paper-sheet-symbolic.svg">../data/hicolor/symbolic/actions/paper-sheet-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="speaker-front-symbolic.svg">../data/hicolor/symbolic/actions/speaker-front-symbolic.svg</file>
     <!-- fallback copies of Adwaita icons for themes that lack them -->
-    <file compressed="true" preprocess="xml-stripblanks" alias="audio-speakers-symbolic.svg">../data/hicolor/symbolic/actions/audio-speakers-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="audio-x-generic-symbolic.svg">../data/hicolor/symbolic/actions/audio-x-generic-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="avatar-default-symbolic.svg">../data/hicolor/symbolic/actions/avatar-default-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="computer-symbolic.svg">../data/hicolor/symbolic/actions/computer-symbolic.svg</file>

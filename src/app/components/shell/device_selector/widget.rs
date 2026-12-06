@@ -93,10 +93,26 @@ fn icon_for(kind: DeviceKind) -> &'static str {
     match kind {
         DeviceKind::Phone => "phone-symbolic",
         DeviceKind::Computer => "computer-symbolic",
-        DeviceKind::Speaker => "audio-speakers-symbolic",
+        DeviceKind::Speaker => "speaker-front-symbolic",
         DeviceKind::Tv => "tv-symbolic",
         DeviceKind::Other => "audio-x-generic-symbolic",
     }
+}
+
+fn device_icon(device: &ConnectDevice) -> &'static str {
+    if device.output.is_some() {
+        "speaker-front-symbolic"
+    } else {
+        icon_for(device.kind)
+    }
+}
+
+fn device_subtitle(device: &ConnectDevice) -> String {
+    device
+        .output
+        .as_ref()
+        .and_then(|output| output.label.clone())
+        .unwrap_or_else(|| kind_label(device.kind))
 }
 
 fn kind_label(kind: DeviceKind) -> String {
@@ -112,7 +128,7 @@ fn kind_label(kind: DeviceKind) -> String {
 fn device_row(entry: &DeviceEntry) -> gtk::ListBoxRow {
     let (icon, label) = match entry {
         DeviceEntry::ThisDevice => ("computer-symbolic", gettext("This Device")),
-        DeviceEntry::Other(ConnectDevice { kind, label, .. }) => (icon_for(*kind), label.clone()),
+        DeviceEntry::Other(device) => (device_icon(device), device.label.clone()),
     };
     let content = gtk::Box::builder()
         .spacing(12)
@@ -167,9 +183,9 @@ impl DeviceSelectorWidget {
         let (icon, name, subtitle) = match &list.current {
             DeviceEntry::ThisDevice => ("computer-symbolic", gettext("This Device"), None),
             DeviceEntry::Other(device) => (
-                icon_for(device.kind),
+                device_icon(device),
                 device.label.clone(),
-                Some(kind_label(device.kind)),
+                Some(device_subtitle(device)),
             ),
         };
         widget.current_icon.set_icon_name(Some(icon));

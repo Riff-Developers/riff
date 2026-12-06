@@ -24,6 +24,7 @@ const SUGGESTION_WAIT: Duration = Duration::from_secs(5);
 pub struct PlaybackState {
     shown: PlaybackView,
     seek_position: Position,
+    reported: Position,
     shuffle: bool,
     repeat: RepeatMode,
     volume: Option<f64>,
@@ -439,40 +440,40 @@ impl PlaybackState {
             events.push(QueueChanged.into());
         }
 
+        let report = |p: &Playing| (p.track_id.clone(), p.is_playing, p.position_report);
+        let moved = old.map(report) != new.map(report);
         match new.cloned() {
             None => {
                 if self.seek_position.is_running() || old.is_some() {
                     fields |= PlaybackFields::STATUS;
                 }
                 self.seek_position.set(0, false);
+                self.reported = self.seek_position;
             }
             Some(playing) => {
-                if playing.is_playing != self.seek_position.is_running() || old.is_none() {
-                    fields |= PlaybackFields::STATUS;
+                if moved {
+                    if playing.is_playing != self.seek_position.is_running() || old.is_none() {
+                        fields |= PlaybackFields::STATUS;
+                    }
+                    self.seek_position
+                        .set(playing.position_ms, playing.is_playing);
+                    self.reported = self.seek_position;
                 }
-                if playing.shuffle != self.shuffle {
-                    self.shuffle = playing.shuffle;
-                    fields |= PlaybackFields::SHUFFLE;
+                if old.map(|p| p.shuffle) != Some(playing.shuffle) {
+                    fields |= self.show_shuffle();
                 }
-                if playing.repeat != self.repeat {
-                    self.repeat = playing.repeat;
-                    fields |= PlaybackFields::REPEAT;
+                if old.map(|p| p.repeat) != Some(playing.repeat) {
+                    fields |= self.show_repeat();
                 }
-                self.seek_position
-                    .set(playing.position_ms, playing.is_playing);
             }
         }
-        if let Some(percent) = self.shown.volume_percent {
-            let volume = percent as f64 / 100.0;
-            if self.volume.is_none_or(|v| (volume - v).abs() >= 0.01) {
-                self.volume = Some(volume);
-                fields |= PlaybackFields::VOLUME;
-            }
+        if before.volume_percent != self.shown.volume_percent {
+            fields |= self.show_volume();
         }
         if !fields.is_empty() {
             events.push(self.changed(fields));
         }
-        if new.is_some() {
+        if new.is_some() && moved {
             events.push(self.seeked(PositionOrigin::Player));
         }
         let waiting = self.await_suggestions(ended);
@@ -480,6 +481,57 @@ impl PlaybackState {
             events.extend(waiting);
         }
         events.extend(self.place_dropped());
+        events
+    }
+
+    fn show_shuffle(&mut self) -> PlaybackFields {
+        match self.playing().map(|p| p.shuffle) {
+            Some(shuffle) if shuffle != self.shuffle => {
+                self.shuffle = shuffle;
+                PlaybackFields::SHUFFLE
+            }
+            _ => PlaybackFields::empty(),
+        }
+    }
+
+    fn show_repeat(&mut self) -> PlaybackFields {
+        match self.playing().map(|p| p.repeat) {
+            Some(repeat) if repeat != self.repeat => {
+                self.repeat = repeat;
+                PlaybackFields::REPEAT
+            }
+            _ => PlaybackFields::empty(),
+        }
+    }
+
+    fn show_volume(&mut self) -> PlaybackFields {
+        let Some(percent) = self.shown.volume_percent else {
+            return PlaybackFields::empty();
+        };
+        let volume = percent as f64 / 100.0;
+        if self.volume.is_some_and(|v| (volume - v).abs() < 0.01) {
+            return PlaybackFields::empty();
+        }
+        self.volume = Some(volume);
+        PlaybackFields::VOLUME
+    }
+
+    fn restore_shown(&mut self) -> Vec<Event> {
+        let mut fields = self.show_shuffle() | self.show_repeat() | self.show_volume();
+        let moved = self.seek_position.report() != self.reported.report();
+        if moved {
+            if self.seek_position.is_running() != self.reported.is_running() {
+                fields |= PlaybackFields::STATUS;
+            }
+            self.seek_position = self.reported;
+        }
+        let mut events = vec![];
+        if !fields.is_empty() {
+            events.push(self.changed(fields));
+        }
+        if moved {
+            events.push(self.seeked(PositionOrigin::Player));
+        }
         events
     }
 
@@ -670,7 +722,11 @@ impl PlaybackState {
                 vec![DeviceRequest::PlayerReport(report).into()]
             }
             PlaybackAction::Show(view) => self.show(*view),
-            PlaybackAction::Failed(failure) => vec![ErrorKind::Device(failure).into()],
+            PlaybackAction::Failed(failure) => {
+                let mut events = vec![ErrorKind::Device(failure).into()];
+                events.extend(self.restore_shown());
+                events
+            }
             PlaybackAction::SuggestionWaitOver => {
                 if self.suggestion_wait.is_some() && self.awaited_suggestions().is_none() {
                     vec![QueueChanged.into()]
@@ -830,10 +886,7 @@ mod tests {
         );
 
         let again = show(&mut state, view("t1", &[("q1", true), ("t2", false)]));
-        assert!(matches!(
-            &again[..],
-            [Event::Playback(p)] if p.position_origin == Some(PositionOrigin::Player)
-        ));
+        assert!(again.is_empty());
 
         let stopped = show(&mut state, PlaybackView::default());
         assert!(changed(&stopped).contains(PlaybackFields::TRACK | PlaybackFields::STATUS));
@@ -850,6 +903,7 @@ mod tests {
             kind: riff_api::models::DeviceKind::Phone,
             volume_percent: Some(30),
             supports_volume: true,
+            output: None,
         };
         let elsewhere = PlaybackView {
             online: true,
@@ -864,6 +918,50 @@ mod tests {
             .into()
         ));
         assert!(!state.snapshot().local);
+    }
+
+    #[test]
+    fn unrelated_updates_leave_the_position_alone() {
+        let mut state = PlaybackState::default();
+        show(&mut state, view("t1", &[]));
+        state.update(PlaybackAction::TogglePlay);
+        state.update(PlaybackAction::Seek(50_000));
+        state.update(PlaybackAction::ToggleShuffle);
+
+        let mut louder = view("t1", &[]);
+        louder.volume_percent = Some(80);
+        let events = show(&mut state, louder.clone());
+        assert_eq!(changed(&events), PlaybackFields::VOLUME);
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, Event::Playback(p) if p.position_origin.is_some())));
+        assert_eq!(state.snapshot().position, 50_000);
+        assert!(!state.is_playing());
+        assert!(state.is_shuffled());
+
+        louder.playback.as_mut().unwrap().position_report = 1;
+        let events = show(&mut state, louder);
+        assert!(changed(&events).contains(PlaybackFields::STATUS));
+        assert!(state.is_playing());
+        assert!(state.snapshot().position < 50_000);
+    }
+
+    #[test]
+    fn a_failed_request_restores_what_the_device_reports() {
+        let mut state = PlaybackState::default();
+        show(&mut state, view("t1", &[]));
+        state.update(PlaybackAction::TogglePlay);
+        state.update(PlaybackAction::ToggleShuffle);
+        state.update(PlaybackAction::SetVolume(0.9));
+
+        let events = state.update(PlaybackAction::Failed(Failure::Unreachable));
+        assert_eq!(
+            changed(&events),
+            PlaybackFields::STATUS | PlaybackFields::SHUFFLE | PlaybackFields::VOLUME
+        );
+        assert!(state.is_playing());
+        assert!(!state.is_shuffled());
+        assert_eq!(state.snapshot().volume, 0.4);
     }
 
     #[test]

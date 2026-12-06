@@ -302,6 +302,21 @@ pub struct Device {
     pub kind: DeviceKind,
     pub volume_percent: Option<u8>,
     pub supports_volume: bool,
+    #[serde(default)]
+    pub output: Option<AudioOutput>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AudioOutputKind {
+    Bluetooth,
+    AirPlay,
+    Wired,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AudioOutput {
+    pub kind: AudioOutputKind,
+    pub label: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,4 +1,6 @@
+use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, HashSet};
+use std::hash::{Hash, Hasher};
 
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -6,7 +8,7 @@ use serde_json::json;
 
 use super::SpotifyInternalApi;
 use crate::error::DomainError;
-use crate::models::{Device, DeviceKind, RepeatMode};
+use crate::models::{AudioOutput, AudioOutputKind, Device, DeviceKind, RepeatMode};
 use crate::remote::{
     QueueEntry, RemoteCluster, RemoteCommand, RemoteContext, RemoteEndpoint, RemotePlayback,
     RemotePush, TransferPlayback,
@@ -392,6 +394,31 @@ struct WireDevice {
     volume: Option<u32>,
     #[serde(default)]
     capabilities: WireCapabilities,
+    #[serde(default)]
+    audio_output_device_info: Option<WireAudioOutput>,
+}
+
+#[derive(Default, Deserialize, Serialize)]
+struct WireAudioOutput {
+    #[serde(default)]
+    audio_output_device_type: String,
+    #[serde(default)]
+    device_name: Option<String>,
+}
+
+impl WireAudioOutput {
+    fn into_model(self) -> Option<AudioOutput> {
+        let kind = match self.audio_output_device_type.as_str() {
+            "BLUETOOTH" => AudioOutputKind::Bluetooth,
+            "AIRPLAY" => AudioOutputKind::AirPlay,
+            "LINE_OUT" => AudioOutputKind::Wired,
+            _ => return None,
+        };
+        Some(AudioOutput {
+            kind,
+            label: self.device_name.filter(|name| !name.is_empty()),
+        })
+    }
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -553,6 +580,8 @@ impl WirePlayerState {
         if self.duration > 0 {
             position = position.min(self.duration);
         }
+        let mut report = DefaultHasher::new();
+        (self.timestamp, self.position_as_of_timestamp).hash(&mut report);
         let repeat = if self.options.repeating_track {
             RepeatMode::Track
         } else if self.options.repeating_context {
@@ -565,6 +594,7 @@ impl WirePlayerState {
             context: self.context_uri.as_deref().and_then(parse_context_uri),
             is_playing,
             position_ms: position.max(0) as u32,
+            position_report: report.finish(),
             duration_ms: (self.duration > 0).then_some(self.duration as u32),
             shuffle: self.options.shuffling_context,
             repeat,
@@ -593,6 +623,9 @@ impl WireDevice {
                 .volume
                 .map(|v| ((v.min(MAX_VOLUME) * 100 + MAX_VOLUME / 2) / MAX_VOLUME) as u8),
             supports_volume,
+            output: self
+                .audio_output_device_info
+                .and_then(WireAudioOutput::into_model),
         }
     }
 }
@@ -632,9 +665,12 @@ mod tests {
                 },
                 "devices": {
                     "pixel": {"device_id": "pixel", "name": "Pixel", "device_type": "SMARTPHONE",
-                        "volume": 65535, "capabilities": {"disable_volume": true}},
+                        "volume": 65535, "capabilities": {"disable_volume": true},
+                        "audio_output_device_info": {"audio_output_device_type": "BLUETOOTH",
+                            "device_name": "Flip"}},
                     "riff": {"device_id": "riff", "name": "Riff", "device_type": "COMPUTER",
-                        "volume": 32768, "capabilities": {}},
+                        "volume": 32768, "capabilities": {},
+                        "audio_output_device_info": {"audio_output_device_type": "BUILT_IN_SPEAKER"}},
                     "observer": {"device_id": "observer", "name": "Observer",
                         "device_type": "COMPUTER", "capabilities": {"hidden": true}},
                     "cast": {"device_id": "cast", "name": "Cast", "device_type": "CAST_VIDEO",
@@ -660,7 +696,15 @@ mod tests {
         let pixel = &cluster.devices[0];
         assert_eq!(pixel.kind, DeviceKind::Phone);
         assert!(!pixel.supports_volume);
+        assert_eq!(
+            pixel.output,
+            Some(AudioOutput {
+                kind: AudioOutputKind::Bluetooth,
+                label: Some("Flip".to_string()),
+            })
+        );
         assert_eq!(cluster.devices[1].volume_percent, Some(50));
+        assert_eq!(cluster.devices[1].output, None);
 
         let playback = cluster.playback.unwrap();
         assert_eq!(playback.track_id.as_deref(), Some("t2"));
@@ -705,6 +749,23 @@ mod tests {
             .into_iter()
             .filter_map(|e| e.track_id)
             .collect()
+    }
+
+    #[test]
+    fn the_position_report_changes_only_with_the_player() {
+        let report = |push: &str| match parse_push(push) {
+            RemotePush::Cluster(cluster) => cluster.playback.unwrap().position_report,
+            _ => panic!("expected a cluster"),
+        };
+        let first = report(CLUSTER_PUSH);
+        let later = CLUSTER_PUSH.replace("1760659205000", "1760659209000");
+        assert_eq!(report(&later), first);
+        let louder = CLUSTER_PUSH.replace("32768", "40000");
+        assert_eq!(report(&louder), first);
+        let seeked = CLUSTER_PUSH.replace("\"30000\"", "\"90000\"");
+        assert_ne!(report(&seeked), first);
+        let reported = CLUSTER_PUSH.replace("1760659200000", "1760659204000");
+        assert_ne!(report(&reported), first);
     }
 
     #[test]
