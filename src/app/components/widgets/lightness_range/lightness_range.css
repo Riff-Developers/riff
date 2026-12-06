@@ -1,0 +1,3 @@
+scale.lightness-range:focus:focus-visible > trough > slider:not(.lightness-range__active) {
+  outline-color: transparent;
+}

@@ -7,7 +7,7 @@ src/app/components/pages/details_artist/widget.rs
 src/app/components/pages/details_playlist/model.rs
 src/app/components/pages/details_user/model.rs
 src/app/components/pages/details_user/widget.rs
-src/app/components/pages/now_playing/model.rs
+src/app/components/pages/now_playing/now_playing.blp
 src/app/components/pages/now_playing/widget.rs
 src/app/components/pages/queue/component.rs
 src/app/components/pages/saved_albums/model.rs

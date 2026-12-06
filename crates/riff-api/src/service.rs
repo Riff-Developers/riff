@@ -725,6 +725,15 @@ impl ApiService {
         Ok(track)
     }
 
+    pub async fn get_track_waveform(&self, id: &str, load: Load) -> Result<Waveform, DomainError> {
+        let d = Arc::clone(&self.provider);
+        let id = id.to_string();
+        self.cached_or_fetch(CacheKey::TrackWaveform(id.clone()), load, async move {
+            d.get_track_waveform(&id).await
+        })
+        .await
+    }
+
     pub async fn get_user_playlists(
         &self,
         id: &str,

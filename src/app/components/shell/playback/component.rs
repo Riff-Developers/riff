@@ -1,3 +1,4 @@
+use gtk::prelude::*;
 use std::ops::Deref;
 use std::rc::Rc;
 
@@ -147,6 +148,11 @@ impl PlaybackControl {
         }
     }
 
+    fn update_visibility(&self) {
+        self.widget
+            .set_visible(!self.model.state().browser.is_on_now_playing());
+    }
+
     fn update_queue_bar(&self) {
         let bar_track = |song: Track| BarTrack {
             artist: song.artists_name(),
@@ -198,6 +204,9 @@ impl PlaybackControl {
 
 impl EventListener for PlaybackControl {
     fn on_event(&mut self, event: &AppEvent) {
+        if matches!(event, AppEvent::Started) || event.navigation().is_some() {
+            self.update_visibility();
+        }
         if let Some(playback) = event.playback() {
             let changed = playback.changed;
             if changed.intersects(PlaybackFields::STATUS | PlaybackFields::TRACK) {

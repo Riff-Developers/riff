@@ -221,15 +221,27 @@ Adw.ApplicationWindow window {
             // Content panel. In a ClipBin, so the panels are never squeezed
             // for it while they slide (see shell/layout/clip_bin.rs)
             content: $ClipBin {
-              child: Box content_panel {
-                orientation: vertical;
-
-                $AppHeaderBar app_header {}
-
-                Stack content_stack {
+              child: Overlay content_panel {
+                Revealer content_backdrop {
                   hexpand: true;
                   vexpand: true;
-                  transition-type: slide_left_right;
+                  transition-type: crossfade;
+                  transition-duration: 200;
+
+                  $AnimatedBackground content_background {}
+                }
+
+                [overlay]
+                Box content_foreground {
+                  orientation: vertical;
+
+                  $AppHeaderBar app_header {}
+
+                  Stack content_stack {
+                    hexpand: true;
+                    vexpand: true;
+                    transition-type: slide_left_right;
+                  }
                 }
               };
             };
@@ -242,13 +254,14 @@ Adw.ApplicationWindow window {
     }
 
     // Playback bar, with the selection toolbar over it
-    Overlay {
+    Overlay playback_overlay {
       hexpand: true;
 
       $PlaybackWidget playback {
         hexpand: true;
         vexpand: false;
       }
+
 
       [overlay]
       $SelectionToolbarWidget selection_toolbar {

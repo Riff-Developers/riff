@@ -1,3 +1,4 @@
+mod audio_analysis;
 pub(super) mod connect_state;
 mod playlist_permission;
 

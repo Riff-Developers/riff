@@ -8,11 +8,13 @@ use super::{Setting, SettingSet, SettingsChanged};
 
 mod account;
 mod cache;
+mod now_playing;
 mod pins;
 mod view;
 mod window;
 
 pub use cache::megabytes;
+pub use now_playing::{BackgroundMovement, BackgroundStyle, NowPlayingBackgroundSettings};
 pub use pins::{PinnedKind, PinnedObject};
 pub use window::{CloseWindowBehavior, WindowGeometry};
 

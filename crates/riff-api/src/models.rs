@@ -1,3 +1,4 @@
+use gettextrs::gettext;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -141,7 +142,7 @@ impl ArtistRef {
     pub fn unknown() -> Self {
         ArtistRef {
             rri: ResourceId::new(Provider::Other(String::new()), String::new()),
-            name: gettextrs::gettext("Unknown Artist"),
+            name: gettext("Unknown Artist"),
         }
     }
 }
@@ -325,6 +326,11 @@ pub enum RepeatMode {
     Off,
     Track,
     Context,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Waveform {
+    pub peaks: Vec<f32>,
 }
 
 #[cfg(test)]

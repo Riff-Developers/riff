@@ -1,3 +1,4 @@
+use gettextrs::gettext;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -10,9 +11,7 @@ use riff_config::{Setting, SettingsStore, SettingsSupport};
 /// Why a listed choice can't be picked, as told to the user.
 fn reason(why: Unavailable) -> String {
     match why {
-        Unavailable::LegalRestrictions => {
-            gettextrs::gettext("Unsupported due to legal restrictions.")
-        }
+        Unavailable::LegalRestrictions => gettext("Unsupported due to legal restrictions."),
     }
 }
 

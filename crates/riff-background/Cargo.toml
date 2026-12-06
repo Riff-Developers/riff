@@ -1,0 +1,19 @@
+[package]
+name = "riff-background"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Riff's animated background"
+
+[dependencies]
+riff-config = { path = "../riff-config" }
+glib = "0.22.10"
+log = "0.4.17"
+
+[dependencies.gtk]
+version = "0.11.5"
+package = "gtk4"
+features = ["gnome_50"]
+
+[lints]
+workspace = true

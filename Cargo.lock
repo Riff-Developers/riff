@@ -3356,6 +3356,7 @@ dependencies = [
  "riff-api",
  "riff-audio-engine",
  "riff-auth",
+ "riff-background",
  "riff-config",
  "riff-core",
  "riff-mpris",
@@ -3413,6 +3414,16 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "riff-background"
+version = "0.1.0"
+dependencies = [
+ "glib",
+ "gtk4",
+ "log",
+ "riff-config",
 ]
 
 [[package]]

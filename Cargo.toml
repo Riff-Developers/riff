@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/riff-auth", "crates/riff-api", "crates/riff-audio-engine", "crates/riff-config", "crates/riff-core", "crates/riff-mpris", "crates/riff-playback", "generated/spotify-api"]
+members = ["crates/riff-auth", "crates/riff-api", "crates/riff-audio-engine", "crates/riff-background", "crates/riff-config", "crates/riff-core", "crates/riff-mpris", "crates/riff-playback", "generated/spotify-api"]
 resolver = "2"
 
 [workspace.lints.clippy]
@@ -18,6 +18,7 @@ workspace = true
 riff-api = { path = "crates/riff-api" }
 riff-audio-engine = { path = "crates/riff-audio-engine" }
 riff-auth = { path = "crates/riff-auth" }
+riff-background = { path = "crates/riff-background" }
 riff-config = { path = "crates/riff-config" }
 riff-core = { path = "crates/riff-core" }
 riff-mpris = { path = "crates/riff-mpris" }

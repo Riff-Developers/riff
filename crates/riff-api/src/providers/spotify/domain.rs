@@ -595,6 +595,11 @@ impl MusicProvider for SpotifyDomain {
         Ok(apis::playlists_api::change_playlist_details(&config, id, Some(body)).await?)
     }
 
+    async fn get_track_waveform(&self, id: &str) -> Result<Waveform, DomainError> {
+        let analysis = self.internal_api.audio_analysis(id).await?;
+        super::audio_analysis::waveform_from_json(&analysis)
+    }
+
     async fn set_playlist_public(&self, id: &str, public: bool) -> Result<(), DomainError> {
         let now_public = self.internal_api.set_playlist_public(id, public).await?;
         if now_public != public {

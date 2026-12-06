@@ -195,10 +195,6 @@ impl QueueListModel {
     fn drop_keys(key: &str, target: &str) -> Option<(EntryKey, EntryKey)> {
         Some((key.parse().ok()?, target.parse().ok()?))
     }
-
-    pub fn toggle_play(&self) {
-        self.base.toggle_playback(true, || None);
-    }
 }
 
 fn queue_entry(row: &SongModel) -> Option<(EntryKey, QueueRole)> {

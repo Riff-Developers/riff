@@ -191,6 +191,10 @@ impl Component for PanelManager {
 impl EventListener for PanelManager {
     fn on_event(&mut self, event: &AppEvent) {
         self.queue.on_event(event);
+        if matches!(event, AppEvent::Started) || event.navigation().is_some() {
+            let on_now_playing = self.app_model.get_state().browser.is_on_now_playing();
+            self.panels.sheet.set_bar_hidden(on_now_playing);
+        }
         if event
             .settings()
             .is_some_and(|changed| changed.contains(Setting::QueueSidePanel))

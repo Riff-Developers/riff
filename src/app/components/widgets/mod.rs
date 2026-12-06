@@ -1,3 +1,9 @@
+pub mod background;
+pub use background::{
+    background_texture_label, background_textures, AnimatedBackground, BackgroundTexture,
+    BACKGROUND_TEXTURE_FALLBACK,
+};
+
 pub mod card;
 pub use card::*;
 
@@ -6,6 +12,9 @@ pub use crate::app::models::{CardLayout, CardSize, SortOrder};
 
 pub mod card_list;
 pub use card_list::*;
+
+pub mod lightness_range;
+pub use lightness_range::LightnessRange;
 
 pub mod playlist_dialog;
 pub use playlist_dialog::*;
@@ -33,3 +42,6 @@ pub use queue_list::*;
 
 pub mod selection;
 pub use selection::*;
+
+pub mod waveform;
+pub use waveform::*;
