@@ -1,22 +1,20 @@
 .waveform-seek-row__times {
   opacity: 0;
+  transition: opacity 1s ease-in-out 1500ms;
+}
+
+.waveform-seek-row:not(.waveform-seek-row--times-hidden):hover .waveform-seek-row__times,
+.waveform-seek-row:not(.waveform-seek-row--times-hidden) waveformview:focus-visible ~ .waveform-seek-row__times {
+  opacity: 1;
   transition: opacity 150ms ease;
 }
 
-.waveform-seek-row:hover .waveform-seek-row__times,
-.waveform-seek-row:focus-within .waveform-seek-row__times {
-  opacity: 1;
+.waveform-seek-row.waveform-seek-row--times-hidden .waveform-seek-row__times {
+  transition: opacity 1s ease-in-out;
 }
 
-.waveform-seek-row__times label {
-  padding: 0 4px;
-  border-radius: 4px;
-}
-
-@media (prefers-contrast: more) {
-  .waveform-seek-row__times label {
-    box-shadow: 0 0 0 1px currentColor;
-  }
+.waveform-seek-row__time {
+  padding-top: 2px;
 }
 
 waveformview {

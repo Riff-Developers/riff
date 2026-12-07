@@ -7,41 +7,37 @@ template $WaveformSeekRow : Box {
     "waveform-seek-row",
   ]
 
-  Overlay {
-    hexpand: true;
+  $WaveformSeekBar seek_bar {
+    vexpand: true;
+  }
 
-    $WaveformSeekBar seek_bar {}
+  Box times {
+    spacing: 12;
+    can-target: false;
 
-    [overlay]
-    Box {
-      spacing: 12;
-      valign: start;
-      can-target: false;
+    styles [
+      "waveform-seek-row__times",
+    ]
+
+    Label elapsed {
+      hexpand: true;
+      halign: start;
 
       styles [
-        "waveform-seek-row__times",
+        "numeric",
+        "caption",
+        "waveform-seek-row__time",
       ]
+    }
 
-      Label elapsed {
-        hexpand: true;
-        halign: start;
+    Label duration {
+      halign: end;
 
-        styles [
-          "numeric",
-          "caption",
-          "osd",
-        ]
-      }
-
-      Label duration {
-        halign: end;
-
-        styles [
-          "numeric",
-          "caption",
-          "osd",
-        ]
-      }
+      styles [
+        "numeric",
+        "caption",
+        "waveform-seek-row__time",
+      ]
     }
   }
 }
