@@ -7,7 +7,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::f64::consts::{SQRT_2, TAU};
 use std::time::Duration;
 
-use super::palette::{dominant_colors, within_lightness};
+use super::palette::{dominant_colors, shades, within_lightness};
 use super::textures::{background_texture, BackgroundTexture, BACKGROUND_TEXTURE_FALLBACK};
 
 const ZOOM_SECONDS: f64 = 8.0;
@@ -71,6 +71,7 @@ const SLOWED_FRAME_INTERVAL: i64 = 1_000_000 / 30;
 const UNSEEN_FOR: i64 = 500_000;
 const DITHER_STRENGTH: f64 = 2.0 / 255.0;
 const GRADIENT_COLORS: usize = 2;
+const SHADES: usize = 5;
 const CHANNELS: usize = 3;
 
 const LAYERS: [Layer; LAYER_COUNT] = [
@@ -898,6 +899,11 @@ impl AnimatedBackground {
             imp.color_pool.get()
         };
         let colors = &palette[..pool.min(palette.len())];
+        let shaded = match colors {
+            [only] => within_lightness(&shades(*only, SHADES), darkest, lightest),
+            _ => Vec::new(),
+        };
+        let colors = if shaded.is_empty() { colors } else { &shaded };
         let swap = imp.motion.get().color_swap;
         let layers = imp.layers.get();
         let intensity = imp.color_intensity.get();

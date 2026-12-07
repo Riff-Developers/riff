@@ -11,6 +11,10 @@ const FULL_DIFFERENCE: f64 = 0.3;
 const CHROMA_FLOOR: f64 = 0.04;
 const NEUTRAL_CHROMA: f64 = 0.035;
 const MAX_NEUTRALS: usize = 2;
+const SHADE_SPREAD: f64 = 0.3;
+const SHADE_DARKEST: f64 = 0.2;
+const SHADE_LIGHTEST: f64 = 0.92;
+const GAMUT_STEPS: usize = 20;
 
 type Lab = [f64; 3];
 
@@ -46,7 +50,7 @@ fn to_oklab([r, g, b]: [f64; 3]) -> Lab {
     ]
 }
 
-fn from_oklab([lightness, a, b]: Lab) -> Rgb {
+fn oklab_to_linear([lightness, a, b]: Lab) -> [f64; 3] {
     let l = (lightness + 0.396_337_777_4 * a + 0.215_803_757_3 * b).powi(3);
     let m = (lightness - 0.105_561_345_8 * a - 0.063_854_172_8 * b).powi(3);
     let s = (lightness - 0.089_484_177_5 * a - 1.291_485_548_0 * b).powi(3);
@@ -55,7 +59,55 @@ fn from_oklab([lightness, a, b]: Lab) -> Rgb {
         -1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s,
         -0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701_0 * s,
     ]
-    .map(|channel| encoded(channel).round() as u8)
+}
+
+fn from_oklab(color: Lab) -> Rgb {
+    oklab_to_linear(color).map(|channel| encoded(channel).round() as u8)
+}
+
+fn in_gamut(color: Lab) -> bool {
+    oklab_to_linear(color)
+        .iter()
+        .all(|channel| (-1e-4..=1.0 + 1e-4).contains(channel))
+}
+
+fn shade([_, a, b]: Lab, lightness: f64) -> Rgb {
+    let fits = (0..=GAMUT_STEPS)
+        .map(|step| 1.0 - step as f64 / GAMUT_STEPS as f64)
+        .map(|keep| [lightness, a * keep, b * keep])
+        .find(|&color| in_gamut(color))
+        .unwrap_or([lightness, 0.0, 0.0]);
+    from_oklab(fits)
+}
+
+pub fn shades(color: Rgb, count: usize) -> Vec<Rgb> {
+    if count <= 1 {
+        return vec![color];
+    }
+    let base = to_oklab(color.map(f64::from));
+    let darkest =
+        (base[0] - SHADE_SPREAD / 2.0).clamp(SHADE_DARKEST, SHADE_LIGHTEST - SHADE_SPREAD);
+    let lightest = (darkest + SHADE_SPREAD).min(SHADE_LIGHTEST);
+    let mut levels: Vec<f64> = (0..count)
+        .map(|step| darkest + (lightest - darkest) * step as f64 / (count - 1) as f64)
+        .collect();
+    if let Some(closest) = levels
+        .iter()
+        .enumerate()
+        .min_by(|a, b| (a.1 - base[0]).abs().total_cmp(&(b.1 - base[0]).abs()))
+        .map(|(index, _)| index)
+    {
+        levels.remove(closest);
+    }
+    levels.sort_by(|a, b| (a - base[0]).abs().total_cmp(&(b - base[0]).abs()));
+    let mut shades = vec![color];
+    for level in levels {
+        let shade = shade(base, level);
+        if !shades.contains(&shade) {
+            shades.push(shade);
+        }
+    }
+    shades
 }
 
 fn distance(a: Lab, b: Lab) -> f64 {
@@ -419,6 +471,38 @@ mod tests {
         assert_eq!(within_lightness(&palette, 0.4, 0.5), [NAVY]);
         assert_eq!(within_lightness(&palette, 0.95, 1.0), [YELLOW]);
         assert!(within_lightness(&[], 0.0, 1.0).is_empty());
+    }
+
+    #[test]
+    fn a_single_color_becomes_shades_of_itself() {
+        let shades = shades(RED, 5);
+        assert_eq!(shades.len(), 5);
+        assert_eq!(shades[0], RED);
+        let hue = |color: Rgb| {
+            let [_, a, b] = to_oklab(color.map(f64::from));
+            b.atan2(a)
+        };
+        let mut levels: Vec<f64> = shades.iter().map(|&color| lightness(color)).collect();
+        for &color in &shades[1..] {
+            assert!((hue(color) - hue(RED)).abs() < 0.1, "{color:?}");
+        }
+        levels.sort_by(f64::total_cmp);
+        assert!(levels[4] - levels[0] > 0.2, "{levels:?}");
+        assert!(
+            levels.windows(2).all(|pair| pair[1] > pair[0]),
+            "{levels:?}"
+        );
+    }
+
+    #[test]
+    fn shades_of_black_and_white_stay_visible() {
+        for color in [BLACK, WHITE] {
+            let shades = shades(color, 4);
+            assert_eq!(shades.len(), 4, "{color:?}");
+            assert!(shades[1..]
+                .iter()
+                .all(|&shade| shade != BLACK && shade != WHITE));
+        }
     }
 
     #[test]
