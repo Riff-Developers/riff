@@ -6,6 +6,8 @@ use super::seek_bar::WaveformSeekBar;
 use crate::app::components::display_add_css_provider;
 use crate::app::components::utils::format_duration;
 
+const TIMES_HIDDEN: &str = "waveform-seek-row--times-hidden";
+
 mod imp {
     use super::*;
 
@@ -14,6 +16,8 @@ mod imp {
     pub struct WaveformSeekRow {
         #[template_child]
         pub seek_bar: TemplateChild<WaveformSeekBar>,
+        #[template_child]
+        pub times: TemplateChild<gtk::Box>,
         #[template_child]
         pub elapsed: TemplateChild<gtk::Label>,
         #[template_child]
@@ -65,6 +69,21 @@ impl WaveformSeekRow {
         let imp = self.imp();
         imp.elapsed.set_text(&format_duration(position));
         imp.duration.set_text(&format_duration(duration));
+    }
+
+    pub fn set_times_hidden(&self, hidden: bool) {
+        if hidden {
+            self.add_css_class(TIMES_HIDDEN);
+        } else {
+            self.remove_css_class(TIMES_HIDDEN);
+        }
+    }
+
+    pub fn times_height(&self, width: i32) -> i32 {
+        self.imp()
+            .times
+            .measure(gtk::Orientation::Vertical, width)
+            .1
     }
 
     pub fn set_track(&self, duration_ms: f64) {

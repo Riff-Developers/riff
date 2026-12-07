@@ -410,6 +410,7 @@ impl NowPlayingWidget {
                 widget.remove_css_class(IDLE);
                 widget.set_can_target(true);
             }
+            self.imp().seek_row.set_times_hidden(false);
             self.grow_seek_row(false);
         }
     }
@@ -444,6 +445,7 @@ impl NowPlayingWidget {
                 widget.add_css_class(IDLE);
                 widget.set_can_target(false);
             }
+            self.imp().seek_row.set_times_hidden(true);
             self.grow_seek_row(true);
         }
     }
@@ -500,10 +502,9 @@ impl NowPlayingWidget {
             return 0.0;
         };
         let room = controls.y() + controls.height() - (above.y() + above.height());
-        let full = imp
-            .seek_row
-            .measure(gtk::Orientation::Vertical, slot.width() as i32)
-            .1 as f32;
+        let width = slot.width() as i32;
+        let full = (imp.seek_row.measure(gtk::Orientation::Vertical, width).1
+            - imp.seek_row.times_height(width)) as f32;
         ((full - slot.height()).min(room).max(0.0) * growth).round()
     }
 
@@ -590,6 +591,7 @@ impl NowPlayingWidget {
         let imp = self.imp();
         let slot = imp.seek_slot.compute_bounds(&*imp.root)?;
         let extra = self.seek_row_extra(&slot);
+        let times = imp.seek_row.times_height(slot.width() as i32);
         if extra != imp.track_labels.offset() {
             let page = self.downgrade();
             glib::idle_add_local_once(move || {
@@ -602,7 +604,7 @@ impl NowPlayingWidget {
             slot.x() as i32,
             slot.y() as i32,
             slot.width() as i32,
-            (slot.height() + extra) as i32,
+            (slot.height() + extra) as i32 + times,
         ))
     }
 

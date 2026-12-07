@@ -8,7 +8,7 @@ use crate::app::components::labels;
 use crate::app::components::utils::format_duration;
 
 const BAR_WIDTH: i32 = 2;
-const BAR_SPACING: i32 = 1;
+const BAR_SPACING: i32 = 2;
 const UPCOMING_OPACITY: f32 = 0.2;
 const HOVERED_OPACITY: f32 = 0.45;
 const HIGH_CONTRAST_UPCOMING_OPACITY: f32 = 0.4;
@@ -16,7 +16,12 @@ const HIGH_CONTRAST_HOVERED_OPACITY: f32 = 0.7;
 const KEY_STEP_MS: f64 = 5000.0;
 const KEY_SEEK_DELAY: Duration = Duration::from_millis(300);
 const GROW_MS: u32 = 250;
-const HEIGHT: i32 = 48;
+const HEIGHT: i32 = 64;
+const BAR_PERCENTILE: f32 = 0.75;
+const QUIET_PERCENTILE: f32 = 0.05;
+const TYPICAL_HEIGHT: f32 = 0.6;
+const MIN_RISE_DB: f32 = 3.0;
+const MIN_FALL_DB: f32 = 6.0;
 const FLAT_HEIGHT: i32 = 12;
 const MIN_WIDTH: i32 = 120;
 
@@ -40,12 +45,46 @@ fn bar_peak(peaks: &[f32], index: usize, bars: usize) -> f32 {
         let middle = (2 * index + 1) * peaks.len() / (2 * bars);
         return peaks[middle.min(peaks.len() - 1)];
     }
-    peaks[from..to].iter().copied().fold(0.0, f32::max)
+    percentile(&mut peaks[from..to].to_vec(), BAR_PERCENTILE)
+}
+
+fn percentile(values: &mut [f32], share: f32) -> f32 {
+    let rank = ((values.len() - 1) as f32 * share).round() as usize;
+    *values.select_nth_unstable_by(rank, f32::total_cmp).1
+}
+
+fn bar_heights(peaks: &[f32], bars: usize) -> Vec<f32> {
+    let decibels: Vec<Option<f32>> = (0..bars)
+        .map(|index| {
+            let peak = bar_peak(peaks, index, bars);
+            (peak > 0.0).then(|| 20.0 * peak.log10())
+        })
+        .collect();
+    let mut heard: Vec<f32> = decibels.iter().flatten().copied().collect();
+    if heard.is_empty() {
+        return vec![0.0; bars];
+    }
+    let loudest = heard.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let typical = percentile(&mut heard, 0.5);
+    let quiet = percentile(&mut heard, QUIET_PERCENTILE);
+    let rise = (loudest - typical).max(MIN_RISE_DB);
+    let fall = (typical - quiet).max(MIN_FALL_DB);
+    decibels
+        .iter()
+        .map(|level| match level {
+            None => 0.0,
+            Some(level) if *level >= typical => {
+                TYPICAL_HEIGHT + (1.0 - TYPICAL_HEIGHT) * (level - typical) / rise
+            }
+            Some(level) => TYPICAL_HEIGHT * (1.0 - (typical - level) / fall),
+        })
+        .map(|height| height.clamp(0.0, 1.0))
+        .collect()
 }
 
 fn bar_extent(peak: f32, growth: f32, height: f32) -> (f32, f32) {
     let bar_height = (peak * growth * height).max(BAR_WIDTH as f32);
-    (height - bar_height, bar_height)
+    ((height - bar_height) / 2.0, bar_height)
 }
 
 fn bar_opacity(fraction: f64, position: f64, hover: Option<f64>, high_contrast: bool) -> f32 {
@@ -102,6 +141,7 @@ mod imp {
     #[derive(Default)]
     pub struct WaveformSeekBar {
         pub peaks: RefCell<Vec<f32>>,
+        pub heights: RefCell<Vec<f32>>,
         pub duration_ms: Cell<f64>,
         pub position_ms: Cell<f64>,
         /// Where the pointer is, as a share of the track.
@@ -230,11 +270,14 @@ mod imp {
             let rtl = widget.is_rtl();
             let high_contrast = libadwaita::StyleManager::default().is_high_contrast();
             let bars = (width / (BAR_WIDTH + BAR_SPACING)) as usize;
-            for index in 0..bars {
+            let mut heights = self.heights.borrow_mut();
+            if heights.len() != bars {
+                *heights = bar_heights(&peaks, bars);
+            }
+            for (index, bar) in heights.iter().enumerate() {
                 let fraction = (index as f64 + 0.5) / bars as f64;
                 let opacity = bar_opacity(fraction, position, hover, high_contrast);
-                let (top, bar_height) =
-                    bar_extent(bar_peak(&peaks, index, bars), growth, height as f32);
+                let (top, bar_height) = bar_extent(*bar, growth, height as f32);
                 snapshot.append_color(
                     &gdk::RGBA::new(
                         color.red(),
@@ -270,6 +313,7 @@ impl WaveformSeekBar {
             seek.remove();
         }
         imp.peaks.replace(Vec::new());
+        imp.heights.borrow_mut().clear();
         imp.growth.set(1.0);
         imp.duration_ms.set(duration_ms);
         imp.position_ms.set(0.0);
@@ -278,6 +322,7 @@ impl WaveformSeekBar {
     }
 
     pub fn set_peaks(&self, peaks: Vec<f32>) {
+        self.imp().heights.borrow_mut().clear();
         self.imp().peaks.replace(peaks);
         self.grow();
         self.queue_draw();
@@ -286,6 +331,7 @@ impl WaveformSeekBar {
     pub fn clear(&self) {
         let imp = self.imp();
         imp.peaks.replace(Vec::new());
+        imp.heights.borrow_mut().clear();
         imp.duration_ms.set(0.0);
         self.queue_draw();
     }
@@ -407,11 +453,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bars_show_the_loudest_peak_they_cover() {
+    fn bars_show_the_upper_quarter_of_the_peaks_they_cover() {
         let peaks = [0.2, 0.9, 0.6, 0.4];
         assert_eq!(bar_peak(&peaks, 0, 2), 0.9);
         assert_eq!(bar_peak(&peaks, 1, 2), 0.6);
-        assert_eq!(bar_peak(&peaks, 0, 1), 0.9);
+        assert_eq!(bar_peak(&peaks, 0, 1), 0.6);
+        let mut spiked = [0.5; 10];
+        spiked[3] = 1.0;
+        assert_eq!(bar_peak(&spiked, 0, 1), 0.5);
         assert_eq!(bar_peak(&peaks, 0, 8), 0.2);
         assert_eq!(bar_peak(&peaks, 7, 8), 0.4);
     }
@@ -422,11 +471,11 @@ mod tests {
     }
 
     #[test]
-    fn bars_stand_on_the_bottom() {
-        assert_eq!(bar_extent(0.5, 1.0, 100.0), (50.0, 50.0));
+    fn bars_grow_out_from_the_middle() {
+        assert_eq!(bar_extent(0.5, 1.0, 100.0), (25.0, 50.0));
         assert_eq!(bar_extent(1.0, 1.0, 100.0), (0.0, 100.0));
-        assert_eq!(bar_extent(1.0, 0.5, 100.0), (50.0, 50.0));
-        assert_eq!(bar_extent(0.0, 1.0, 100.0), (98.0, 2.0));
+        assert_eq!(bar_extent(1.0, 0.5, 100.0), (25.0, 50.0));
+        assert_eq!(bar_extent(0.0, 1.0, 100.0), (49.0, 2.0));
     }
 
     #[test]
@@ -455,9 +504,9 @@ mod tests {
     #[test]
     fn right_to_left_the_track_starts_at_the_right() {
         assert_eq!(bar_x(0, 300, false), 0);
-        assert_eq!(bar_x(1, 300, false), 3);
+        assert_eq!(bar_x(1, 300, false), 4);
         assert_eq!(bar_x(0, 300, true), 298);
-        assert_eq!(bar_x(1, 300, true), 295);
+        assert_eq!(bar_x(1, 300, true), 294);
         assert_eq!(fraction_at(75.0, 300, false), 0.25);
         assert_eq!(fraction_at(75.0, 300, true), 0.75);
         assert_eq!(fraction_at(-10.0, 300, false), 0.0);
