@@ -2,14 +2,14 @@ use gtk::prelude::*;
 use std::ops::Deref;
 use std::rc::Rc;
 
-use crate::app::components::EventListener;
+use crate::app::components::{BarTrack, EventListener};
 use crate::app::models::*;
 use crate::app::state::NavigationAction;
 use crate::app::state::{Event, HomePage, PlaybackAction, PlaybackFields, Route, SessionFields};
 use crate::app::{AppEvent, AppModel, AppState, Dispatcher};
 
 use super::playback_widget::PlaybackWidget;
-use super::{BarTrack, QueueBarWidget};
+use super::QueueBarWidget;
 
 pub struct PlaybackModel {
     app_model: Rc<AppModel>,

@@ -1,5 +1,4 @@
 mod component;
-mod easter_eggs;
 mod playback_controls;
 mod playback_info;
 mod playback_widget;
@@ -7,7 +6,7 @@ mod queue_bar;
 pub use component::*;
 pub use playback_controls::PlaybackControlsWidget;
 pub use playback_widget::PlaybackWidget;
-pub use queue_bar::{BarTrack, QueueBarWidget};
+pub use queue_bar::QueueBarWidget;
 
 use glib::prelude::*;
 

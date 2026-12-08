@@ -66,6 +66,16 @@ impl PageHeader {
             .update_page(&self.name, |page| page.title_widget = Some(widget));
     }
 
+    pub fn clear_title_widget(&self) {
+        self.widget
+            .update_page(&self.name, |page| page.title_widget = None);
+    }
+
+    pub fn set_controls_hidden(&self, hidden: bool) {
+        self.widget
+            .update_page(&self.name, |page| page.controls_hidden = hidden);
+    }
+
     pub fn add_end(&self, widget: &impl IsA<gtk::Widget>) {
         let widget = widget.upcast_ref::<gtk::Widget>();
         let mut added = false;

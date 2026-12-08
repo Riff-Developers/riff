@@ -1,0 +1,54 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $TrackTicker : Adw.Bin {
+  child: Stack stack {
+    transition-type: slide_left;
+    transition-duration: 400;
+
+    StackPage {
+      name: "rest";
+
+      child: Box {
+        Adw.Bin rest_slot {
+          visible: bind template.show-track inverted;
+          hexpand: true;
+        }
+
+        Label track_label {
+          visible: bind template.show-track;
+          hexpand: true;
+          ellipsize: end;
+          single-line-mode: true;
+          margin-start: 12;
+          margin-end: 12;
+
+          styles [
+            "track-ticker__text",
+          ]
+        }
+      };
+    }
+
+    StackPage {
+      name: "text";
+
+      child: ScrolledWindow scroller {
+        hscrollbar-policy: external;
+        vscrollbar-policy: never;
+        propagate-natural-height: true;
+
+        child: Label label {
+          single-line-mode: true;
+          xalign: 0.5;
+          margin-start: 12;
+          margin-end: 12;
+
+          styles [
+            "track-ticker__text",
+          ]
+        };
+      };
+    }
+  };
+}
