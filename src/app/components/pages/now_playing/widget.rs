@@ -20,6 +20,9 @@ const FADES: &str = "now-playing__fades";
 const IDLE: &str = "now-playing__faded";
 const SKELETON: &str = "skeleton";
 const IDLE_TIME: Duration = Duration::from_secs(3);
+const FADE_OUT_TIME: Duration = Duration::from_secs(1);
+
+type FadedHandler = Box<dyn Fn(bool)>;
 const FADE_OUT_MS: u32 = 1000;
 const SEEK_GROW_MS: u32 = 400;
 const SEEK_SHRINK_MS: u32 = 200;
@@ -90,6 +93,7 @@ mod imp {
         pub pointer: Cell<Option<(f64, f64)>>,
         pub hovers: RefCell<Vec<gtk::EventControllerMotion>>,
         pub fading_with: RefCell<Vec<gtk::Widget>>,
+        pub faded_handlers: RefCell<Vec<FadedHandler>>,
         pub watched_window:
             RefCell<Option<(glib::WeakRef<gtk::Window>, gtk::EventControllerLegacy)>>,
     }
@@ -317,6 +321,24 @@ impl NowPlayingWidget {
         self.imp().fading_with.borrow_mut().push(widget);
     }
 
+    pub fn connect_track_text_shown<F: Fn(bool) + 'static>(&self, f: F) {
+        let f = std::rc::Rc::new(f);
+        let labels = &self.imp().track_labels;
+        let on_map = f.clone();
+        labels.connect_map(move |_| on_map(true));
+        labels.connect_unmap(move |_| f(false));
+    }
+
+    pub fn connect_faded<F: Fn(bool) + 'static>(&self, f: F) {
+        self.imp().faded_handlers.borrow_mut().push(Box::new(f));
+    }
+
+    fn notify_faded(&self, faded: bool) {
+        for handler in self.imp().faded_handlers.borrow().iter() {
+            handler(faded);
+        }
+    }
+
     fn watch_window(&self) {
         self.unwatch_window();
         let Some(window) = self.root().and_downcast::<gtk::Window>() else {
@@ -412,6 +434,7 @@ impl NowPlayingWidget {
             }
             self.imp().seek_row.set_times_hidden(false);
             self.grow_seek_row(false);
+            self.notify_faded(false);
         }
     }
 
@@ -447,6 +470,12 @@ impl NowPlayingWidget {
             }
             self.imp().seek_row.set_times_hidden(true);
             self.grow_seek_row(true);
+            let page = self.downgrade();
+            glib::timeout_add_local_once(FADE_OUT_TIME, move || {
+                if let Some(page) = page.upgrade().filter(|page| page.imp().idle.get()) {
+                    page.notify_faded(true);
+                }
+            });
         }
     }
 
@@ -581,10 +610,17 @@ impl NowPlayingWidget {
         self.imp().seek_row.get()
     }
 
-    pub fn connect_window_height_changed<F: Fn(WindowHeight) + 'static>(&self, f: F) {
-        self.imp()
-            .arrangement
-            .connect_window_height_notify(move |arrangement| f(arrangement.window_height()));
+    pub fn connect_window_height_changed<F: Fn(WindowHeight, bool) + 'static>(&self, f: F) {
+        let f = std::rc::Rc::new(f);
+        let arrangement = &self.imp().arrangement;
+        f(arrangement.window_height(), arrangement.one_column());
+        let on_height = f.clone();
+        arrangement.connect_window_height_notify(move |arrangement| {
+            on_height(arrangement.window_height(), arrangement.one_column())
+        });
+        arrangement.connect_one_column_notify(move |arrangement| {
+            f(arrangement.window_height(), arrangement.one_column())
+        });
     }
 
     fn seek_row_position(&self) -> Option<gdk::Rectangle> {

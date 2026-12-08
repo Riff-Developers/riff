@@ -45,3 +45,6 @@ pub use selection::*;
 
 pub mod waveform;
 pub use waveform::*;
+
+pub mod track_ticker;
+pub use track_ticker::{BarTrack, TrackTicker};

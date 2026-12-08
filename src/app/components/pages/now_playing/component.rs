@@ -10,9 +10,10 @@ use super::arrangement::WindowHeight;
 use super::{NowPlayingModel, NowPlayingWidget};
 use crate::app::components::utils::{decode_px, Clock};
 use crate::app::components::{
-    AnimatedBackground, Component, EventListener, PageHeader, QueueList,
-    SimpleHeaderBarModelWrapper,
+    AnimatedBackground, BarTrack, Component, EventListener, PageHeader, QueueList,
+    SimpleHeaderBarModelWrapper, TrackTicker,
 };
+use crate::app::models::{Track, TrackExt};
 use crate::app::state::{Event, ItemId, PlaybackFields, SavedChanged};
 use crate::app::AppEvent;
 
@@ -28,6 +29,7 @@ pub struct NowPlaying {
     settings: SettingsStore,
     model: Rc<NowPlayingModel>,
     header: PageHeader,
+    track_ticker: TrackTicker,
     children: Vec<Box<dyn EventListener>>,
     waveform_track: Rc<RefCell<Option<String>>>,
 }
@@ -66,14 +68,43 @@ impl NowPlaying {
         children.push(Box::new(queue_list));
 
         Self::connect_controls(&widget, &model);
-        widget.fade_with(&header.bar());
+        for control in header.bar().controls() {
+            widget.fade_with(&control);
+        }
+        let track_ticker: TrackTicker = glib::Object::new();
+        track_ticker.set_continuous(true);
+        let ticker = Rc::new(HeaderTicker {
+            header: header.clone(),
+            ticker: track_ticker.clone(),
+            narrow: Cell::new(false),
+            text_shown: Cell::new(false),
+            faded: Cell::new(false),
+        });
+        widget.connect_faded(clone!(
+            #[strong]
+            ticker,
+            move |faded| {
+                ticker.faded.set(faded);
+                ticker.sync();
+            }
+        ));
+        widget.connect_track_text_shown(clone!(
+            #[strong]
+            ticker,
+            move |shown| {
+                ticker.text_shown.set(shown);
+                ticker.sync();
+            }
+        ));
         let tab_selector = widget.tab_selector();
         widget.connect_window_height_changed(clone!(
             #[strong]
             header,
-            move |height| {
+            move |height, narrow| {
+                ticker.narrow.set(narrow);
+                ticker.sync();
                 header.set_title_revealed(height == WindowHeight::WithoutTabsOrText);
-                if height == WindowHeight::Tall {
+                if height == WindowHeight::Tall || narrow {
                     header.remove_end(&tab_selector);
                 } else {
                     header.add_end(&tab_selector);
@@ -103,6 +134,7 @@ impl NowPlaying {
             settings,
             model,
             header,
+            track_ticker,
             children,
             waveform_track: Rc::default(),
         };
@@ -111,6 +143,7 @@ impl NowPlaying {
         page.update_track();
         page.update_controls();
         page.update_clock();
+        page.update_track_ticker();
         page
     }
 
@@ -297,8 +330,40 @@ impl NowPlaying {
         });
     }
 
+    fn update_track_ticker(&self) {
+        let bar_track = |track: Track| BarTrack {
+            artist: track.artists_name(),
+            title: track.title,
+        };
+        self.track_ticker.set_tracks(
+            self.model.current_track().map(bar_track),
+            self.model.next_track().map(bar_track),
+        );
+        self.track_ticker.set_paused(!self.model.is_playing());
+    }
+
     fn update_empty_state(&self) {
         self.widget.set_empty(!self.model.has_queue());
+    }
+}
+
+struct HeaderTicker {
+    header: PageHeader,
+    ticker: TrackTicker,
+    narrow: Cell<bool>,
+    text_shown: Cell<bool>,
+    faded: Cell<bool>,
+}
+
+impl HeaderTicker {
+    fn sync(&self) {
+        let shown = self.narrow.get() && !self.text_shown.get();
+        if shown {
+            self.header.set_title_widget(&self.ticker);
+        } else {
+            self.header.clear_title_widget();
+        }
+        self.header.set_controls_hidden(shown && self.faded.get());
     }
 }
 
@@ -340,6 +405,7 @@ impl EventListener for NowPlaying {
         if event.queue_changed() || event.playback_changed(PlaybackFields::TRACK) {
             self.update_empty_state();
             self.update_track();
+            self.update_track_ticker();
         }
         if let Some(playback) = event.playback() {
             let changed = playback.changed;
@@ -351,6 +417,14 @@ impl EventListener for NowPlaying {
                     | PlaybackFields::TRACK,
             ) {
                 self.update_controls();
+            }
+            if changed.intersects(
+                PlaybackFields::STATUS
+                    | PlaybackFields::TRACK
+                    | PlaybackFields::REPEAT
+                    | PlaybackFields::SHUFFLE,
+            ) {
+                self.update_track_ticker();
             }
             if changed.contains(PlaybackFields::POSITION) {
                 self.widget

@@ -82,9 +82,11 @@ fn bar_heights(peaks: &[f32], bars: usize) -> Vec<f32> {
         .collect()
 }
 
-fn bar_extent(peak: f32, growth: f32, height: f32) -> (f32, f32) {
+fn bar_extent(peak: f32, growth: f32, height: f32, scale: f32) -> (f32, f32) {
     let bar_height = (peak * growth * height).max(BAR_WIDTH as f32);
-    ((height - bar_height) / 2.0, bar_height)
+    let top = ((height - bar_height) / 2.0 * scale).floor() / scale;
+    let bottom = ((height + bar_height) / 2.0 * scale).ceil() / scale;
+    (top, bottom - top)
 }
 
 fn bar_opacity(fraction: f64, position: f64, hover: Option<f64>, high_contrast: bool) -> f32 {
@@ -270,6 +272,7 @@ mod imp {
             let rtl = widget.is_rtl();
             let high_contrast = libadwaita::StyleManager::default().is_high_contrast();
             let bars = (width / (BAR_WIDTH + BAR_SPACING)) as usize;
+            let scale = widget.scale_factor() as f32;
             let mut heights = self.heights.borrow_mut();
             if heights.len() != bars {
                 *heights = bar_heights(&peaks, bars);
@@ -277,7 +280,7 @@ mod imp {
             for (index, bar) in heights.iter().enumerate() {
                 let fraction = (index as f64 + 0.5) / bars as f64;
                 let opacity = bar_opacity(fraction, position, hover, high_contrast);
-                let (top, bar_height) = bar_extent(*bar, growth, height as f32);
+                let (top, bar_height) = bar_extent(*bar, growth, height as f32, scale);
                 snapshot.append_color(
                     &gdk::RGBA::new(
                         color.red(),
@@ -472,10 +475,10 @@ mod tests {
 
     #[test]
     fn bars_grow_out_from_the_middle() {
-        assert_eq!(bar_extent(0.5, 1.0, 100.0), (25.0, 50.0));
-        assert_eq!(bar_extent(1.0, 1.0, 100.0), (0.0, 100.0));
-        assert_eq!(bar_extent(1.0, 0.5, 100.0), (25.0, 50.0));
-        assert_eq!(bar_extent(0.0, 1.0, 100.0), (49.0, 2.0));
+        assert_eq!(bar_extent(0.5, 1.0, 100.0, 1.0), (25.0, 50.0));
+        assert_eq!(bar_extent(1.0, 1.0, 100.0, 1.0), (0.0, 100.0));
+        assert_eq!(bar_extent(1.0, 0.5, 100.0, 1.0), (25.0, 50.0));
+        assert_eq!(bar_extent(0.0, 1.0, 100.0, 1.0), (49.0, 2.0));
     }
 
     #[test]

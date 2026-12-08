@@ -51,6 +51,10 @@ impl NowPlayingModel {
         self.app_model.get_state().playback.current_song()
     }
 
+    pub fn next_track(&self) -> Option<Track> {
+        self.app_model.get_state().playback.next_song()
+    }
+
     fn snapshot(&self) -> PlaybackSnapshot {
         self.app_model.get_state().playback.snapshot()
     }
