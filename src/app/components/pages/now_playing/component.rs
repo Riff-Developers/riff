@@ -26,6 +26,7 @@ pub struct NowPlaying {
     background: AnimatedBackground,
     clock: Clock,
     artwork: Rc<RefCell<Option<String>>>,
+    artwork_awaits_track: Cell<bool>,
     settings: SettingsStore,
     model: Rc<NowPlayingModel>,
     header: PageHeader,
@@ -131,6 +132,7 @@ impl NowPlaying {
             background,
             clock: Clock::new(1000),
             artwork: Rc::default(),
+            artwork_awaits_track: Cell::new(false),
             settings,
             model,
             header,
@@ -275,11 +277,16 @@ impl NowPlaying {
     }
 
     fn update_artwork(&self) {
-        let art = self
-            .model
-            .artwork()
-            .and_then(|art| art.best_for_width(ARTWORK_SIZE as u32).map(str::to_owned));
-        if *self.artwork.borrow() == art {
+        let Some(art) = self.model.artwork() else {
+            self.artwork.replace(None);
+            if !self.artwork_awaits_track.replace(true) {
+                self.widget.set_artwork_loading();
+                self.background.set_artwork(None);
+            }
+            return;
+        };
+        let art = art.best_for_width(ARTWORK_SIZE as u32).map(str::to_owned);
+        if !self.artwork_awaits_track.replace(false) && *self.artwork.borrow() == art {
             return;
         }
         self.artwork.replace(art.clone());

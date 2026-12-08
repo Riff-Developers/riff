@@ -24,6 +24,7 @@ const MIN_RISE_DB: f32 = 3.0;
 const MIN_FALL_DB: f32 = 6.0;
 const FLAT_HEIGHT: i32 = 12;
 const MIN_WIDTH: i32 = 120;
+const SKELETON: &str = "skeleton";
 
 type SeekHandler = Box<dyn Fn(u32)>;
 type PositionHandler = Box<dyn Fn(f64, f64)>;
@@ -179,6 +180,7 @@ mod imp {
             widget.set_focusable(true);
             widget.update_property(&[gtk::accessible::Property::Label(&labels::seek_bar_label())]);
             widget.update_value();
+            widget.set_loading(true);
 
             let motion = gtk::EventControllerMotion::new();
             let hovered = widget.downgrade();
@@ -320,6 +322,7 @@ impl WaveformSeekBar {
         imp.growth.set(1.0);
         imp.duration_ms.set(duration_ms);
         imp.position_ms.set(0.0);
+        self.set_loading(false);
         self.position_changed();
         self.queue_draw();
     }
@@ -336,7 +339,18 @@ impl WaveformSeekBar {
         imp.peaks.replace(Vec::new());
         imp.heights.borrow_mut().clear();
         imp.duration_ms.set(0.0);
+        self.set_loading(true);
         self.queue_draw();
+    }
+
+    fn set_loading(&self, loading: bool) {
+        if loading {
+            self.add_css_class(SKELETON);
+        } else {
+            self.remove_css_class(SKELETON);
+        }
+        self.set_can_target(!loading);
+        self.set_focusable(!loading);
     }
 
     pub fn set_position_ms(&self, position: f64) {
