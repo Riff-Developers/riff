@@ -17,7 +17,8 @@ use super::view::{
 };
 
 const MAX_NEXT: usize = 50;
-const LOOKUP_RETRY: Duration = Duration::from_secs(30);
+const LOOKUP_FIRST_RETRY: Duration = Duration::from_secs(1);
+const LOOKUP_MAX_RETRY: Duration = Duration::from_secs(30);
 const VOLUME_WAIT: Duration = Duration::from_secs(2);
 const VOLUME_WAIT_LIMIT: Duration = Duration::from_secs(10);
 
@@ -79,6 +80,7 @@ enum Input {
     Report(PlayerReport),
     SkipExplicit(bool),
     VolumeWaitOver,
+    LookupWaitOver,
     Resolved {
         asked: Vec<String>,
         found: TrackLookup,
@@ -177,6 +179,7 @@ struct Run {
     tracks: HashMap<String, Track>,
     looking_up: HashSet<String>,
     lookup_failed: HashMap<String, Instant>,
+    lookup_retry: Option<Duration>,
     player_playing: bool,
     played_here: Option<(Playing, Instant)>,
     skip_explicit: bool,
@@ -225,6 +228,7 @@ async fn run(
         tracks: HashMap::new(),
         looking_up: HashSet::new(),
         lookup_failed: HashMap::new(),
+        lookup_retry: None,
         player_playing: false,
         played_here: None,
         skip_explicit: false,
@@ -287,6 +291,7 @@ impl Run {
                 }
             }
             Input::SkipExplicit(skip) => self.skip_explicit = skip,
+            Input::LookupWaitOver => {}
             Input::VolumeWaitOver => {
                 if self.volume_wanted.as_ref().is_some_and(VolumeWanted::over) {
                     self.volume_wanted = None;
@@ -298,13 +303,27 @@ impl Run {
                     warn!("remote playback: couldn't look up tracks: {e}");
                 }
                 let now = Instant::now();
+                let mut missing = vec![];
                 for id in asked {
                     self.looking_up.remove(&id);
-                    if found.contains_key(&id) || error.is_none() {
+                    if found.contains_key(&id) {
                         self.lookup_failed.remove(&id);
                     } else {
-                        self.lookup_failed.insert(id, now);
+                        self.lookup_failed.insert(id.clone(), now);
+                        missing.push(id);
                     }
+                }
+                if error.is_none() && !missing.is_empty() {
+                    warn!("remote playback: no details found for tracks {missing:?}");
+                }
+                if missing.is_empty() {
+                    self.lookup_retry = None;
+                } else {
+                    let retry = self.lookup_retry.map_or(LOOKUP_FIRST_RETRY, |retry| {
+                        (retry * 2).min(LOOKUP_MAX_RETRY)
+                    });
+                    self.lookup_retry = Some(retry);
+                    self.wait_for_lookup(retry);
                 }
                 self.tracks.extend(found);
             }
@@ -371,6 +390,14 @@ impl Run {
         tokio::spawn(async move {
             tokio::time::sleep(VOLUME_WAIT).await;
             let _ = inputs.send(Input::VolumeWaitOver);
+        });
+    }
+
+    fn wait_for_lookup(&self, retry: Duration) {
+        let inputs = self.inputs.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(retry).await;
+            let _ = inputs.send(Input::LookupWaitOver);
         });
     }
 
@@ -465,8 +492,9 @@ impl Run {
     fn resolve(&mut self, wanted: &[String]) {
         self.tracks.retain(|id, _| wanted.contains(id));
         let now = Instant::now();
+        let retry = self.lookup_retry.unwrap_or(LOOKUP_FIRST_RETRY);
         self.lookup_failed
-            .retain(|_, failed| now.duration_since(*failed) < LOOKUP_RETRY);
+            .retain(|_, failed| now.duration_since(*failed) < retry);
         let missing: Vec<String> = wanted
             .iter()
             .filter(|id| {
