@@ -280,6 +280,7 @@ impl Run {
                 }
             }
             Input::Reconnect => {
+                self.played_here = None;
                 if let Session::Remote(session) = &self.session {
                     session.reconnect();
                 }
@@ -463,6 +464,8 @@ impl Run {
                 .playback
                 .clone()
                 .map(|playing| (playing, Instant::now()));
+        } else if shown.playback.is_some() {
+            self.played_here = None;
         }
         self.skip_explicit_here(&shown);
         if self.shown.as_ref() != Some(&shown) {
@@ -474,7 +477,7 @@ impl Run {
     fn hold_playback_here(&self, shown: &mut PlaybackView) {
         if shown.playback.is_some()
             || shown.current != CurrentDevice::ThisDevice
-            || !self.player_playing
+            || !(self.player_playing || self.state.cluster.active_device_id.is_none())
         {
             return;
         }
@@ -485,6 +488,7 @@ impl Run {
         if playing.is_playing {
             let position = Position::running_since(playing.position_ms, *at).now();
             playing.position_ms = playing.duration_ms.map_or(position, |d| position.min(d));
+            playing.is_playing = self.player_playing;
         }
         shown.playback = Some(playing);
     }

@@ -272,7 +272,15 @@ pub fn route(
             paused: false,
             shuffle,
         },
-        Intent::Resume => RemoteCommand::Resume,
+        Intent::Resume => match (&target, state.active(), state.listed_this_device()) {
+            (None, None, Some(device)) => {
+                return Some(Route::Send(Request::Transfer {
+                    to: device.id.clone(),
+                    playback: TransferPlayback::Play,
+                }))
+            }
+            _ => RemoteCommand::Resume,
+        },
         Intent::Pause => RemoteCommand::Pause,
         Intent::Next => RemoteCommand::SkipNext,
         Intent::Previous => RemoteCommand::SkipPrevious,
@@ -724,6 +732,23 @@ mod tests {
                 to: "tv".to_string(),
                 command: RemoteCommand::Resume
             }))
+        );
+    }
+
+    #[test]
+    fn resuming_with_nothing_active_takes_back_where_it_left_off() {
+        assert_eq!(
+            route(Intent::Resume, &state(None)),
+            Some(Route::Send(Request::Transfer {
+                to: "own".to_string(),
+                playback: TransferPlayback::Play
+            }))
+        );
+        let mut unlisted = state(None);
+        unlisted.this_device_id = None;
+        assert_eq!(
+            route(Intent::Resume, &unlisted),
+            Some(Route::Local(RemoteCommand::Resume))
         );
     }
 
