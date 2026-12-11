@@ -17,7 +17,7 @@
 ---
 
 > [!NOTE]
-> Requires a Spotify Premium account. Some accounts may not work due to Spotify's new PlayPlay DRM, which is proprietary and cannot be implemented externally.
+> Requires a Spotify Premium account.
 
 > [!WARNING]
 > This project does not accept AI-generated contributions, as outlined by [Flathub's Generative AI Policy](https://docs.flathub.org/docs/for-app-authors/requirements/#generative-ai-policy) and [GNOME Circle's AI Policy](https://gitlab.gnome.org/Teams/Releng/AppOrganization/-/blob/main/AppCriteria.md#circle-app-criteria).
@@ -26,12 +26,17 @@
 
 - Modern GTK4 and libadwaita interface with light/dark themes and a responsive layout
 - Play, pause, skip, seek, shuffle, and repeat with gapless playback
+- Supports Soloist for lossless audio, or the open-source Librespot
 - Like tracks and follow artists, albums, and playlists
 - Browse your saved albums, playlists, liked tracks, and followed artists
+- Create and edit your own playlists and add tracks to them
+- Browse your saved albums, playlists, liked tracks, and followed artists
 - Search for albums, artists, tracks, and playlists
+- Use Connect to play on your speakers, TV, or other Spotify devices
 - Share and open Spotify links with your friends using automatic link detection
 - Fine-tune your sound with a built-in DSP engine featuring a 10-band equalizer, stereo pan, and pitch shift
-- Advance desktop integration: media keys (MPRIS), inhibits session suspend while playing, and secure credential storage
+- Advanced desktop integration: media keys (MPRIS), inhibits session suspend while playing, and secure credential storage
+- Keyboard shortcuts and touch gestures
 
 ## Installing
 
@@ -51,7 +56,7 @@ _Note: The AUR package is not maintained by us and may be out of date._
 
 **From a GitHub release**
 
-Pre-built bundles are available on the [Releases page](https://github.com/Diegovsky/riff/releases). Download the latest full release or development build Flatpak bundle and install it with:
+Pre-built bundles are available on the [Releases page](https://github.com/Riff-Developers/riff/releases). Download the latest full release or development build Flatpak bundle and install it with:
 
 ```sh
 flatpak install --user Riff-x86_64.flatpak
@@ -72,7 +77,9 @@ See the [Development Guide](doc/Development.md) for full build instructions, pro
 
 Contributions are welcome and encouraged! See [Contributing Guide](CONTRIBUTING.md) for PR guidelines and process, and the [Development Guide](doc/Development.md) for build setup, feature flags, and debug tools.
 
-Translation contributions are temporarily paused while we migrate to a new platform.
+## Translations
+
+Riff is translated on [Weblate](https://hosted.weblate.org/projects/riff/). To add a language or improve an existing one, sign in to Weblate and start translating; no coding or Git knowledge is needed.
 
 
 ## Code of Conduct

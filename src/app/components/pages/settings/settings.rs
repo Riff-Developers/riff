@@ -223,9 +223,6 @@ mod imp {
         pub background_color_swap_speed: TemplateChild<libadwaita::SpinRow>,
 
         #[template_child]
-        pub background_crossfade: TemplateChild<libadwaita::SpinRow>,
-
-        #[template_child]
         pub background_color_intensity: TemplateChild<libadwaita::SpinRow>,
         #[template_child]
         pub background_lightness_row: TemplateChild<libadwaita::ActionRow>,
@@ -355,7 +352,6 @@ impl SettingsDialog {
         let animated = style == BackgroundStyle::Animated;
         widget.background_color_intensity.set_visible(colored);
         widget.background_lightness_row.set_visible(colored);
-        widget.background_crossfade.set_visible(colored);
         widget.background_colors.set_visible(animated);
         let animated_rows: [&gtk::Widget; 5] = [
             widget.background_frame_rate.upcast_ref(),
@@ -564,10 +560,6 @@ impl SettingsDialog {
             (
                 Setting::NowPlayingBackgroundColorSwapSpeed,
                 &widget.background_color_swap_speed,
-            ),
-            (
-                Setting::NowPlayingBackgroundCrossfade,
-                &widget.background_crossfade,
             ),
             (
                 Setting::NowPlayingBackgroundColorIntensity,

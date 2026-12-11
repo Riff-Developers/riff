@@ -1,9 +1,10 @@
+use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, CompositeTemplate};
 
 use crate::app::components::display_add_css_provider;
-use crate::app::components::utils::{decode_px, format_duration, Clock, Debouncer};
+use crate::app::components::utils::{decode_px, format_duration, volume_icon, Clock, Debouncer};
 use crate::app::models::RepeatMode;
 
 use riff_api::models::is_resource_url;
@@ -51,6 +52,9 @@ mod imp {
 
         #[template_child]
         pub volume_box: TemplateChild<gtk::Box>,
+
+        #[template_child]
+        pub volume_mute: TemplateChild<gtk::Button>,
 
         #[template_child]
         pub volume_button: TemplateChild<gtk::MenuButton>,
@@ -109,6 +113,14 @@ mod imp {
                 }
             ));
             self.seek_overlay.add_controller(motion);
+
+            let widget = self.obj().downgrade();
+            self.volume_slider.connect_value_changed(move |slider| {
+                if let Some(widget) = widget.upgrade() {
+                    widget.update_volume_icons(slider.value());
+                }
+            });
+            self.obj().update_volume_icons(self.volume_slider.value());
         }
     }
 
@@ -273,6 +285,20 @@ impl PlaybackWidget {
     pub fn set_volume(&self, value: f64) {
         let widget = self.imp();
         widget.volume_slider.set_value(value)
+    }
+
+    fn update_volume_icons(&self, volume: f64) {
+        let widget = self.imp();
+        let icon = volume_icon(volume);
+        widget.volume_mute.set_icon_name(icon);
+        widget.volume_button.set_icon_name(icon);
+        widget.volume_mute.set_tooltip_text(Some(&if volume <= 0.0 {
+            // translators: Tooltip of the speaker button next to the volume slider while muted; clicking it restores the previous volume.
+            gettext("Unmute")
+        } else {
+            // translators: Tooltip of the speaker button next to the volume slider; clicking it mutes playback.
+            gettext("Mute")
+        }));
     }
 
     pub fn set_volume_enabled(&self, enabled: bool) {

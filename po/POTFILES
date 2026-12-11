@@ -26,6 +26,7 @@ src/app/components/shell/navigation_panel/navigation_panel_item.rs
 src/app/components/shell/notification/mod.rs
 src/app/components/shell/playback/playback_controls.rs
 src/app/components/shell/playback/playback_info.rs
+src/app/components/shell/playback/playback_widget.rs
 src/app/components/shell/window/close_dialog.rs
 src/app/components/shell/window/mod.rs
 src/app/components/widgets/details_page/header.rs
@@ -34,6 +35,7 @@ src/app/components/widgets/queue_list/model.rs
 src/app/components/widgets/selection/component.rs
 src/app/components/widgets/track_list/track_list.rs
 src/app/components/widgets/track_list/track_row.rs
+src/app/components/widgets/track_ticker/easter_eggs.rs
 src/app/models/card_enums.rs
 src/app/player_events.rs
 src/inhibitor.rs

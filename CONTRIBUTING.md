@@ -26,7 +26,11 @@ Contributors working on code should begin with the [Development Guide](doc/Devel
 
 ### 4. Translating
 
-Translations are managed on [Weblate](https://hosted.weblate.org/projects/riff/).
+Riff is translated by volunteers on [Weblate](https://hosted.weblate.org/projects/riff/), so you can help without any coding or Git knowledge. Sign in to Weblate, pick your language and start translating, or start a new language if yours is not listed yet. Weblate syncs translations back to this repository automatically, so please do not open pull requests that edit the `.po` files directly.
+
+If a source string is unclear, has a typo, or cannot be translated well, leave a comment on the string in Weblate or open an issue.
+
+<a href="https://hosted.weblate.org/engage/riff/"><img src="https://hosted.weblate.org/widget/riff/multi-auto.svg" alt="Translation status"></a>
 
 ### 5. Testing Releases
 
@@ -55,10 +59,10 @@ A good discussion post covers:
 
 You do not need all the answers up front. The goal is to start a conversation and gather input from others who might be affected by or interested in the change.
 
-For an example of what this looks like in practice, see the [Data Layer Refactoring](https://github.com/Diegovsky/riff/discussions/116) discussion. It lays out the reasoning, the proposed design, and invites feedback from the community before moving to implementation.
+For an example of what this looks like in practice, see the [Data Layer Refactoring](https://github.com/Riff-Developers/riff/discussions/116) discussion. It lays out the reasoning, the proposed design, and invites feedback from the community before moving to implementation.
 
 ## Finding a Good First Issue
 
-Not sure where to start? Look for issues labeled ["Good first issue"](https://github.com/Diegovsky/riff/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) in the tracker. These are approachable tasks for newcomers: well-scoped, limited in complexity, or with clear requirements.
+Not sure where to start? Look for issues labeled ["Good first issue"](https://github.com/Riff-Developers/riff/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22) in the tracker. These are approachable tasks for newcomers: well-scoped, limited in complexity, or with clear requirements.
 
 Do not hesitate to reach out if you need guidance. Leave a comment on the issue to ask questions, or reach out to a maintainer or contributor directly. Everyone was new to the project at some point, and we are happy to help you get started.

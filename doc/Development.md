@@ -47,6 +47,7 @@ See [`Design.md`](Design.md) for the full data flow explanation.
 | `crates/riff-core/` | App logic between the UI and the API layer, free of UI dependencies: the app state and its reducer (`state`), events, navigation and browsing, screens (what each page loads), the library and pins, playback and playback across devices (`remote`), selection and session. |
 | `crates/riff-playback/` | This device's player: the librespot session, the temporary Connect receiver (both in `player/librespot/`) and the audio chain. When Soloist is picked on the sign-in page, it plays instead (`player/soloist/`), installed and updated through `engine/`; login itself is in `player/account.rs`. Reports `PlayerEvent`s and never names the UI. |
 | `crates/riff-mpris/` | MPRIS server over D-Bus: shows playback to the desktop (media controls, media keys) and turns its requests into commands. |
+| `crates/riff-background/` | The Now Playing page's animated background: the color palette taken from the album artwork, the background textures, and the `AnimatedBackground` widget. |
 | `crates/riff-audio-engine/` | Audio engine: the DSP chain (EQ, pitch, pan, mono, mix), with its settings shared as `Effects`. librespot runs it through `CaptureSink`; Soloist plays into the `riff-effects` PipeWire node (`EffectsNode`), which runs it and plays the result. |
 | `crates/riff-api/src/cache/` | Caching layer: disk TTL cache, texture LRU, domain object LRU. |
 | `src/` | Rust source code and bundled UI assets. |
@@ -69,7 +70,7 @@ See [`Design.md`](Design.md) for the full data flow explanation.
 
 ## PR Guidelines
 
-Riff is moving towards trunk-based development. Work merges into the `development` branch in small, complete increments rather than living on long-lived branches. Open pull requests against `development`; `master` tracks releases.
+Riff is moving towards trunk-based development. Work merges into the `development` branch in small, complete increments rather than living on long-lived branches. Open pull requests against `development`; `main` tracks releases.
 
 - **Prefer complete features over half-finished ones.** A PR should land a feature that works end to end. If a feature is not ready, gate it behind a [feature flag](#feature-flags) rather than merging a partial, user-visible implementation.
 - **Squashing commits is recommended.** Collapse a PR into a focused set of commits (often a single commit) before merge so history stays readable.
@@ -290,8 +291,48 @@ Persistent settings are GSettings keys defined in `data/dev.diegovsky.Riff.gsche
    </key>
    ```
 
-2. Rebuild and install so the schema is recompiled (`./scripts/build.sh dev --install`; meson's post-install runs `glib-compile-schemas`). Reading a key that is not yet in the compiled schema aborts the app, so the schema must be installed before the code that uses it runs.
-3. Read or write it via `gio::Settings::new("dev.diegovsky.Riff")`.
+2. Each setting is represented by a variant of the `Setting` enum. Define one for the new key in `crates/riff-config/src/setting/key.rs` by adding it to the `settings!` list. Mark it `(restart)` if a change requires an app restart, and `(player)` if the player reads it.
+
+   ```rust
+   MySetting = "my-setting",
+   ```
+
+   If the setting is exposed in Preferences, bind its control to the new variant in `src/app/components/pages/settings/settings.rs`:
+
+   ```rust
+   settings
+       .bind(Setting::MySetting, my_setting_switch, "active")
+       .build();
+   ```
+
+3. Access the value through `SettingsStore` rather than `gio::Settings`. Add typed accessors to the relevant file in `crates/riff-config/src/setting/store/` (for example `account.rs` or `view.rs`):
+
+   ```rust
+   impl SettingsStore {
+       pub fn my_setting(&self) -> bool {
+           self.bool(Setting::MySetting)
+       }
+
+       pub fn set_my_setting(&self, value: bool) {
+           if let Err(e) = self.set_bool(Setting::MySetting, value) {
+               error!("Failed to save my setting: {e}");
+           }
+       }
+   }
+   ```
+
+   Widgets that depend on the setting should expose a setter, such as `set_my_setting(&self, value: bool)`. Call it when the widget is created (for example, in `bind` for list items) so that it starts with the stored value.
+
+   Existing widgets are updated through the event system. The app watches the store and dispatches every change as a `SettingsChanged` event, so components should not call `SettingsStore::watch` themselves. Instead, handle the event in the component's `on_event`, or wherever related settings events are already handled:
+
+   ```rust
+   if event
+       .settings()
+       .is_some_and(|changed| changed.contains(Setting::MySetting))
+   {
+       self.widget.set_my_setting(SettingsStore::new().my_setting());
+   }
+   ```
 
 See [Creating a New Feature Flag](#creating-a-new-feature-flag) for the flag-specific variant of this workflow.
 

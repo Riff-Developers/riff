@@ -187,6 +187,18 @@ pub fn set_missing_art(widget: &impl IsA<gtk::Widget>, missing: bool) {
     set_css_class(widget, "missing-art", missing);
 }
 
+pub fn volume_icon(volume: f64) -> &'static str {
+    if volume <= 0.0 {
+        "speaker-cross-symbolic"
+    } else if volume <= 1.0 / 3.0 {
+        "speaker-min-symbolic"
+    } else if volume <= 2.0 / 3.0 {
+        "speaker-mid-symbolic"
+    } else {
+        "speaker-max-symbolic"
+    }
+}
+
 pub fn format_duration(duration: f64) -> String {
     let seconds = (duration / 1000.0) as i32;
     let hours = seconds.div_euclid(3600);

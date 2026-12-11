@@ -166,12 +166,16 @@ template $PlaybackWidget : Box {
           Box {
             hexpand: true;
 
-            Image {
-              icon-name: 'multimedia-volume-control-symbolic';
-              margin-start: 12;
+            Button volume_mute {
+              icon-name: 'speaker-mid-symbolic';
+              action-name: 'app.toggle_mute';
+              valign: center;
+              margin-start: 4;
+              focus-on-click: false;
+              can-focus: false;
 
               styles [
-                'volume-icon'
+                'flat'
               ]
             }
 
@@ -199,7 +203,7 @@ template $PlaybackWidget : Box {
         MenuButton volume_button {
           visible: false;
           width-request: 40;
-          icon-name: 'multimedia-volume-control-symbolic';
+          icon-name: 'speaker-mid-symbolic';
           tooltip-text: _("Volume");
           halign: end;
           valign: center;

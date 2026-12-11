@@ -11,7 +11,8 @@ use std::rc::Rc;
 
 mod panel_sizes;
 
-use super::components::{soloist_failed_text, soloist_updating_text, LoginWindow};
+use super::components::track_ticker::EasterEgg;
+use super::components::{soloist_failed_text, soloist_updating_text, LoginWindow, TrackTicker};
 use super::player_events::soloist_error;
 use super::state::{AppAction, AppModel};
 use riff_audio_engine::pipewire_support::PipewireSupport;
@@ -270,7 +271,37 @@ pub fn wire_dev_tools(
     });
 
     wire_warnings(&dev_builder, sender);
+    wire_easter_eggs(&dev_builder, builder);
     wire_soloist(&dev_builder, sender, this_computer);
+}
+
+fn wire_easter_eggs(dev_builder: &gtk::Builder, builder: &gtk::Builder) {
+    let choice: gtk::DropDown = dev_builder.object("dev_egg_choice").unwrap();
+    let names: Vec<String> = EasterEgg::EVERY
+        .iter()
+        .map(|egg| format!("{egg:?}"))
+        .collect();
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    choice.set_model(Some(&gtk::StringList::new(&names)));
+    let window: libadwaita::ApplicationWindow = builder.object("window").unwrap();
+    let show: gtk::Button = dev_builder.object("dev_egg_show").unwrap();
+    show.connect_clicked(move |_| {
+        let Some(&egg) = EasterEgg::EVERY.get(choice.selected() as usize) else {
+            return;
+        };
+        let mut queue = std::collections::VecDeque::from([window.clone().upcast::<gtk::Widget>()]);
+        while let Some(widget) = queue.pop_front() {
+            if let Some(ticker) = widget.downcast_ref::<TrackTicker>() {
+                ticker.play_egg(egg);
+                continue;
+            }
+            let mut child = widget.first_child();
+            while let Some(next) = child {
+                child = next.next_sibling();
+                queue.push_back(next);
+            }
+        }
+    });
 }
 
 fn wire_warnings(dev_builder: &gtk::Builder, sender: &UnboundedSender<AppAction>) {

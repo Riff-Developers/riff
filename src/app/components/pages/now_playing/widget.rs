@@ -5,7 +5,7 @@ use libadwaita::subclass::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::time::Duration;
 
-use crate::app::components::utils::{set_css_class, set_missing_art, Debouncer};
+use crate::app::components::utils::{set_css_class, set_missing_art, volume_icon, Debouncer};
 use crate::app::components::{
     display_add_css_provider, labels, PlaybackControlsWidget, WaveformSeekRow, WaveformSeekSpacer,
 };
@@ -146,6 +146,14 @@ mod imp {
             self.extra_controls.unparent();
             self.controls.prepend(&*self.like);
             self.controls.append(&*self.volume_button);
+            let volume_button = self.volume_button.downgrade();
+            self.volume.connect_value_changed(move |scale| {
+                if let Some(button) = volume_button.upgrade() {
+                    button.set_icon_name(volume_icon(scale.value()));
+                }
+            });
+            self.volume_button
+                .set_icon_name(volume_icon(self.volume.value()));
             widget.setup_tab_selector();
             widget.setup_fading();
             let (labels, tabs) = (self.track_labels.downgrade(), self.tabs.downgrade());

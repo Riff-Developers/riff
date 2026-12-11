@@ -248,6 +248,10 @@
       <default>false</default>
       <summary>Whether the player on this computer has been paired</summary>
     </key>
+    <key name="soloist-announced" type="b">
+      <default>false</default>
+      <summary>Whether the notice about the new playback engine has been shown</summary>
+    </key>
     <key name="memory-cache-size-mb" type="u">
       <range min="1" max="1024"/>
       <default>32</default>
@@ -293,12 +297,6 @@
       <default>1</default>
       <summary>How fast the now-playing background changes the color of a layer, one at a time</summary>
       <description>A multiple of the normal speed.</description>
-    </key>
-    <key name="now-playing-background-crossfade" type="d">
-      <range min="0" max="5"/>
-      <default>1</default>
-      <summary>How long the now-playing background takes to fade to the next album's colors</summary>
-      <description>In seconds; 0 changes at once.</description>
     </key>
     <key name="now-playing-background-movement" enum="dev.diegovsky.Riff.BackgroundMovement">
       <default>'random'</default>
