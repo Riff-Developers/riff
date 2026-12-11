@@ -17,6 +17,7 @@ const BLOOM_FAINTEST: f64 = 0.04;
 const BLOOM_MIN_RANGE: f64 = 0.02;
 const COLOR_SWAP_SECONDS: f64 = 10.0;
 const FADE_SECONDS: f32 = 0.6;
+const CROSSFADE_SECONDS: f32 = 1.0;
 const FADES_PER_SWAP: f32 = 8.0;
 const SETTLED: f32 = 0.002;
 
@@ -686,7 +687,6 @@ mod imp {
         pub colors: Cell<LayerColors>,
         pub target: Cell<LayerColors>,
         pub(super) crossfade: Cell<Option<Crossfade>>,
-        pub crossfade_seconds: Cell<f32>,
         pub playing: Cell<bool>,
         pub(super) motion: Cell<Motion>,
         pub(super) speeds: Cell<MotionSpeeds>,
@@ -832,8 +832,6 @@ impl AnimatedBackground {
         imp.frame_interval
             .set(1_000_000 / i64::from(settings.frame_rate.max(1)));
         imp.pacer.set(Pacer::default());
-        imp.crossfade_seconds
-            .set(settings.crossfade.clamp(0.0, 5.0) as f32);
         imp.color_pool.set(settings.color_pool as usize);
         imp.color_intensity
             .set(settings.color_intensity.clamp(0.0, 1.0));
@@ -852,7 +850,7 @@ impl AnimatedBackground {
     fn set_colors(&self, colors: &[[u8; 3]]) {
         let imp = self.imp();
         imp.palette.replace(colors.to_vec());
-        if self.is_mapped() && imp.crossfade_seconds.get() > 0.0 {
+        if self.is_mapped() {
             imp.crossfade.set(Some(Crossfade {
                 from: imp.colors.get(),
                 elapsed: 0.0,
@@ -1020,12 +1018,7 @@ impl AnimatedBackground {
 
         if let Some(mut crossfade) = imp.crossfade.get() {
             crossfade.elapsed += elapsed as f32;
-            let seconds = imp.crossfade_seconds.get();
-            let progress = if seconds > 0.0 {
-                crossfade.elapsed / seconds
-            } else {
-                1.0
-            };
+            let progress = crossfade.elapsed / CROSSFADE_SECONDS;
             let target = imp.target.get();
             if progress >= 1.0 {
                 imp.crossfade.set(None);

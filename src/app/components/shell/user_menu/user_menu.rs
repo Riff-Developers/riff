@@ -25,7 +25,7 @@ impl UserMenu {
 
         let action_group = SimpleActionGroup::new();
 
-        action_group.add_action(&{
+        parent.add_action(&{
             let logout = SimpleAction::new("logout", None);
             logout.connect_activate(clone!(
                 #[weak]

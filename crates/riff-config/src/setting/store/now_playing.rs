@@ -64,7 +64,6 @@ pub struct NowPlayingBackgroundSettings {
     pub color_pool: u32,
     pub layers: u32,
     pub color_swap_speed: f64,
-    pub crossfade: f64,
     pub movement: BackgroundMovement,
     pub direction: f64,
     pub movement_speed: f64,
@@ -91,7 +90,6 @@ impl SettingsStore {
             color_pool: self.uint(Setting::NowPlayingBackgroundColorPool),
             layers: self.uint(Setting::NowPlayingBackgroundLayers),
             color_swap_speed: self.double(Setting::NowPlayingBackgroundColorSwapSpeed),
-            crossfade: self.double(Setting::NowPlayingBackgroundCrossfade),
             movement: BackgroundMovement::from_nick(
                 &self.string(Setting::NowPlayingBackgroundMovement),
             ),

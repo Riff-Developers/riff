@@ -22,6 +22,16 @@ impl SettingsStore {
         }
     }
 
+    pub fn soloist_announced(&self) -> bool {
+        self.bool(Setting::SoloistAnnounced)
+    }
+
+    pub fn set_soloist_announced(&self, announced: bool) {
+        if let Err(e) = self.set_bool(Setting::SoloistAnnounced, announced) {
+            error!("Failed to save whether Soloist was announced: {e}");
+        }
+    }
+
     #[cfg(debug_assertions)]
     pub fn clear_drm_verified_user(&self) {
         self.set_drm_verified_user("");

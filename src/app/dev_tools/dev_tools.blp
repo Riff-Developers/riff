@@ -89,6 +89,24 @@ MenuButton dev_menu {
         Switch dev_panel_sizes_switch {}
       }
 
+      Label {
+        label: "Show Easter Egg";
+        halign: start;
+      }
+
+      Box {
+        orientation: horizontal;
+        spacing: 8;
+
+        DropDown dev_egg_choice {
+          hexpand: true;
+        }
+
+        Button dev_egg_show {
+          label: "Show";
+        }
+      }
+
       Button dev_test_toast {
         label: "Test Toast";
       }

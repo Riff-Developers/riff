@@ -121,24 +121,6 @@ template $SettingsWindow : Adw.PreferencesDialog {
         }
       }
 
-      Adw.SpinRow background_crossfade {
-        /* Translators: Title for an item in preferences */
-
-        title: _("Crossfade");
-
-        /* Translators: Description for how long the now playing background takes to fade to the next album's colors, in seconds */
-
-        subtitle: _("Seconds to fade to the next album's colors");
-        digits: 1;
-        adjustment: Adjustment {
-          lower: 0.0;
-          upper: 5.0;
-          value: 1.0;
-          step-increment: 0.1;
-          page-increment: 0.5;
-        };
-      }
-
       Adw.ComboRow background_texture {
         /* Translators: Title for an item in preferences */
 

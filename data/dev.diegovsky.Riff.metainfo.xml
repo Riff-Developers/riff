@@ -83,6 +83,25 @@
   </screenshots>
 
   <releases>
+    <release version="26.12" date="2026-12-21">
+        <description>
+            <p>This release allows every Premium user to listen with Riff by adding Spotify Soloist, including accounts previously blocked by PlayPlay DRM. This release also brings lossless audio, Spotify Connect support, and a redesigned Now Playing page.</p>
+            <p>New features:</p>
+            <ul>
+                <li>Soloist playback support with lossless audio up to 24-bit/44.1 kHz</li>
+                <li>Device Connect for playing on your speakers, TV, or other devices</li>
+                <li>Redesigned Now Playing page with an animated background, waveform, and lyrics</li>
+                <li>Updated sign-in page</li>
+            </ul>
+            <p>Improvements:</p>
+            <ul>
+                <li>Shuffle and repeat buttons are highlighted when on, and their tooltips show the next mode</li>
+                <li>Volume icon changes with the volume level, and clicking it mutes or restores the volume</li>
+                <li>Clear messages when PipeWire is missing, too old, or has no audio output</li>
+                <li>Translations are now managed on Weblate</li>
+            </ul>
+        </description>
+    </release>
     <release version="26.10" date="2026-10-24">
         <description>
             <p>This release adds a new play queue, playlist management and more, all while making Riff faster and lighter.</p>

@@ -106,12 +106,14 @@
     <file compressed="true" preprocess="xml-stripblanks" alias="emote-love-symbolic.svg">../data/hicolor/symbolic/actions/emote-love-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="help-about-symbolic.svg">../data/hicolor/symbolic/actions/help-about-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="media-optical-cd-audio-symbolic.svg">../data/hicolor/symbolic/actions/media-optical-cd-audio-symbolic.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks" alias="media-playlist-consecutive-symbolic.svg">../data/hicolor/symbolic/actions/media-playlist-consecutive-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="media-playlist-repeat-song-symbolic.svg">../data/hicolor/symbolic/actions/media-playlist-repeat-song-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="media-playlist-shuffle-symbolic.svg">../data/hicolor/symbolic/actions/media-playlist-shuffle-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="media-skip-backward-symbolic.svg">../data/hicolor/symbolic/actions/media-skip-backward-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="media-skip-forward-symbolic.svg">../data/hicolor/symbolic/actions/media-skip-forward-symbolic.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks" alias="multimedia-volume-control-symbolic.svg">../data/hicolor/symbolic/actions/multimedia-volume-control-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="speaker-cross-symbolic.svg">../data/hicolor/symbolic/actions/speaker-cross-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="speaker-min-symbolic.svg">../data/hicolor/symbolic/actions/speaker-min-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="speaker-mid-symbolic.svg">../data/hicolor/symbolic/actions/speaker-mid-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="speaker-max-symbolic.svg">../data/hicolor/symbolic/actions/speaker-max-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="non-starred-symbolic.svg">../data/hicolor/symbolic/actions/non-starred-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="starred-symbolic.svg">../data/hicolor/symbolic/actions/starred-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="phone-symbolic.svg">../data/hicolor/symbolic/actions/phone-symbolic.svg</file>

@@ -111,6 +111,16 @@ impl Engine {
         if let Err(e) = store.set_string(riff_config::Setting::PlaybackEngine, self.as_str()) {
             warn!("Couldn't save the playback engine: {e:?}");
         }
+        store.set_soloist_announced(true);
+    }
+
+    pub fn announce_soloist() -> bool {
+        let store = riff_config::SettingsStore::new();
+        if Self::chosen() != Self::Librespot || store.soloist_announced() {
+            return false;
+        }
+        store.set_soloist_announced(true);
+        true
     }
 }
 

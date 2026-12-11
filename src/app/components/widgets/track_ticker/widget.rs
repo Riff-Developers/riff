@@ -5,7 +5,7 @@ use libadwaita::prelude::*;
 use libadwaita::subclass::prelude::*;
 use std::cell::{Cell, RefCell};
 
-use super::easter_eggs::{EasterEgg, EGG_CHANCE};
+use super::easter_eggs::EasterEgg;
 use crate::app::components::labels;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -125,6 +125,16 @@ impl TrackTicker {
         }
     }
 
+    #[cfg(debug_assertions)]
+    pub fn play_egg(&self, egg: EasterEgg) {
+        let imp = self.imp();
+        imp.generation.set(imp.generation.get() + 1);
+        if let Some(scroll) = imp.scroll.take() {
+            scroll.pause();
+        }
+        self.show_egg(egg);
+    }
+
     pub fn set_paused(&self, paused: bool) {
         self.imp().paused.set(paused);
         self.update_track_label();
@@ -183,9 +193,13 @@ impl TrackTicker {
             }
             return;
         };
-        if self.settings().is_gtk_enable_animations() && glib::random_int_range(0, EGG_CHANCE) == 0
+        if let Some(egg) = self
+            .settings()
+            .is_gtk_enable_animations()
+            .then(EasterEgg::roll)
+            .flatten()
         {
-            self.show_egg(EasterEgg::random());
+            self.show_egg(egg);
             return;
         }
         let up_next = imp.up_next.borrow().clone();
