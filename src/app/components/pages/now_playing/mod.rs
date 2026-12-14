@@ -1,6 +1,5 @@
 mod arrangement;
 mod baked_bin;
-mod sliding_bin;
 
 mod component;
 pub use component::*;

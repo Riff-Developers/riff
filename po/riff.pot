@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 23:00-0800\n"
+"POT-Creation-Date: 2026-12-12 21:31-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -385,48 +385,43 @@ msgid "Public Playlists"
 msgstr ""
 
 #. Translators: Tooltip of the button on the Now Playing page that shows the volume slider.
-#: src/app/components/pages/now_playing/now_playing.blp:104
+#: src/app/components/pages/now_playing/now_playing.blp:99
 #: src/app/components/shell/playback/playback_widget.blp:207
 msgid "Volume"
 msgstr ""
 
 #. Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content.
-#: src/app/components/pages/now_playing/now_playing.blp:147
+#: src/app/components/pages/now_playing/now_playing.blp:144
 msgid "Track"
 msgstr ""
 
-#. Translators: A tab on the Now Playing page, about the current track.
-#: src/app/components/pages/now_playing/now_playing.blp:156
-msgid "Credits"
-msgstr ""
-
 #. Translators: A tab on the Now Playing page.
-#: src/app/components/pages/now_playing/now_playing.blp:165
+#: src/app/components/pages/now_playing/now_playing.blp:153
 msgid "Lyrics"
 msgstr ""
 
 #. Translators: A tab on the Now Playing page.
 #. translators: Title of the queue, listing what plays next, when it's shown beside the content.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
-#: src/app/components/pages/now_playing/now_playing.blp:174
+#: src/app/components/pages/now_playing/now_playing.blp:162
 #: src/app/components/pages/queue/component.rs:57
 #: src/app/components/shell/playback/playback_widget.blp:139
 msgid "Queue"
 msgstr ""
 
-#. Translators: Shown in the Credits tab of the Now Playing page.
-#: src/app/components/pages/now_playing/now_playing.blp:189
-msgid "No Credits Available"
+#. Translators: Shown in the Lyrics tab of the Now Playing page.
+#: src/app/components/pages/now_playing/now_playing.blp:177
+msgid "No Lyrics Available"
 msgstr ""
 
-#. Translators: Shown in the Lyrics tab of the Now Playing page.
-#: src/app/components/pages/now_playing/now_playing.blp:199
-msgid "No Lyrics Available"
+#. Translators: Shown in the Queue tab of the Now Playing page when no songs are coming up.
+#: src/app/components/pages/now_playing/now_playing.blp:204
+msgid "No Songs Queued"
 msgstr ""
 
 #. Translators: Shown on the Now Playing page when there is no track.
 #. translators: Short text displayed instead of a track title when nothing plays
-#: src/app/components/pages/now_playing/now_playing.blp:220
+#: src/app/components/pages/now_playing/now_playing.blp:219
 #: src/app/components/shell/playback/playback_info.rs:73
 msgid "No Track Playing"
 msgstr ""
@@ -563,9 +558,9 @@ msgstr ""
 #. Translators: Button label. Exits selection mode.
 #. translators: Button of a dialog asking to confirm something that cannot be undone: leaves things as they are.
 #: src/app/components/shell/clipboard_import/mod.rs:108
-#: src/app/components/widgets/queue_list/model.rs:347
+#: src/app/components/widgets/queue_list/model.rs:358
 #: src/app/components/pages/queue/queue_page.blp:19
-#: src/app/components/shell/headerbar/headerbar.blp:115
+#: src/app/components/shell/headerbar/headerbar.blp:126
 #: src/app/components/shell/utility_panel/utility_panel.blp:52
 #: src/app/components/utils.rs:238
 msgid "Cancel"
@@ -807,18 +802,18 @@ msgid "Link copied to clipboard"
 msgstr ""
 
 #. translators: Title of the dialog asking to confirm clearing the play queue, from its trash button.
-#: src/app/components/widgets/queue_list/model.rs:342
+#: src/app/components/widgets/queue_list/model.rs:353
 msgid "Clear the Queue?"
 msgstr ""
 
 #. translators: Body of the dialog asking to confirm clearing the play queue.
-#: src/app/components/widgets/queue_list/model.rs:344
+#: src/app/components/widgets/queue_list/model.rs:355
 msgid "All tracks added to the queue will be removed."
 msgstr ""
 
 #. translators: Button of the dialog asking to confirm clearing the play queue: clears it.
 #. Translators: Label for the button that clears the cache
-#: src/app/components/widgets/queue_list/model.rs:349
+#: src/app/components/widgets/queue_list/model.rs:360
 #: src/app/components/pages/settings/settings.blp:571
 msgid "Clear"
 msgstr ""
@@ -942,7 +937,7 @@ msgstr ""
 #. Translators: Tooltip of the button that goes back to choosing how to log in
 #. Translators: Tooltip for the header bar button that navigates back.
 #: src/app/components/pages/login/login.blp:22
-#: src/app/components/shell/headerbar/headerbar.blp:51
+#: src/app/components/shell/headerbar/headerbar.blp:57
 msgid "Back"
 msgstr ""
 
@@ -1153,9 +1148,9 @@ msgstr ""
 #. Translators: Button label. Selects all visible songs.
 #. translators: Button label. Selects all visible songs.
 #: src/app/components/pages/queue/queue_page.blp:34
-#: src/app/components/shell/headerbar/headerbar.blp:128
+#: src/app/components/shell/headerbar/headerbar.blp:139
 #: src/app/components/pages/queue/widget.rs:113
-#: src/app/components/shell/headerbar/widget.rs:701
+#: src/app/components/shell/headerbar/widget.rs:729
 #: src/app/components/shell/utility_panel/utility_panel.blp:60
 #: src/app/components/shell/utility_panel/widget.rs:94
 msgid "Select All"
@@ -1785,7 +1780,7 @@ msgstr ""
 
 #. Translators: Tooltip for the button that shows/hides the navigation panel.
 #: src/app/components/pages/shortcuts/shortcuts.blp:104
-#: src/app/components/shell/headerbar/headerbar.blp:33
+#: src/app/components/shell/headerbar/headerbar.blp:39
 msgid "Toggle Sidebar"
 msgstr ""
 
@@ -1816,7 +1811,7 @@ msgid "No other devices found"
 msgstr ""
 
 #. Translators: Tooltip for the header bar button that navigates forward.
-#: src/app/components/shell/headerbar/headerbar.blp:71
+#: src/app/components/shell/headerbar/headerbar.blp:77
 msgid "Forward"
 msgstr ""
 
@@ -1908,7 +1903,7 @@ msgstr ""
 
 #. translators: Button label. Deselects all songs, once they are all selected.
 #: src/app/components/pages/queue/widget.rs:110
-#: src/app/components/shell/headerbar/widget.rs:698
+#: src/app/components/shell/headerbar/widget.rs:726
 #: src/app/components/shell/utility_panel/widget.rs:91
 msgid "Deselect All"
 msgstr ""

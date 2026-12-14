@@ -3,6 +3,8 @@ using Adw 1;
 
 template $NowPlayingWidget : Adw.Bin {
   child: Overlay root {
+    overflow: hidden;
+
     $NowPlayingBakedBin baked_page {
       child: Stack stack {
         StackPage {
@@ -28,64 +30,50 @@ template $NowPlayingWidget : Adw.Bin {
               ]
             }
 
-            Box below_artwork {
+            Box track_labels {
               orientation: vertical;
               spacing: 4;
 
-              Box seek_slot {
-                margin-bottom: 8;
+              Label title {
+                wrap: true;
+                lines: 2;
+                ellipsize: end;
+                justify: center;
 
-                $WaveformSeekSpacer {
-                  hexpand: true;
-                }
+                styles [
+                  "title-2",
+                ]
               }
 
-              $NowPlayingSlidingBin track_labels {
-                child: Box {
-                  orientation: vertical;
-                  spacing: 4;
-                  margin-bottom: 12;
+              Label album {
+                ellipsize: end;
+                use-markup: true;
+                justify: center;
 
-                  Label title {
-                    wrap: true;
-                    lines: 2;
-                    ellipsize: end;
-                    justify: center;
-
-                    styles [
-                      "title-2",
-                    ]
-                  }
-
-                  Label album {
-                    ellipsize: end;
-                    use-markup: true;
-                    justify: center;
-
-                    styles [
-                      "now-playing__link",
-                    ]
-                  }
-
-                  Label artists {
-                    ellipsize: end;
-                    use-markup: true;
-                    justify: center;
-
-                    styles [
-                      "now-playing__link",
-                    ]
-                  }
-                };
+                styles [
+                  "now-playing__link",
+                ]
               }
 
-              $PlaybackControlsWidget controls {
-                hexpand: false;
-                halign: center;
+              Label artists {
+                ellipsize: end;
+                use-markup: true;
+                justify: center;
+
+                styles [
+                  "now-playing__link",
+                ]
               }
             }
 
-            Box extra_controls {
+            $PlaybackControlsWidget controls {
+              hexpand: false;
+              halign: center;
+
+              styles [
+                "now-playing__fades",
+              ]
+
               Button like {
                 icon-name: "non-starred-symbolic";
                 halign: center;
@@ -140,20 +128,12 @@ template $NowPlayingWidget : Adw.Bin {
               styles [
                 "linked",
                 "now-playing__tabs",
+                "now-playing__fades",
               ]
 
               ToggleButton track_tab {
                 /* Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content. */
                 label: _("Track");
-
-                styles [
-                  "opaque",
-                ]
-              }
-
-              ToggleButton credits_tab {
-                /* Translators: A tab on the Now Playing page, about the current track. */
-                label: _("Credits");
 
                 styles [
                   "opaque",
@@ -181,16 +161,6 @@ template $NowPlayingWidget : Adw.Bin {
 
             Stack details {
               StackPage {
-                name: "credits";
-
-                child: Adw.StatusPage {
-                  icon-name: "audio-x-generic-symbolic";
-                  /* Translators: Shown in the Credits tab of the Now Playing page. */
-                  title: _("No Credits Available");
-                };
-              }
-
-              StackPage {
                 name: "lyrics";
 
                 child: Adw.StatusPage {
@@ -203,8 +173,29 @@ template $NowPlayingWidget : Adw.Bin {
               StackPage {
                 name: "queue";
 
-                child: ScrolledWindow queue_scroller {
-                  hscrollbar-policy: never;
+                child: Stack queue_stack {
+                  StackPage {
+                    name: "list";
+
+                    child: ScrolledWindow queue_scroller {
+                      hscrollbar-policy: never;
+                      overflow: hidden;
+
+                      styles [
+                        "now-playing__queue",
+                      ]
+                    };
+                  }
+
+                  StackPage {
+                    name: "empty";
+
+                    child: Adw.StatusPage {
+                      icon-name: "queue-symbolic";
+                      /* Translators: Shown in the Queue tab of the Now Playing page when no songs are coming up. */
+                      title: _("No Songs Queued");
+                    };
+                  }
                 };
               }
             }
@@ -225,5 +216,31 @@ template $NowPlayingWidget : Adw.Bin {
 
     [overlay]
     $WaveformSeekRow seek_row {}
+
+    [overlay]
+    Button back_handle {
+      focus-on-click: false;
+
+      styles [
+        "flat",
+        "now-playing__turn-handle",
+        "now-playing__fades",
+      ]
+
+      child: Box {};
+    }
+
+    [overlay]
+    Button forward_handle {
+      focus-on-click: false;
+
+      styles [
+        "flat",
+        "now-playing__turn-handle",
+        "now-playing__fades",
+      ]
+
+      child: Box {};
+    }
   };
 }

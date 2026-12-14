@@ -98,6 +98,10 @@ impl PlaybackState {
         self.rows.is_empty() && self.awaited_suggestions().is_none() && !self.is_loading_rows()
     }
 
+    pub fn nothing_is_upcoming(&self) -> bool {
+        self.upcoming_len() == 0 && self.awaited_suggestions().is_none() && !self.is_loading_rows()
+    }
+
     pub fn is_loading_rows(&self) -> bool {
         self.playing()
             .is_some_and(|p| p.track_id.is_some() && p.track.is_none())

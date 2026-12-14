@@ -1,6 +1,5 @@
 mod seek_bar;
 mod seek_row;
-mod spacer;
 
+pub use seek_bar::{FLAT_SEEK_BAR_HEIGHT, SEEK_BAR_HEIGHT, SEEK_BAR_MIN_WIDTH};
 pub use seek_row::WaveformSeekRow;
-pub use spacer::WaveformSeekSpacer;

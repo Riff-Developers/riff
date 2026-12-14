@@ -64,7 +64,6 @@ struct Layer {
 }
 
 const LAYER_COUNT: usize = 10;
-const STRETCH_FROM: f64 = 1920.0;
 const DITHER_SIZE: usize = 128;
 const PACING_WINDOW: u32 = 60;
 const PACING_MISSED_LIMIT: u32 = 6;
@@ -426,25 +425,19 @@ fn layer_color(palette: &[[u8; 3]], index: usize, swap: f64, layers: usize) -> [
     })
 }
 
-fn view_stretch(width: f32, height: f32) -> f64 {
-    (f64::from(width.max(height)) / STRETCH_FROM).max(1.0)
-}
-
 fn layer_tile(
     index: usize,
     motion: Motion,
     scale: f64,
     center: (f32, f32),
-    stretch: f64,
     zoom_depth: f64,
     path: Path,
 ) -> graphene::Rect {
-    let base = f64::from(LAYERS[index].tile_size) * stretch;
+    let base = f64::from(LAYERS[index].tile_size);
     let device_size = (base * zoom(motion.zoom, zoom_depth) * scale).round();
     let size = device_size / scale;
     let zoom = size / base;
     let (x, y) = layer_offset(index, motion, path);
-    let (x, y) = (x * stretch, y * stretch);
     let place = |position: f64, center: f32| {
         let center = f64::from(center);
         let zoomed = center + (position - center) * zoom;
@@ -530,7 +523,6 @@ fn append_layers(
     blooms: Option<BloomTiming>,
 ) {
     let center = (bounds.width() / 2.0, bounds.height() / 2.0);
-    let stretch = view_stretch(bounds.width(), bounds.height());
     let device_scale = scale as f32;
     let device_bounds = graphene::Rect::new(
         0.0,
@@ -550,7 +542,7 @@ fn append_layers(
             continue;
         }
         let color = gdk::RGBA::new(r, g, b, a);
-        let grid = layer_tile(index, motion, scale, center, stretch, zoom_depth, path);
+        let grid = layer_tile(index, motion, scale, center, zoom_depth, path);
         for (tile, in_view) in tiles_in_view(&grid, &device_bounds) {
             snapshot.push_clip(&in_view);
             if blooms.is_some() {
@@ -1431,30 +1423,11 @@ mod tests {
     }
 
     #[test]
-    fn the_view_only_stretches_past_its_reference_size() {
-        assert_eq!(view_stretch(1280.0, 800.0), 1.0);
-        assert_eq!(view_stretch(1920.0, 1080.0), 1.0);
-        assert_eq!(view_stretch(3840.0, 2160.0), 2.0);
-        assert_eq!(view_stretch(1440.0, 2880.0), 1.5);
-    }
-
-    #[test]
-    fn a_stretched_view_looks_like_a_larger_copy_of_the_reference() {
+    fn the_tiles_are_the_same_size_in_any_window() {
         for index in 0..LAYER_COUNT {
-            for second in [0.0, 37.0, 412.0] {
-                let motion = motion_at(second);
-                let reference = layer_tile(index, motion, 1.0, (960.0, 540.0), 1.0, DEPTH, RANDOM);
-                let stretched =
-                    layer_tile(index, motion, 1.0, (1920.0, 1080.0), 2.0, DEPTH, RANDOM);
-                let size = stretched.width();
-                let apart = |a: f32, b: f32| {
-                    let gap = (a - b).rem_euclid(size);
-                    gap.min(size - gap)
-                };
-                assert!((size - 2.0 * reference.width()).abs() <= 1.0);
-                assert!(apart(stretched.x(), 2.0 * reference.x()) <= 2.0);
-                assert!(apart(stretched.y(), 2.0 * reference.y()) <= 2.0);
-            }
+            let size =
+                |center| layer_tile(index, motion_at(37.0), 1.0, center, DEPTH, RANDOM).width();
+            assert_eq!(size((320.0, 240.0)), size((1920.0, 1080.0)));
         }
     }
 
@@ -1511,15 +1484,8 @@ mod tests {
             for index in 0..LAYER_COUNT {
                 for tenth in 0..2000 {
                     let time = f64::from(tenth) / 10.0;
-                    let tile = layer_tile(
-                        index,
-                        motion_at(time),
-                        scale,
-                        (701.0, 450.5),
-                        1.0,
-                        DEPTH,
-                        RANDOM,
-                    );
+                    let tile =
+                        layer_tile(index, motion_at(time), scale, (701.0, 450.5), DEPTH, RANDOM);
                     assert_eq!(tile.x().fract(), 0.0);
                     assert_eq!(tile.y().fract(), 0.0);
                     assert_eq!(tile.width().fract(), 0.0);
@@ -1633,7 +1599,7 @@ mod tests {
         // its position within the tile grid is the same fraction of a tile
         for time in [2.0, 4.0, 10.0, 12.0] {
             let plain = layer_offset(0, motion_at(time), RANDOM);
-            let tile = layer_tile(0, motion_at(time), 1.0, center, 1.0, DEPTH, RANDOM);
+            let tile = layer_tile(0, motion_at(time), 1.0, center, DEPTH, RANDOM);
             let zoom = f64::from(tile.width()) / f64::from(LAYERS[0].tile_size);
             let in_grid =
                 |point: f64, origin: f64, size: f64| (point - origin).rem_euclid(size) / size;
