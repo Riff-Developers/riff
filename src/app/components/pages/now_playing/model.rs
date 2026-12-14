@@ -1,9 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::app::components::{
-    dispatch_api_call, QueueListModel, SimpleHeaderBarModel, TrackListModel,
-};
+use crate::app::components::{dispatch_api_call, QueueListModel, SimpleHeaderBarModel};
 use crate::app::models::{ImageSet, RepeatMode, Track};
 use crate::app::state::{ItemId, LikedTracks, PlaybackAction};
 use crate::app::{AppAction, AppEvent, AppModel, Dispatcher};
@@ -131,8 +129,8 @@ impl NowPlayingModel {
         self.queue_list.has_queue()
     }
 
-    pub fn load_more(&self) {
-        self.queue_list.load_more();
+    pub fn has_upcoming(&self) -> bool {
+        self.queue_list.has_upcoming()
     }
 
     pub fn start_play(&self, id: &str) {
@@ -181,12 +179,6 @@ impl SimpleHeaderBarModel for NowPlayingModel {
 
     fn selects_queue(&self) -> bool {
         true
-    }
-}
-
-impl crate::app::ProvidesApi for NowPlayingModel {
-    fn api_service(&self) -> std::sync::Arc<riff_api::ApiService> {
-        self.app_model.api()
     }
 }
 

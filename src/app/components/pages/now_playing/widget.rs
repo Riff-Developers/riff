@@ -1,31 +1,31 @@
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use gtk::{gdk, glib, graphene, CompositeTemplate};
+use gtk::{gdk, glib, CompositeTemplate};
 use libadwaita::subclass::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::time::Duration;
 
 use crate::app::components::utils::{set_css_class, set_missing_art, volume_icon, Debouncer};
 use crate::app::components::{
-    display_add_css_provider, labels, PlaybackControlsWidget, WaveformSeekRow, WaveformSeekSpacer,
+    display_add_css_provider, labels, PlaybackControlsWidget, WaveformSeekRow,
 };
 use crate::app::models::Track;
 
-use super::arrangement::{Arrangement, Shown, WindowHeight};
+use super::arrangement::{window_middle, Arrangement, Shown};
 use super::baked_bin::BakedBin;
-use super::sliding_bin::SlidingBin;
 
-const WITHOUT_TABS: &str = "now-playing-layout--without-tabs";
 const FADES: &str = "now-playing__fades";
 const IDLE: &str = "now-playing__faded";
 const SKELETON: &str = "skeleton";
 const IDLE_TIME: Duration = Duration::from_secs(3);
-const FADE_OUT_TIME: Duration = Duration::from_secs(1);
 
-type FadedHandler = Box<dyn Fn(bool)>;
+type FadedHandler = Box<dyn Fn()>;
 const FADE_OUT_MS: u32 = 1000;
 const SEEK_GROW_MS: u32 = 400;
 const SEEK_SHRINK_MS: u32 = 200;
+const DRAG_START: f64 = 12.0;
+const DRAG_TO_TURN: f64 = 64.0;
+const TURN_MS: u32 = 350;
 
 mod imp {
     use super::*;
@@ -42,11 +42,15 @@ mod imp {
         #[template_child]
         pub seek_row: TemplateChild<WaveformSeekRow>,
         #[template_child]
+        pub back_handle: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub forward_handle: TemplateChild<gtk::Button>,
+        #[template_child]
         pub arrangement: TemplateChild<Arrangement>,
         #[template_child]
         pub art: TemplateChild<gtk::Picture>,
         #[template_child]
-        pub track_labels: TemplateChild<SlidingBin>,
+        pub track_labels: TemplateChild<gtk::Box>,
         #[template_child]
         pub title: TemplateChild<gtk::Label>,
         #[template_child]
@@ -54,21 +58,15 @@ mod imp {
         #[template_child]
         pub artists: TemplateChild<gtk::Label>,
         #[template_child]
-        pub seek_slot: TemplateChild<gtk::Box>,
-        #[template_child]
         pub controls: TemplateChild<PlaybackControlsWidget>,
         #[template_child]
         pub like: TemplateChild<gtk::Button>,
-        #[template_child]
-        pub extra_controls: TemplateChild<gtk::Box>,
         #[template_child]
         pub volume_button: TemplateChild<gtk::MenuButton>,
         #[template_child]
         pub volume: TemplateChild<gtk::Scale>,
         #[template_child]
         pub tabs: TemplateChild<gtk::Box>,
-        #[template_child]
-        pub credits_tab: TemplateChild<gtk::ToggleButton>,
         #[template_child]
         pub lyrics_tab: TemplateChild<gtk::ToggleButton>,
         #[template_child]
@@ -78,21 +76,22 @@ mod imp {
         #[template_child]
         pub details: TemplateChild<gtk::Stack>,
         #[template_child]
+        pub queue_stack: TemplateChild<gtk::Stack>,
+        #[template_child]
         pub queue_scroller: TemplateChild<gtk::ScrolledWindow>,
 
-        pub tab_selector: gtk::DropDown,
         pub empty: Cell<bool>,
-        pub narrow: Cell<bool>,
-        pub details_picked: Cell<bool>,
-        pub current_tab: RefCell<String>,
+        pub current_tab: Cell<&'static str>,
         pub idle: Cell<bool>,
+        pub header_held: Cell<bool>,
         pub idle_timer: RefCell<Option<glib::SourceId>>,
         pub last_active: Cell<i64>,
-        pub seek_growth: Cell<f64>,
         pub seek_growing: RefCell<Option<libadwaita::TimedAnimation>>,
+        pub dragging_page: Cell<bool>,
+        pub turning: RefCell<Option<libadwaita::TimedAnimation>>,
         pub pointer: Cell<Option<(f64, f64)>>,
-        pub hovers: RefCell<Vec<gtk::EventControllerMotion>>,
         pub fading_with: RefCell<Vec<gtk::Widget>>,
+        pub faded: Cell<bool>,
         pub faded_handlers: RefCell<Vec<FadedHandler>>,
         pub watched_window:
             RefCell<Option<(glib::WeakRef<gtk::Window>, gtk::EventControllerLegacy)>>,
@@ -108,9 +107,7 @@ mod imp {
             PlaybackControlsWidget::ensure_type();
             Arrangement::ensure_type();
             BakedBin::ensure_type();
-            SlidingBin::ensure_type();
             WaveformSeekRow::ensure_type();
-            WaveformSeekSpacer::ensure_type();
             klass.bind_template();
         }
 
@@ -124,7 +121,7 @@ mod imp {
             self.parent_constructed();
             display_add_css_provider(resource!("/components/now_playing.css"));
             let widget = self.obj();
-            self.current_tab.replace(DEFAULT_TAB.to_string());
+            self.current_tab.set(TRACK);
             for (tab, name) in widget.tabs() {
                 let layout = widget.downgrade();
                 tab.connect_clicked(move |_| {
@@ -134,18 +131,14 @@ mod imp {
                 });
             }
             let layout = widget.downgrade();
-            self.arrangement
-                .connect_one_column_notify(move |arrangement| {
-                    if let Some(layout) = layout.upgrade() {
-                        layout.set_narrow(arrangement.one_column());
-                    }
-                });
+            self.arrangement.connect_layout_changed(move || {
+                if let Some(layout) = layout.upgrade() {
+                    layout.arrange();
+                }
+            });
 
-            self.extra_controls.remove(&*self.like);
-            self.extra_controls.remove(&*self.volume_button);
-            self.extra_controls.unparent();
-            self.controls.prepend(&*self.like);
-            self.controls.append(&*self.volume_button);
+            self.controls
+                .reorder_child_after(&*self.like, None::<&gtk::Widget>);
             let volume_button = self.volume_button.downgrade();
             self.volume.connect_value_changed(move |scale| {
                 if let Some(button) = volume_button.upgrade() {
@@ -154,54 +147,41 @@ mod imp {
             });
             self.volume_button
                 .set_icon_name(volume_icon(self.volume.value()));
-            widget.setup_tab_selector();
-            widget.setup_fading();
-            let (labels, tabs) = (self.track_labels.downgrade(), self.tabs.downgrade());
-            self.arrangement
-                .connect_window_height_notify(move |arrangement| {
-                    let height = arrangement.window_height();
-                    if let Some(labels) = labels.upgrade() {
-                        labels.set_visible(height != WindowHeight::WithoutTabsOrText);
-                    }
-                    if let Some(tabs) = tabs.upgrade() {
-                        tabs.set_visible(height == WindowHeight::Tall);
-                    }
-                    if height == WindowHeight::Tall {
-                        arrangement.remove_css_class(WITHOUT_TABS);
-                    } else {
-                        arrangement.add_css_class(WITHOUT_TABS);
-                    }
-                });
+            widget.setup_turn_handles();
 
-            widget.set_narrow(true);
             let page = widget.downgrade();
-            self.root
-                .connect_get_child_position(move |_, _| page.upgrade()?.seek_row_position());
+            self.root.connect_get_child_position(move |_, child| {
+                let page = page.upgrade()?;
+                if child == page.imp().seek_row.upcast_ref::<gtk::Widget>() {
+                    page.seek_row_position()
+                } else {
+                    page.turn_handle_position(child)
+                }
+            });
             widget.arrange();
         }
     }
 
     impl WidgetImpl for NowPlayingWidget {
         fn map(&self) {
-            self.obj().reset_tab();
             self.parent_map();
+            self.obj().tab_pressed(TRACK);
             self.obj().watch_window();
         }
 
         fn unmap(&self) {
             self.obj().unwatch_window();
             self.parent_unmap();
+            self.obj().let_panels_slide_out(true);
         }
     }
 
     impl BinImpl for NowPlayingWidget {}
 }
 
-const CREDITS: &str = "credits";
 const LYRICS: &str = "lyrics";
 const QUEUE: &str = "queue";
 const TRACK: &str = "track";
-const DEFAULT_TAB: &str = TRACK;
 
 glib::wrapper! {
     pub struct NowPlayingWidget(ObjectSubclass<imp::NowPlayingWidget>)
@@ -209,36 +189,24 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 
-fn shown_for(tab: &str, narrow: bool, details_picked: bool) -> Shown {
-    if tab == TRACK || (narrow && !details_picked) {
-        Shown::Track
-    } else if narrow {
-        Shown::Details
-    } else {
-        Shown::Both
+fn tab_beside(tab: &str, forward: bool) -> Option<&'static str> {
+    match (tab, forward) {
+        (TRACK, true) | (QUEUE, false) => Some(LYRICS),
+        (LYRICS, true) => Some(QUEUE),
+        (LYRICS, false) => Some(TRACK),
+        _ => None,
     }
 }
 
-fn shortening_labels() -> gtk::SignalListItemFactory {
-    let factory = gtk::SignalListItemFactory::new();
-    factory.connect_setup(|_, item| {
-        if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-            let label = gtk::Label::new(None);
-            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            label.set_xalign(0.0);
-            item.set_child(Some(&label));
-        }
-    });
-    factory.connect_bind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        let text = item.item().and_downcast::<gtk::StringObject>();
-        if let (Some(label), Some(text)) = (item.child().and_downcast::<gtk::Label>(), text) {
-            label.set_text(&text.string());
-        }
-    });
-    factory
+fn turning_slide(from: f64, width: f64, progress: f64) -> (f64, bool) {
+    let travelled = from.abs() + (2.0 * width - from.abs()) * progress;
+    let turned = travelled >= width;
+    let slide = if turned {
+        travelled - 2.0 * width
+    } else {
+        travelled
+    };
+    (slide * from.signum(), turned)
 }
 
 fn link_markup(id: &str, name: &str) -> String {
@@ -259,91 +227,58 @@ fn artists_markup(track: &Track) -> String {
 }
 
 impl NowPlayingWidget {
-    fn tabs(&self) -> [(gtk::ToggleButton, &'static str); 4] {
+    fn tabs(&self) -> [(gtk::ToggleButton, &'static str); 3] {
         let imp = self.imp();
         [
             (imp.track_tab.get(), TRACK),
-            (imp.credits_tab.get(), CREDITS),
             (imp.lyrics_tab.get(), LYRICS),
             (imp.queue_tab.get(), QUEUE),
         ]
     }
 
-    fn setup_tab_selector(&self) {
-        let names: Vec<String> = self
-            .tabs()
-            .iter()
-            .map(|(button, _)| button.label().unwrap_or_default().to_string())
-            .collect();
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let selector = &self.imp().tab_selector;
-        selector.set_model(Some(&gtk::StringList::new(&names)));
-        selector.set_factory(Some(&shortening_labels()));
-        selector.add_css_class("raised");
-        if let Some(button) = selector.first_child().and_downcast::<gtk::Button>() {
-            button.add_css_class("opaque");
-        }
-        selector.add_css_class("now-playing__tab-selector");
-        selector.set_valign(gtk::Align::Center);
-        selector.set_focus_on_click(false);
-        let page = self.downgrade();
-        selector.connect_selected_notify(move |selector| {
-            let Some(page) = page.upgrade() else {
-                return;
-            };
-            if let Some((_, name)) = page.tabs().get(selector.selected() as usize) {
-                if *name != page.active_tab() {
-                    page.tab_pressed(name);
-                }
-            }
-        });
-    }
-
-    fn fading(&self) -> Vec<gtk::Widget> {
+    fn fading(&self, with_header: bool) -> Vec<gtk::Widget> {
         let imp = self.imp();
-        let mut widgets: Vec<gtk::Widget> = vec![
+        let mut widgets = vec![
             imp.controls.get().upcast(),
             imp.tabs.get().upcast(),
-            imp.tab_selector.clone().upcast(),
+            imp.back_handle.get().upcast(),
+            imp.forward_handle.get().upcast(),
         ];
-        widgets.extend(imp.fading_with.borrow().iter().cloned());
+        if with_header {
+            widgets.extend(imp.fading_with.borrow().iter().cloned());
+        }
         widgets
     }
 
-    fn setup_fading(&self) {
-        for widget in self.fading() {
-            self.watch_hover(&widget);
+    pub fn hold_header(&self, held: bool) {
+        let imp = self.imp();
+        if imp.header_held.replace(held) != held && imp.idle.get() {
+            self.wake();
         }
-    }
-
-    fn watch_hover(&self, widget: &gtk::Widget) {
-        widget.add_css_class(FADES);
-        let hover = gtk::EventControllerMotion::new();
-        widget.add_controller(hover.clone());
-        self.imp().hovers.borrow_mut().push(hover);
     }
 
     pub fn fade_with(&self, widget: &impl IsA<gtk::Widget>) {
         let widget = widget.as_ref().clone();
-        self.watch_hover(&widget);
+        widget.add_css_class(FADES);
         self.imp().fading_with.borrow_mut().push(widget);
     }
 
-    pub fn connect_track_text_shown<F: Fn(bool) + 'static>(&self, f: F) {
-        let f = std::rc::Rc::new(f);
-        let labels = &self.imp().track_labels;
-        let on_map = f.clone();
-        labels.connect_map(move |_| on_map(true));
-        labels.connect_unmap(move |_| f(false));
+    pub fn track_shown(&self) -> bool {
+        self.imp().arrangement.shown() != Shown::Details
     }
 
-    pub fn connect_faded<F: Fn(bool) + 'static>(&self, f: F) {
+    pub fn faded(&self) -> bool {
+        self.imp().faded.get()
+    }
+
+    pub fn connect_faded<F: Fn() + 'static>(&self, f: F) {
         self.imp().faded_handlers.borrow_mut().push(Box::new(f));
     }
 
     fn notify_faded(&self, faded: bool) {
+        self.imp().faded.set(faded);
         for handler in self.imp().faded_handlers.borrow().iter() {
-            handler(faded);
+            handler();
         }
     }
 
@@ -436,7 +371,7 @@ impl NowPlayingWidget {
 
     fn show_fading(&self) {
         if self.imp().idle.replace(false) {
-            for widget in self.fading() {
+            for widget in self.fading(true) {
                 widget.remove_css_class(IDLE);
                 widget.set_can_target(true);
             }
@@ -448,18 +383,17 @@ impl NowPlayingWidget {
 
     fn in_use(&self) -> bool {
         let imp = self.imp();
-        let hovered = imp
-            .hovers
-            .borrow()
+        let fading = self.fading(true);
+        let hovered = fading
             .iter()
-            .any(|hover| hover.contains_pointer());
+            .any(|widget| widget.state_flags().contains(gtk::StateFlags::PRELIGHT));
         let focused = self
             .root()
             .and_downcast::<gtk::Window>()
             .filter(|window| window.gets_focus_visible())
             .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
             .is_some_and(|focus| {
-                self.fading()
+                fading
                     .iter()
                     .any(|widget| focus == *widget || focus.is_ancestor(widget))
             });
@@ -472,15 +406,19 @@ impl NowPlayingWidget {
             return;
         }
         if !self.imp().idle.replace(true) {
-            for widget in self.fading() {
+            for widget in self.fading(!self.imp().header_held.get()) {
                 widget.add_css_class(IDLE);
                 widget.set_can_target(false);
             }
             self.imp().seek_row.set_times_hidden(true);
             self.grow_seek_row(true);
             let page = self.downgrade();
-            glib::timeout_add_local_once(FADE_OUT_TIME, move || {
-                if let Some(page) = page.upgrade().filter(|page| page.imp().idle.get()) {
+            glib::timeout_add_local_once(Duration::from_millis(FADE_OUT_MS.into()), move || {
+                let page = page.upgrade().filter(|page| {
+                    let imp = page.imp();
+                    imp.idle.get() && !imp.header_held.get()
+                });
+                if let Some(page) = page {
                     page.notify_faded(true);
                 }
             });
@@ -492,7 +430,7 @@ impl NowPlayingWidget {
         if let Some(growing) = imp.seek_growing.take() {
             libadwaita::prelude::AnimationExt::pause(&growing);
         }
-        let from = imp.seek_growth.get();
+        let from = imp.arrangement.growth();
         let (to, wait, duration, easing) = if grown {
             (
                 1.0,
@@ -510,8 +448,7 @@ impl NowPlayingWidget {
             if let Some(page) = page.upgrade() {
                 let progress = ((time * total - wait) / duration).clamp(0.0, 1.0);
                 let growth = from + (to - from) * easing.ease(progress);
-                page.imp().seek_growth.set(growth);
-                page.slide_labels();
+                page.imp().arrangement.set_growth(growth);
                 page.imp().root.queue_allocate();
             }
         });
@@ -521,92 +458,173 @@ impl NowPlayingWidget {
         imp.seek_growing.replace(Some(growing));
     }
 
-    fn seek_row_extra(&self, slot: &graphene::Rect) -> f32 {
-        let imp = self.imp();
-        let growth = imp.seek_growth.get() as f32;
-        if growth <= 0.0 || !imp.narrow.get() || !imp.seek_row.is_visible() {
-            return 0.0;
-        }
-        let Some(controls) = imp.controls.compute_bounds(&*imp.root) else {
-            return 0.0;
-        };
-        let above = if imp.track_labels.is_visible() {
-            imp.track_labels.compute_bounds(&*imp.root)
-        } else {
-            Some(*slot)
-        };
-        let Some(above) = above else {
-            return 0.0;
-        };
-        let room = controls.y() + controls.height() - (above.y() + above.height());
-        let width = slot.width() as i32;
-        let full = (imp.seek_row.measure(gtk::Orientation::Vertical, width).1
-            - imp.seek_row.times_height(width)) as f32;
-        ((full - slot.height()).min(room).max(0.0) * growth).round()
-    }
-
-    fn slide_labels(&self) {
-        let imp = self.imp();
-        let extra = imp
-            .seek_slot
-            .compute_bounds(&*imp.root)
-            .map_or(0.0, |slot| self.seek_row_extra(&slot));
-        imp.track_labels.set_offset(extra);
-    }
-
-    pub fn tab_selector(&self) -> gtk::DropDown {
-        self.imp().tab_selector.clone()
-    }
-
-    fn active_tab(&self) -> String {
-        let imp = self.imp();
-        let current = imp.current_tab.borrow();
-        if shown_for(&current, imp.narrow.get(), imp.details_picked.get()) == Shown::Track {
-            TRACK.to_string()
-        } else {
-            current.clone()
+    fn active_tab(&self) -> &'static str {
+        match self.imp().arrangement.shown() {
+            Shown::Track | Shown::SmallTrack => TRACK,
+            Shown::Both | Shown::Details => self.imp().current_tab.get(),
         }
     }
 
-    fn reset_tab(&self) {
+    fn tab_pressed(&self, name: &'static str) {
         let imp = self.imp();
-        imp.current_tab.replace(DEFAULT_TAB.to_string());
-        imp.details_picked.set(false);
-        self.arrange();
+        imp.current_tab.set(name);
+        imp.arrangement.pick(name != TRACK);
     }
 
-    fn set_narrow(&self, narrow: bool) {
+    fn turn_handles(&self) -> [(gtk::Button, bool); 2] {
         let imp = self.imp();
-        imp.narrow.set(narrow);
-        imp.controls.set_spacing(if narrow { 4 } else { 8 });
-        imp.details_picked.set(false);
-        self.arrange();
+        [
+            (imp.back_handle.get(), false),
+            (imp.forward_handle.get(), true),
+        ]
     }
 
-    fn tab_pressed(&self, name: &str) {
+    fn turn_handle_position(&self, handle: &gtk::Widget) -> Option<gdk::Rectangle> {
+        let root = &*self.imp().root;
+        let width = handle.measure(gtk::Orientation::Horizontal, -1).1;
+        let height = handle.measure(gtk::Orientation::Vertical, width).1;
+        let forward = handle == self.imp().forward_handle.upcast_ref::<gtk::Widget>();
+        let x = if self.turn_side(forward) < 0.0 {
+            root.width() - width
+        } else {
+            0
+        };
+        let y = window_middle(root)? - height / 2;
+        Some(gdk::Rectangle::new(x, y, width, height))
+    }
+
+    fn turn_side(&self, forward: bool) -> f64 {
+        let rtl = self.direction() == gtk::TextDirection::Rtl;
+        if forward != rtl {
+            -1.0
+        } else {
+            1.0
+        }
+    }
+
+    fn setup_turn_handles(&self) {
+        for (handle, forward) in self.turn_handles() {
+            handle.set_cursor_from_name(Some("grab"));
+            let page = self.downgrade();
+            handle.connect_clicked(move |_| {
+                if let Some(page) = page.upgrade() {
+                    page.finish_turning();
+                    page.turn_page(forward, 1.0, true);
+                }
+            });
+
+            let drag = gtk::GestureDrag::new();
+            drag.set_propagation_phase(gtk::PropagationPhase::Capture);
+            let page = self.downgrade();
+            drag.connect_drag_update(move |drag, x, _| {
+                let Some(page) = page.upgrade() else {
+                    return;
+                };
+                let side = page.turn_side(forward);
+                let dragging = &page.imp().dragging_page;
+                if !dragging.get() && x * side >= DRAG_START {
+                    drag.set_state(gtk::EventSequenceState::Claimed);
+                    page.finish_turning();
+                    dragging.set(true);
+                }
+                if dragging.get() {
+                    page.set_slide(side * (x * side).max(0.0));
+                }
+            });
+            let page = self.downgrade();
+            drag.connect_drag_end(move |_, x, _| {
+                let Some(page) = page.upgrade() else {
+                    return;
+                };
+                if page.imp().dragging_page.replace(false) {
+                    let dragged = (x * page.turn_side(forward)).max(0.0);
+                    page.turn_page(forward, dragged, dragged >= DRAG_TO_TURN);
+                }
+            });
+            handle.add_controller(drag);
+        }
+    }
+
+    fn let_panels_slide_out(&self, allowed: bool) {
+        let mut ancestor = self.parent();
+        while let Some(widget) = ancestor {
+            if let Some(split) = widget.downcast_ref::<libadwaita::OverlaySplitView>() {
+                split.set_enable_show_gesture(allowed);
+            }
+            ancestor = widget.parent();
+        }
+    }
+
+    fn show_turn_handles(&self) {
         let imp = self.imp();
-        imp.current_tab.replace(name.to_string());
-        imp.details_picked.set(name != TRACK);
-        self.arrange();
+        let tabs_hidden = !imp.arrangement.tabs_shown();
+        for (handle, forward) in self.turn_handles() {
+            let beside = tab_beside(self.active_tab(), forward);
+            handle.set_visible(tabs_hidden && !imp.empty.get() && beside.is_some());
+            let label = self
+                .tabs()
+                .iter()
+                .find(|(_, name)| Some(*name) == beside)
+                .and_then(|(tab, _)| tab.label());
+            handle.set_tooltip_text(label.as_deref());
+        }
+        let handles_shown = self
+            .turn_handles()
+            .iter()
+            .any(|(handle, _)| handle.is_mapped());
+        self.let_panels_slide_out(!handles_shown);
+    }
+
+    fn set_slide(&self, slide: f64) {
+        self.imp().arrangement.set_slide(slide);
+        self.imp().root.queue_allocate();
+    }
+
+    fn finish_turning(&self) {
+        let turning = self.imp().turning.take();
+        if let Some(turning) = turning {
+            libadwaita::prelude::AnimationExt::skip(&turning);
+        }
+    }
+
+    fn turn_page(&self, forward: bool, dragged: f64, turns: bool) {
+        let tab = tab_beside(self.active_tab(), forward).filter(|_| turns);
+        let from = self.turn_side(forward) * dragged;
+        let root = &*self.imp().root;
+        let width = f64::from(root.width());
+        let page = self.downgrade();
+        let target = libadwaita::CallbackAnimationTarget::new(move |progress| {
+            let Some(page) = page.upgrade() else {
+                return;
+            };
+            let Some(tab) = tab else {
+                page.set_slide(from * (1.0 - progress));
+                return;
+            };
+            let (slide, turned) = turning_slide(from, width, progress);
+            if turned && page.active_tab() != tab {
+                page.tab_pressed(tab);
+            }
+            page.set_slide(slide);
+        });
+        let turning = libadwaita::TimedAnimation::new(root, 0.0, 1.0, TURN_MS, target);
+        turning.set_easing(libadwaita::Easing::EaseOutCubic);
+        libadwaita::prelude::AnimationExt::play(&turning);
+        self.imp().turning.replace(Some(turning));
     }
 
     fn arrange(&self) {
         let imp = self.imp();
-        let current = imp.current_tab.borrow();
-        let shown = shown_for(&current, imp.narrow.get(), imp.details_picked.get());
-        imp.seek_row
-            .set_visible(!imp.empty.get() && shown != Shown::Details);
-        imp.arrangement.set_shown(shown);
-        if *current != TRACK {
-            imp.details.set_visible_child_name(&current);
+        let narrow = imp.arrangement.one_column();
+        imp.controls.set_spacing(if narrow { 4 } else { 8 });
+        self.show_turn_handles();
+        let current = imp.current_tab.get();
+        if current != TRACK {
+            imp.details.set_visible_child_name(current);
         }
         let active = self.active_tab();
-        let tabs = self.tabs();
-        for (tab, name) in &tabs {
-            tab.set_active(active == *name);
-        }
-        if let Some(index) = tabs.iter().position(|(_, name)| *name == active) {
-            imp.tab_selector.set_selected(index as u32);
+        for (tab, name) in self.tabs() {
+            tab.set_active(active == name);
         }
     }
 
@@ -618,37 +636,30 @@ impl NowPlayingWidget {
         self.imp().seek_row.get()
     }
 
-    pub fn connect_window_height_changed<F: Fn(WindowHeight, bool) + 'static>(&self, f: F) {
-        let f = std::rc::Rc::new(f);
-        let arrangement = &self.imp().arrangement;
-        f(arrangement.window_height(), arrangement.one_column());
-        let on_height = f.clone();
-        arrangement.connect_window_height_notify(move |arrangement| {
-            on_height(arrangement.window_height(), arrangement.one_column())
-        });
-        arrangement.connect_one_column_notify(move |arrangement| {
-            f(arrangement.window_height(), arrangement.one_column())
-        });
+    pub fn one_column(&self) -> bool {
+        self.imp().arrangement.one_column()
+    }
+
+    pub fn without_text(&self) -> bool {
+        self.imp().arrangement.without_text()
+    }
+
+    pub fn connect_layout_changed<F: Fn() + 'static>(&self, f: F) {
+        f();
+        self.imp().arrangement.connect_layout_changed(f);
     }
 
     fn seek_row_position(&self) -> Option<gdk::Rectangle> {
         let imp = self.imp();
-        let slot = imp.seek_slot.compute_bounds(&*imp.root)?;
-        let extra = self.seek_row_extra(&slot);
-        let times = imp.seek_row.times_height(slot.width() as i32);
-        if extra != imp.track_labels.offset() {
-            let page = self.downgrade();
-            glib::idle_add_local_once(move || {
-                if let Some(page) = page.upgrade() {
-                    page.slide_labels();
-                }
-            });
-        }
+        let seek = imp.arrangement.seek_bounds(&*imp.root);
+        imp.seek_row.set_child_visible(seek.is_some());
+        let seek = seek?;
+        let times = imp.seek_row.times_height(seek.width());
         Some(gdk::Rectangle::new(
-            slot.x() as i32,
-            slot.y() as i32,
-            slot.width() as i32,
-            (slot.height() + extra) as i32 + times,
+            seek.x(),
+            seek.y(),
+            seek.width(),
+            seek.height() + times,
         ))
     }
 
@@ -657,7 +668,14 @@ impl NowPlayingWidget {
         imp.stack
             .set_visible_child_name(if empty { "empty" } else { "content" });
         imp.empty.set(empty);
+        imp.seek_row.set_visible(!empty);
         self.arrange();
+    }
+
+    pub fn set_queue_empty(&self, empty: bool) {
+        self.imp()
+            .queue_stack
+            .set_visible_child_name(if empty { "empty" } else { "list" });
     }
 
     pub fn set_baking(&self, baking: bool) {
@@ -762,20 +780,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_narrow_window_shows_the_track_over_any_tab() {
-        for tab in [CREDITS, LYRICS, QUEUE, TRACK] {
-            assert_eq!(shown_for(tab, true, false), Shown::Track);
+    fn the_tabs_are_turned_one_at_a_time_and_end_at_the_track_and_the_queue() {
+        assert_eq!(tab_beside(TRACK, true), Some(LYRICS));
+        assert_eq!(tab_beside(LYRICS, true), Some(QUEUE));
+        assert_eq!(tab_beside(QUEUE, true), None);
+        assert_eq!(tab_beside(QUEUE, false), Some(LYRICS));
+        assert_eq!(tab_beside(LYRICS, false), Some(TRACK));
+        assert_eq!(tab_beside(TRACK, false), None);
+    }
+
+    #[test]
+    fn a_turned_page_leaves_on_the_side_it_was_dragged_to_and_the_next_comes_from_the_other() {
+        for from in [-80.0, 80.0_f64] {
+            let side = from.signum();
+            assert_eq!(turning_slide(from, 400.0, 0.0), (from, false));
+            assert_eq!(turning_slide(from, 400.0, 0.25), (side * 260.0, false));
+            assert_eq!(turning_slide(from, 400.0, 0.5), (side * -360.0, true));
+            assert_eq!(turning_slide(from, 400.0, 1.0).0.abs(), 0.0);
         }
-    }
-
-    #[test]
-    fn a_tab_pressed_in_a_narrow_window_shows_its_details() {
-        assert_eq!(shown_for(QUEUE, true, true), Shown::Details);
-    }
-
-    #[test]
-    fn a_wide_window_shows_both_columns_unless_hidden() {
-        assert_eq!(shown_for(QUEUE, false, false), Shown::Both);
-        assert_eq!(shown_for(TRACK, false, false), Shown::Track);
     }
 }

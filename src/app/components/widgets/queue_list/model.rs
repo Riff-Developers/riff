@@ -24,7 +24,7 @@ use riff_core::play_queue::QueueSection;
 
 pub struct QueueListModel {
     base: DetailsPageModel,
-    show_now_playing: bool,
+    show_now_playing: Cell<bool>,
     view: SongListModel,
     models: RefCell<HashMap<EntryKey, SongModel>>,
     dragged: RefCell<Option<String>>,
@@ -46,7 +46,7 @@ impl QueueListModel {
     pub fn new(app_model: Rc<AppModel>, dispatcher: Dispatcher, show_now_playing: bool) -> Self {
         let model = Self {
             base: DetailsPageModel::new_without_id(app_model, dispatcher),
-            show_now_playing,
+            show_now_playing: Cell::new(show_now_playing),
             view: SongListModel::new(PAGE_SIZE as u32),
             models: RefCell::new(HashMap::new()),
             dragged: RefCell::new(None),
@@ -54,6 +54,12 @@ impl QueueListModel {
         };
         model.sync_rows();
         model
+    }
+
+    pub fn set_show_now_playing(&self, show: bool) {
+        if self.show_now_playing.replace(show) != show {
+            self.sync_rows();
+        }
     }
 
     fn sync_rows(&self) {
@@ -110,13 +116,17 @@ impl QueueListModel {
         !self.queue().queue_is_empty()
     }
 
+    pub fn has_upcoming(&self) -> bool {
+        !self.queue().nothing_is_upcoming()
+    }
+
     pub fn selection_context(&self) -> SelectionContext {
         SelectionContext::Queue
     }
 
     fn listed_keys(&self) -> Vec<EntryKey> {
         let queue = self.queue();
-        if self.show_now_playing {
+        if self.show_now_playing.get() {
             queue.view_keys().to_vec()
         } else {
             queue.upcoming_keys().to_vec()
@@ -238,7 +248,8 @@ impl TrackListModel for QueueListModel {
     }
 
     fn hides_row(&self, row: &SongModel) -> bool {
-        !self.show_now_playing && row.group().as_deref() == Some(labels::QUEUE_NOW_PLAYING.as_str())
+        !self.show_now_playing.get()
+            && row.group().as_deref() == Some(labels::QUEUE_NOW_PLAYING.as_str())
     }
 
     fn is_row_playing(&self, key: &str) -> bool {

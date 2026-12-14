@@ -16,25 +16,18 @@ const HIGH_CONTRAST_HOVERED_OPACITY: f32 = 0.7;
 const KEY_STEP_MS: f64 = 5000.0;
 const KEY_SEEK_DELAY: Duration = Duration::from_millis(300);
 const GROW_MS: u32 = 250;
-const HEIGHT: i32 = 64;
+pub const SEEK_BAR_HEIGHT: i32 = 64;
 const BAR_PERCENTILE: f32 = 0.75;
 const QUIET_PERCENTILE: f32 = 0.05;
 const TYPICAL_HEIGHT: f32 = 0.6;
 const MIN_RISE_DB: f32 = 3.0;
 const MIN_FALL_DB: f32 = 6.0;
-const FLAT_HEIGHT: i32 = 12;
-const MIN_WIDTH: i32 = 120;
+pub const FLAT_SEEK_BAR_HEIGHT: i32 = 12;
+pub const SEEK_BAR_MIN_WIDTH: i32 = 120;
 const SKELETON: &str = "skeleton";
 
 type SeekHandler = Box<dyn Fn(u32)>;
 type PositionHandler = Box<dyn Fn(f64, f64)>;
-
-pub(super) fn seek_bar_size(orientation: gtk::Orientation) -> (i32, i32, i32, i32) {
-    match orientation {
-        gtk::Orientation::Vertical => (FLAT_HEIGHT, HEIGHT, -1, -1),
-        _ => (MIN_WIDTH, MIN_WIDTH, -1, -1),
-    }
-}
 
 fn bar_peak(peaks: &[f32], index: usize, bars: usize) -> f32 {
     if peaks.is_empty() || bars == 0 {
@@ -256,7 +249,10 @@ mod imp {
         }
 
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
-            seek_bar_size(orientation)
+            match orientation {
+                gtk::Orientation::Vertical => (FLAT_SEEK_BAR_HEIGHT, SEEK_BAR_HEIGHT, -1, -1),
+                _ => (SEEK_BAR_MIN_WIDTH, SEEK_BAR_MIN_WIDTH, -1, -1),
+            }
         }
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {

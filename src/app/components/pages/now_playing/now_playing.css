@@ -1,10 +1,21 @@
 .now-playing-layout {
-  padding: 24px;
+  padding: 8px 16px 16px;
 }
 
-.now-playing-layout--without-tabs {
-  padding-top: 8px;
-  padding-bottom: 8px;
+.now-playing__queue:dir(ltr) {
+  margin-right: -16px;
+}
+
+.now-playing__queue:dir(ltr) > listview {
+  margin-right: 16px;
+}
+
+.now-playing__queue:dir(rtl) {
+  margin-left: -16px;
+}
+
+.now-playing__queue:dir(rtl) > listview {
+  margin-left: 16px;
 }
 
 .now-playing__art {
@@ -14,11 +25,6 @@
 .now-playing__tabs button {
   padding-left: 14px;
   padding-right: 14px;
-}
-
-.now-playing__tab-selector button {
-  padding-left: 4px;
-  padding-right: 4px;
 }
 
 .now-playing-layout label.skeleton {
@@ -40,6 +46,30 @@
 
 .now-playing__link link:hover {
   text-decoration-line: underline;
+}
+
+.now-playing__turn-handle {
+  min-width: 16px;
+  min-height: 112px;
+  padding: 0;
+  border-radius: 0;
+}
+
+.now-playing__turn-handle,
+.now-playing__turn-handle:hover,
+.now-playing__turn-handle:active {
+  background: none;
+}
+
+.now-playing__turn-handle > box {
+  min-width: 4px;
+  margin: 28px 6px;
+  border-radius: 2px;
+  background-color: alpha(currentColor, 0.4);
+}
+
+.now-playing__turn-handle:hover > box {
+  background-color: alpha(currentColor, 0.8);
 }
 
 .now-playing__fades {

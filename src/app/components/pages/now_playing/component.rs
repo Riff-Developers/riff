@@ -6,7 +6,6 @@ use riff_config::setting::BackgroundStyle;
 use riff_config::{Setting, SettingsStore};
 use riff_core::load;
 
-use super::arrangement::WindowHeight;
 use super::{NowPlayingModel, NowPlayingWidget};
 use crate::app::components::utils::{decode_px, Clock};
 use crate::app::components::{
@@ -19,7 +18,6 @@ use crate::app::AppEvent;
 
 const ARTWORK_SIZE: i32 = 640;
 const ARTWORK_SKELETON_DELAY: std::time::Duration = std::time::Duration::from_millis(150);
-const QUEUE_SCROLLBAR_ROOM: i32 = 12;
 
 pub struct NowPlaying {
     widget: NowPlayingWidget,
@@ -42,7 +40,6 @@ impl NowPlaying {
         backdrop: gtk::Revealer,
         background: AnimatedBackground,
     ) -> Self {
-        header.set_title_revealed(false);
         header.set_model(Rc::new(SimpleHeaderBarModelWrapper::new(
             model.clone(),
             model.dispatcher(),
@@ -54,61 +51,64 @@ impl NowPlaying {
         let queue_list = QueueList::new(model.queue_list_model());
         queue_list.set_flat(true);
         let queue_scroller = widget.queue_scroller();
-        queue_list.widget().set_margin_end(QUEUE_SCROLLBAR_ROOM);
+        queue_list.widget().set_margin_bottom(0);
         queue_scroller.set_child(Some(queue_list.widget()));
         queue_list.connect_scrolling();
-        queue_scroller.connect_edge_reached(clone!(
-            #[weak]
-            model,
-            move |_, edge| {
-                if edge == gtk::PositionType::Bottom {
-                    model.load_more();
-                }
-            }
-        ));
+        let queue_rows = queue_list.widget().clone();
         children.push(Box::new(queue_list));
 
         Self::connect_controls(&widget, &model);
-        for control in header.bar().controls() {
+        let bar = header.bar();
+        for control in bar.controls() {
             widget.fade_with(&control);
         }
+        widget.hold_header(bar.navigation_panel_shown());
+        bar.connect_navigation_panel_shown(clone!(
+            #[weak]
+            widget,
+            move |shown| widget.hold_header(shown)
+        ));
         let track_ticker: TrackTicker = glib::Object::new();
         track_ticker.set_continuous(true);
-        let ticker = Rc::new(HeaderTicker {
-            header: header.clone(),
-            ticker: track_ticker.clone(),
-            narrow: Cell::new(false),
-            text_shown: Cell::new(false),
-            faded: Cell::new(false),
-        });
-        widget.connect_faded(clone!(
-            #[strong]
-            ticker,
-            move |faded| {
-                ticker.faded.set(faded);
-                ticker.sync();
-            }
-        ));
-        widget.connect_track_text_shown(clone!(
-            #[strong]
-            ticker,
-            move |shown| {
-                ticker.text_shown.set(shown);
-                ticker.sync();
-            }
-        ));
-        let tab_selector = widget.tab_selector();
-        widget.connect_window_height_changed(clone!(
+        let sync_header = clone!(
             #[strong]
             header,
-            move |height, narrow| {
-                ticker.narrow.set(narrow);
-                ticker.sync();
-                header.set_title_revealed(height == WindowHeight::WithoutTabsOrText);
-                if height == WindowHeight::Tall || narrow {
-                    header.remove_end(&tab_selector);
+            #[strong]
+            track_ticker,
+            #[weak]
+            widget,
+            move || {
+                let without_text = widget.without_text();
+                if without_text {
+                    header.set_title_widget(&track_ticker);
                 } else {
-                    header.add_end(&tab_selector);
+                    header.clear_title_widget();
+                }
+                header.set_controls_hidden(
+                    without_text && widget.track_shown() && widget.one_column() && widget.faded(),
+                );
+            }
+        );
+        widget.connect_faded(sync_header.clone());
+        let track_was_shown = Cell::new(true);
+        widget.connect_layout_changed(clone!(
+            #[weak]
+            model,
+            #[weak]
+            widget,
+            #[weak]
+            queue_rows,
+            #[weak]
+            queue_scroller,
+            move || {
+                sync_header();
+                let track_shown = widget.track_shown();
+                let details_opened = track_was_shown.replace(track_shown) && !track_shown;
+                let to_top = details_opened || queue_scroller.vadjustment().value() == 0.0;
+                let show = !track_shown && !widget.without_text();
+                model.queue_list_model().set_show_now_playing(show);
+                if to_top && queue_rows.model().is_some_and(|rows| rows.n_items() > 0) {
+                    queue_rows.scroll_to(0, gtk::ListScrollFlags::NONE, None);
                 }
             }
         ));
@@ -252,8 +252,6 @@ impl NowPlaying {
         self.widget
             .seek_row()
             .set_position_ms(self.model.position_ms());
-        self.header
-            .set_title(track.as_ref().map_or("", |track| track.title.as_str()));
         self.update_artwork();
     }
 
@@ -351,26 +349,7 @@ impl NowPlaying {
 
     fn update_empty_state(&self) {
         self.widget.set_empty(!self.model.has_queue());
-    }
-}
-
-struct HeaderTicker {
-    header: PageHeader,
-    ticker: TrackTicker,
-    narrow: Cell<bool>,
-    text_shown: Cell<bool>,
-    faded: Cell<bool>,
-}
-
-impl HeaderTicker {
-    fn sync(&self) {
-        let shown = self.narrow.get() && !self.text_shown.get();
-        if shown {
-            self.header.set_title_widget(&self.ticker);
-        } else {
-            self.header.clear_title_widget();
-        }
-        self.header.set_controls_hidden(shown && self.faded.get());
+        self.widget.set_queue_empty(!self.model.has_upcoming());
     }
 }
 
@@ -426,10 +405,7 @@ impl EventListener for NowPlaying {
                 self.update_controls();
             }
             if changed.intersects(
-                PlaybackFields::STATUS
-                    | PlaybackFields::TRACK
-                    | PlaybackFields::REPEAT
-                    | PlaybackFields::SHUFFLE,
+                PlaybackFields::STATUS | PlaybackFields::REPEAT | PlaybackFields::SHUFFLE,
             ) {
                 self.update_track_ticker();
             }
