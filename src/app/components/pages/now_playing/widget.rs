@@ -636,10 +636,6 @@ impl NowPlayingWidget {
         self.imp().seek_row.get()
     }
 
-    pub fn one_column(&self) -> bool {
-        self.imp().arrangement.one_column()
-    }
-
     pub fn without_text(&self) -> bool {
         self.imp().arrangement.without_text()
     }

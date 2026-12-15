@@ -84,9 +84,7 @@ impl NowPlaying {
                 } else {
                     header.clear_title_widget();
                 }
-                header.set_controls_hidden(
-                    without_text && widget.track_shown() && widget.one_column() && widget.faded(),
-                );
+                header.set_controls_hidden(without_text && widget.faded());
             }
         );
         widget.connect_faded(sync_header.clone());

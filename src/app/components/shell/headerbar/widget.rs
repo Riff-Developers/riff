@@ -408,7 +408,7 @@ impl AppHeaderBar {
     fn sync_title_buttons(&self) {
         let imp = self.imp();
         let start = &imp.start_window_controls;
-        start.set_visible(!start.is_empty());
+        start.set_visible(!imp.controls_hidden.get() && !start.is_empty());
         let end = &imp.end_window_controls;
         end.set_visible(
             !imp.utility_panel_beside.get() && !imp.controls_hidden.get() && !end.is_empty(),
