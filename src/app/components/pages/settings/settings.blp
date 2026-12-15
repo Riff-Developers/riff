@@ -46,6 +46,16 @@ template $SettingsWindow : Adw.PreferencesDialog {
 
         subtitle: _("Automatically skip tracks marked as explicit");
       }
+
+      Adw.SwitchRow show_album_year_switch {
+        /* Translators: Title for the show album year toggle in preferences */
+
+        title: _("Show Album Year");
+
+        /* Translators: Description for the show album year toggle */
+
+        subtitle: _("Show the year when viewing an album");
+      }
     }
 
     Adw.PreferencesGroup {

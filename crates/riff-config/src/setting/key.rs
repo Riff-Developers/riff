@@ -91,6 +91,7 @@ settings! {
     SortAlbums = "sort-albums",
     SortPlaylists = "sort-playlists",
     SortArtists = "sort-artists",
+    ShowAlbumYear = "show-album-year",
 
     PinnedObjectsByUser = "pinned-objects-by-user",
     DrmVerifiedUser = "drm-verified-user",

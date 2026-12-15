@@ -163,6 +163,9 @@ mod imp {
         pub clear_cache_button: TemplateChild<gtk::Button>,
 
         #[template_child]
+        pub show_album_year_switch: TemplateChild<libadwaita::SwitchRow>,
+
+        #[template_child]
         pub background_style: TemplateChild<libadwaita::ComboRow>,
 
         #[template_child]
@@ -661,6 +664,15 @@ impl SettingsDialog {
             .expect("skip_explicit_switch must be a SwitchRow");
         settings
             .bind(Setting::SkipExplicit, skip_explicit_switch, "active")
+            .build();
+
+        let show_album_year_switch = widget
+            .show_album_year_switch
+            .downcast_ref::<libadwaita::SwitchRow>()
+            .expect("show_album_year_switch must be a SwitchRow");
+
+        settings
+            .bind(Setting::ShowAlbumYear, show_album_year_switch, "active")
             .build();
 
         bind_uint_adjustment(
