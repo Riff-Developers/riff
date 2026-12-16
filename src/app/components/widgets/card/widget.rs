@@ -385,6 +385,10 @@ impl CardWidget {
         self.imp().card_id.borrow().clone()
     }
 
+    pub fn set_show_release_year(&self, show: bool) {
+        self.imp().release_year_label.set_visible(show)
+    }
+
     /// Bind this card to a model, loading artwork asynchronously.
     fn bind(&self, model: &CardModel, api_service: Arc<ApiService>) {
         let imp = self.imp();
@@ -419,11 +423,7 @@ impl CardWidget {
                     this.imp().subtitle_label.set_label(&subtitle);
                     this.imp().subtitle_label.set_visible(!subtitle.is_empty());
                     this.imp().release_year_label.set_label(&release_year_label);
-                    this.imp().release_year_label.set_visible(
-                        !release_year_label.is_empty()
-                            && SettingsStore::new().bool(Setting::ShowAlbumYear),
-                    );
-
+                    this.set_show_release_year(SettingsStore::new().bool(Setting::ShowAlbumYear));
                     this.set_tooltip_text(Some(&title));
                     this.set_loaded();
                 }
