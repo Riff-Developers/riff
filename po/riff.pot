@@ -1,7 +1,7 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the riff package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# FIRST AUTHOR <EMAILsrc/app/components/pages/login/login.rs:666DDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-13 23:16-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Last-Translator: FULL NAME <EMAILsrc/app/components/pages/login/login.rs:666DDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
@@ -753,40 +753,57 @@ msgid ""
 "PlayPlay DRM."
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:97
+#: src/app/components/shell/window/mod.rs:102
+#: src/app/components/shell/window/mod.rs:174
 msgid "Dismiss"
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:110
+#: src/app/components/shell/window/mod.rs:131
+#: src/app/components/shell/window/mod.rs:155
 msgid "Unsupported PipeWire Version"
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:113
+#: src/app/components/shell/window/mod.rs:134
 #, rust-format
 msgid ""
-"Riff requires PipeWire {} or later to play audio. This system has PipeWire "
-"{}."
+"Riff doesn’t support PipeWire {}. Soloist needs PipeWire {} or later to play "
+"audio."
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:120
+#: src/app/components/shell/window/mod.rs:140
+#: src/app/components/shell/window/mod.rs:164
 msgid "PipeWire Not Found"
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:122
+#: src/app/components/shell/window/mod.rs:143
 #, rust-format
-msgid "Riff requires PipeWire {} or later to play audio."
+msgid ""
+"Riff couldn’t connect to PipeWire. Soloist needs PipeWire {} or later to play "
+"audio."
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:127
+#: src/app/components/shell/window/mod.rs:149
 msgid "No Audio Output Available"
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:128
-msgid "No audio can be played as PipeWire is not the system sound server."
+#: src/app/components/shell/window/mod.rs:151
+msgid ""
+"Riff couldn’t find an audio output in PipeWire. Soloist needs PipeWire to be "
+"the system sound server to play audio."
 msgstr ""
 
-#: src/app/components/shell/window/mod.rs:132
-msgid "_Close"
+#: src/app/components/shell/window/mod.rs:158
+#, rust-format
+msgid ""
+"Riff doesn’t support PipeWire {}. Librespot needs PipeWire {} or later to play "
+"audio."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:167
+#, rust-format
+msgid ""
+"Riff couldn’t connect to PipeWire. Librespot needs PipeWire {} or later to "
+"play audio."
 msgstr ""
 
 #: src/app/components/widgets/details_page/header.rs:390
@@ -998,7 +1015,7 @@ msgstr ""
 
 #. Translators: Tab showing how it's done in the app on a computer
 #: src/app/components/pages/login/login.blp:356
-#: src/app/components/pages/login/login.rs:153
+#: src/app/components/pages/login/login.rs:154
 msgid "Desktop"
 msgstr ""
 
@@ -1010,7 +1027,7 @@ msgstr ""
 
 #. Translators: Tab showing how it's done in the app on a phone
 #: src/app/components/pages/login/login.blp:384
-#: src/app/components/pages/login/login.rs:158
+#: src/app/components/pages/login/login.rs:159
 msgid "Mobile"
 msgstr ""
 
@@ -1019,106 +1036,104 @@ msgstr ""
 msgid "Report a Bug"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:294
+#: src/app/components/pages/login/login.rs:295
 msgid ""
 "That doesn’t look like an API key. Copy it with the copy button next to the "
 "key"
 msgstr ""
 
 #. Translators: Shown when a non-premium account is detected.
-#: src/app/components/pages/login/login.rs:448
+#: src/app/components/pages/login/login.rs:449
 msgid "Your account does not have a Spotify Premium subscription"
 msgstr ""
 
 #. Translators: Shown when login fails. Browser extensions such
 #. as ad or privacy blockers can break the login page.
-#: src/app/components/pages/login/login.rs:453
+#: src/app/components/pages/login/login.rs:454
 msgid ""
 "Login failed. Please check your connection and browser extensions before "
 "trying again"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:516
+#: src/app/components/pages/login/login.rs:517
 #, rust-format
 msgid ""
 "Soloist requires an API key from your account. <a href=\"{}\">Please create "
 "a key</a> and paste it below."
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:528
+#: src/app/components/pages/login/login.rs:529
 msgid ""
 "That key didn’t work. Check that you copied the whole key, or create a new "
 "one"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:660
+#: src/app/components/pages/login/login.rs:661
 msgid ""
 "Soloist is Spotify’s official player for Linux, and the recommended choice "
 "for Riff. Riff will download and manage Soloist for you."
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:663
+#: src/app/components/pages/login/login.rs:664
 msgid "Works with any Spotify Premium account"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:664
+#: src/app/components/pages/login/login.rs:665
 msgid "Lossless audio, up to 24-bit/44.1 kHz"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:665
-msgid "Only supports PipeWire or PulseAudio"
+#: src/app/components/pages/login/login.rs:666
+#: src/app/components/pages/login/login.rs:679
+#, rust-format
+msgid "Supports PipeWire {} or later"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:666
+#: src/app/components/pages/login/login.rs:667
 msgid "Some settings can only be changed in the official app"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:672
+#: src/app/components/pages/login/login.rs:673
 msgid ""
 "Librespot is an open-source Spotify player made by the community, and the "
 "legacy choice for Riff."
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:675
+#: src/app/components/pages/login/login.rs:676
 msgid "Unsupported on most Spotify accounts"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:676
+#: src/app/components/pages/login/login.rs:677
 msgid "No lossless audio"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:677
+#: src/app/components/pages/login/login.rs:678
 msgid "Requires no additional binary or setup"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:678
-msgid "Supports PulseAudio, PipeWire, ALSA, and advanced audio controls"
-msgstr ""
-
-#: src/app/components/pages/login/login.rs:683
+#: src/app/components/pages/login/login.rs:684
 #, rust-format
 msgid "Spotify via {}"
 msgstr ""
 
 #. Translators: Shown while the player is downloaded. Soloist is
 #. its name and isn't translated.
-#: src/app/components/pages/login/login.rs:703
+#: src/app/components/pages/login/login.rs:704
 msgid "Downloading Soloist"
 msgstr ""
 
 #. Translators: Shown while a newer player is downloaded for one
 #. that stopped working. Soloist is its name and isn't translated.
-#: src/app/components/pages/login/login.rs:713
+#: src/app/components/pages/login/login.rs:714
 msgid "Updating Soloist"
 msgstr ""
 
 #. Translators: Shown while the player waits to be picked as a
 #. device in another app, which signs it in.
-#: src/app/components/pages/login/login.rs:727
+#: src/app/components/pages/login/login.rs:728
 msgid "Setup Soloist"
 msgstr ""
 
-#: src/app/components/pages/login/login.rs:731
+#: src/app/components/pages/login/login.rs:732
 #, rust-format
 msgid ""
 "In the official app on your phone or computer, choose “{}” as the device to "
@@ -1126,17 +1141,17 @@ msgid ""
 msgstr ""
 
 #. Translators: Soloist is the player's name and isn't translated
-#: src/app/components/pages/login/login.rs:738
+#: src/app/components/pages/login/login.rs:739
 msgid "Soloist Isn’t Available"
 msgstr ""
 
 #. Translators: Soloist is the player's name and isn't translated
-#: src/app/components/pages/login/login.rs:750
+#: src/app/components/pages/login/login.rs:751
 msgid "Soloist couldn’t be downloaded or set up on this computer."
 msgstr ""
 
 #. Translators: Soloist is the player's name and isn't translated
-#: src/app/components/pages/login/login.rs:755
+#: src/app/components/pages/login/login.rs:756
 msgid "Soloist needs an update. Downloading it now…"
 msgstr ""
 

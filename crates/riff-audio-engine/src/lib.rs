@@ -11,6 +11,7 @@ mod mono_processor;
 mod pan_processor;
 pub mod pipewire_support;
 mod pitch_processor;
+pub mod pulse_support;
 
 pub use buffer::AudioBuffer;
 pub use capture_sink::CaptureSink;

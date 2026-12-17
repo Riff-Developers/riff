@@ -3,7 +3,6 @@ use crate::config;
 use crate::settings::{RiffSettings, StateTracker};
 use futures::channel::mpsc::UnboundedSender;
 use glib::object::Cast;
-use riff_audio_engine::pipewire_support::PipewireSupport;
 use riff_auth::{SessionTokens, TokenStore};
 use riff_config::setting::megabytes;
 use riff_config::{Setting, SettingsChanged, SettingsStore};
@@ -175,7 +174,12 @@ impl App {
         let login_window = login.login_window();
 
         let mut components: Vec<Box<dyn EventListener>> = vec![
-            App::make_window(&self.settings, builder, Rc::clone(model)),
+            App::make_window(
+                &self.settings,
+                builder,
+                Rc::clone(model),
+                dispatcher.clone(),
+            ),
             App::make_selection_toolbar(builder, Rc::clone(model), dispatcher.clone()),
             App::make_playback(builder, Rc::clone(model), dispatcher.clone()),
             App::make_device_selector(builder, Rc::clone(model), dispatcher.clone()),
@@ -225,9 +229,15 @@ impl App {
         settings: &RiffSettings,
         builder: &gtk::Builder,
         app_model: Rc<AppModel>,
+        dispatcher: Dispatcher,
     ) -> Box<impl EventListener> {
         let window: libadwaita::ApplicationWindow = builder.object("window").unwrap();
-        Box::new(MainWindow::new(settings.window.clone(), app_model, window))
+        Box::new(MainWindow::new(
+            settings.window.clone(),
+            app_model,
+            dispatcher,
+            window,
+        ))
     }
 
     fn make_app_header(
@@ -392,22 +402,6 @@ impl App {
         Box::new(ClipboardImport::new(window, dispatcher, app_model))
     }
 
-    fn check_audio(&self) {
-        let sender = self.sender.clone();
-        let spawned = std::thread::Builder::new()
-            .name("pipewire-check".to_string())
-            .spawn(move || {
-                let support = riff_audio_engine::pipewire_support::check();
-                if support != PipewireSupport::Supported {
-                    warn!("Audio isn't supported here: {support:?}");
-                    let _ = sender.unbounded_send(AppAction::ShowAudioUnsupported(support));
-                }
-            });
-        if let Err(e) = spawned {
-            warn!("Couldn't check PipeWire: {e}");
-        }
-    }
-
     fn handle(&mut self, action: AppAction) {
         let starting = matches!(&action, &AppAction::Start);
 
@@ -415,7 +409,6 @@ impl App {
 
         if !events.is_empty() && starting {
             self.add_ui_components();
-            self.check_audio();
         }
 
         for event in events.iter() {

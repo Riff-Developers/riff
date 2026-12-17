@@ -10,11 +10,13 @@ use std::rc::Rc;
 
 use crate::app::components::{labels, EventListener};
 use crate::app::state::{ErrorKind, Event, SessionStatus};
-use crate::app::{AppEvent, AppModel};
+use crate::app::{AppAction, AppEvent, AppModel, Dispatcher};
 use crate::settings::{CloseWindowBehavior, WindowGeometry};
 
 use riff_audio_engine::pipewire_support::{self, PipewireSupport};
+use riff_audio_engine::pulse_support;
 use riff_config::SettingsStore;
+use riff_playback::player::Engine;
 
 thread_local! {
     static WINDOW_GEOMETRY: RefCell<WindowGeometry> = const { RefCell::new(WindowGeometry {
@@ -26,12 +28,14 @@ pub struct MainWindow {
     initial_window_geometry: WindowGeometry,
     window: libadwaita::ApplicationWindow,
     logged_in: Cell<bool>,
+    dispatcher: Dispatcher,
 }
 
 impl MainWindow {
     pub fn new(
         initial_window_geometry: WindowGeometry,
         app_model: Rc<AppModel>,
+        dispatcher: Dispatcher,
         window: libadwaita::ApplicationWindow,
     ) -> Self {
         let settings = SettingsStore::new();
@@ -81,6 +85,7 @@ impl MainWindow {
             initial_window_geometry,
             window,
             logged_in: Cell::new(false),
+            dispatcher,
         }
     }
 
@@ -102,43 +107,75 @@ impl MainWindow {
         dialog.present(Some(&self.window));
     }
 
+    fn check_audio(&self) {
+        let dispatcher = self.dispatcher.clone();
+        let engine = Engine::chosen();
+        let spawned = std::thread::Builder::new()
+            .name("audio-check".to_string())
+            .spawn(move || {
+                let support = engine.audio_support();
+                if support != PipewireSupport::Supported {
+                    warn!("Audio isn't supported here: {support:?}");
+                    dispatcher.dispatch(AppAction::ShowAudioUnsupported(support));
+                }
+            });
+        if let Err(e) = spawned {
+            warn!("Couldn't check the audio server: {e}");
+        }
+    }
+
     fn show_audio_unsupported_dialog(&self, support: &PipewireSupport) {
-        let minimum = pipewire_support::min_version();
-        let (heading, body) = match support {
-            PipewireSupport::Supported => return,
-            PipewireSupport::TooOld { version } => (
+        let (heading, body) = match (Engine::chosen(), support) {
+            (_, PipewireSupport::Supported) => return,
+            (Engine::Soloist, PipewireSupport::TooOld { version }) => (
                 gettext("Unsupported PipeWire Version"),
                 labels::fill(
                     gettext(
-                        "Riff requires PipeWire {} or later to play audio. This system \
-                         has PipeWire {}.",
+                        "Riff doesn’t support PipeWire {}. Soloist needs PipeWire {} or later to play audio.",
                     ),
-                    &[&minimum, version],
+                    &[version, &pipewire_support::min_version()],
                 ),
             ),
-            PipewireSupport::Missing => (
+            (Engine::Soloist, PipewireSupport::Missing) => (
                 gettext("PipeWire Not Found"),
                 labels::fill(
-                    gettext("Riff requires PipeWire {} or later to play audio."),
-                    &[&minimum],
+                    gettext(
+                        "Riff couldn’t connect to PipeWire. Soloist needs PipeWire {} or later to play audio.",
+                    ),
+                    &[&pipewire_support::min_version()],
                 ),
             ),
-            PipewireSupport::NoAudioOutput => (
+            (Engine::Soloist, PipewireSupport::NoAudioOutput) => (
                 gettext("No Audio Output Available"),
-                gettext("No audio can be played as PipeWire is not the system sound server."),
+                gettext(
+                    "Riff couldn’t find an audio output in PipeWire. Soloist needs PipeWire to be the system sound server to play audio.",
+                ),
+            ),
+            (Engine::Librespot, PipewireSupport::TooOld { version }) => (
+                gettext("Unsupported PipeWire Version"),
+                labels::fill(
+                    gettext(
+                        "Riff doesn’t support PipeWire {}. Librespot needs PipeWire {} or later to play audio.",
+                    ),
+                    &[version, &pulse_support::min_version()],
+                ),
+            ),
+            (Engine::Librespot, PipewireSupport::Missing | PipewireSupport::NoAudioOutput) => (
+                gettext("PipeWire Not Found"),
+                labels::fill(
+                    gettext(
+                        "Riff couldn’t connect to PipeWire. Librespot needs PipeWire {} or later to play audio.",
+                    ),
+                    &[&pulse_support::min_version()],
+                ),
             ),
         };
         let dialog = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
-        dialog.add_response("close", &gettext("_Close"));
+        dialog.add_response("close", &gettext("Dismiss"));
         dialog.set_default_response(Some("close"));
         dialog.set_close_response("close");
         dialog.set_prefer_wide_layout(true);
-        let parent = self
-            .window
-            .application()
-            .and_then(|app| app.active_window())
-            .unwrap_or_else(|| self.window.clone().upcast());
-        dialog.present(Some(&parent));
+        dialog.present(Some(&self.window));
     }
 
     fn start(&self) {
@@ -160,6 +197,7 @@ impl MainWindow {
     fn show(&self) {
         self.logged_in.set(true);
         self.window.present();
+        self.check_audio();
     }
 
     fn hide(&self) {
@@ -187,7 +225,9 @@ impl EventListener for MainWindow {
             AppEvent::Started => self.start(),
             AppEvent::Raised => self.raise(),
             AppEvent::Core(Event::Error(ErrorKind::DrmBlocked)) => self.show_drm_blocked_dialog(),
-            AppEvent::AudioUnsupportedShown(support) => self.show_audio_unsupported_dialog(support),
+            AppEvent::AudioUnsupportedShown(support) if self.logged_in.get() => {
+                self.show_audio_unsupported_dialog(support)
+            }
             _ => {}
         }
         if let Some(session) = event.session() {
