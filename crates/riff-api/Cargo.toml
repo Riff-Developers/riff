@@ -16,6 +16,7 @@ riff-config = { path = "../riff-config", default-features = false }
 spotify-api = { path = "../../generated/spotify-api" }
 
 serde_json = "1.0.96"
+serde_yaml_ng = "0.10"
 thiserror = "2.0.20"
 async-trait = "0.1"
 log = "0.4.17"

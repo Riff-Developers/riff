@@ -1,4 +1,5 @@
 use crate::app::state::Action;
+use crate::config;
 use crate::settings::{RiffSettings, StateTracker};
 use futures::channel::mpsc::UnboundedSender;
 use glib::object::Cast;
@@ -39,6 +40,9 @@ use pin_store::PinStore;
 #[cfg(debug_assertions)]
 mod dev_tools;
 
+const HOMEPAGE: &str = "https://github.com/Riff-Developers/riff/";
+const LRCLIB_APP_ID: &str = "5DVHgC587pb9RTV73vUMgT3DUgAWkUehfuq_Cs9NEtE";
+
 pub struct App {
     settings: RiffSettings,
     builder: gtk::Builder,
@@ -69,6 +73,7 @@ impl App {
 
         let settings_store = SettingsStore::new();
 
+        riff_api::set_lyrics_client("Riff", config::VERSION, HOMEPAGE, LRCLIB_APP_ID);
         let api_service = Arc::new(riff_api::spotify_service(
             token_provider,
             session_token_provider,

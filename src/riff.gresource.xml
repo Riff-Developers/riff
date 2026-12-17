@@ -22,6 +22,7 @@
     <file alias="components/equalizer.ui">app/components/pages/settings/equalizer.ui</file>
     <file alias="components/pan.ui">app/components/pages/settings/pan.ui</file>
     <file alias="components/pitch.ui">app/components/pages/settings/pitch.ui</file>
+    <file alias="components/lyrics_settings.ui">app/components/pages/settings/lyrics_settings.ui</file>
     <!-- shortcuts -->
     <file alias="components/shortcuts.ui">app/components/pages/shortcuts/shortcuts.ui</file>
     <!-- search -->
@@ -86,6 +87,9 @@
     <!-- drawer -->
     <file alias="components/drawer.css">app/components/widgets/drawer/style.css</file>
     <file alias="components/drawer.ui">app/components/widgets/drawer/drawer.ui</file>
+    <!-- lyrics view -->
+    <file alias="components/lyrics_view.css">app/components/widgets/lyrics_view/style.css</file>
+    <file alias="components/lyrics_view.ui">app/components/widgets/lyrics_view/lyrics_view.ui</file>
     <!-- navigation panel -->
     <file alias="navigation_panel/navigation_panel_row.ui">app/components/shell/navigation_panel/navigation_panel_row.ui</file>
   </gresource>

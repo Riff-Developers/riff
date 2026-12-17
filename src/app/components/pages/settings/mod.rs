@@ -15,5 +15,8 @@ pub use pan::*;
 mod pitch;
 pub use pitch::*;
 
+mod lyrics_settings;
+pub use lyrics_settings::*;
+
 pub use settings::*;
 pub use settings_model::*;

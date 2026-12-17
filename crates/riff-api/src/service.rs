@@ -23,6 +23,7 @@ use crate::remote::{
     TransferPlayback,
 };
 use crate::scheduler::{Admission, AdmissionQueue, Lane, Load, Slot};
+use crate::services::lrclib;
 
 const PLAYLIST_ITEMS_PAGE: usize = 50;
 fn unlisted_uris(items: &[Option<String>], uris: Vec<String>) -> Vec<String> {
@@ -732,6 +733,16 @@ impl ApiService {
             d.get_track_waveform(&id).await
         })
         .await
+    }
+
+    pub async fn get_track_lyrics(
+        &self,
+        track: &Track,
+        load: Load,
+    ) -> Result<Option<Lyrics>, DomainError> {
+        let key = CacheKey::TrackLyrics(track.rri.id.clone());
+        self.cached_or_fetch(key, load, lrclib::find_for_track(track))
+            .await
     }
 
     pub async fn get_user_playlists(

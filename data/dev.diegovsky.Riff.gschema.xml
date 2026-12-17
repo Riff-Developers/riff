@@ -388,5 +388,22 @@
       <summary>The lightest album color the now-playing background uses</summary>
       <description>Album colors lighter than this are left out, from 0 for black to 1 for white.</description>
     </key>
+    <key name="lyrics-text-size" type="u">
+      <range min="50" max="200"/>
+      <default>100</default>
+      <summary>How large the lyrics are</summary>
+      <description>In percent of the recommended size.</description>
+    </key>
+    <key name="lyrics-line-spacing" type="d">
+      <range min="0.0" max="1.5"/>
+      <default>0.5</default>
+      <summary>How much space is between lines of lyrics</summary>
+      <description>Above and below each line, in multiples of the text size.</description>
+    </key>
+    <key name="lyrics-centered" type="b">
+      <default>true</default>
+      <summary>Center lyrics</summary>
+      <description>When off, each line starts at the side its language is read from: the left, or the right for right-to-left languages.</description>
+    </key>
   </schema>
 </schemalist>

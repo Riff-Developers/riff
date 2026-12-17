@@ -1,0 +1,81 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $LyricsView : Adw.Bin {
+  child: Stack stack {
+    StackPage {
+      name: "empty";
+
+      child: Adw.StatusPage {
+        icon-name: "audio-x-generic-symbolic";
+        /* Translators: Shown in place of lyrics when none were found for the track. */
+        title: _("No Lyrics Available");
+      };
+    }
+
+    StackPage {
+      name: "instrumental";
+
+      child: Adw.StatusPage {
+        icon-name: "audio-x-generic-symbolic";
+        /* Translators: Shown in place of lyrics for a track without vocals. */
+        title: _("No Lyrics");
+        /* Translators: Shown under "No Lyrics", explaining that the track has no vocals. */
+        description: _("This track is instrumental");
+      };
+    }
+
+    StackPage {
+      name: "failed";
+
+      child: Adw.StatusPage {
+        icon-name: "dialog-warning-symbolic";
+        /* Translators: Shown in place of lyrics when they could not be fetched. */
+        title: _("Couldn’t Load Lyrics");
+      };
+    }
+
+    StackPage {
+      name: "lyrics";
+
+      child: Overlay {
+        child: ScrolledWindow scroller {
+          hscrollbar-policy: never;
+
+          child: Box rows {
+            orientation: vertical;
+          };
+
+          EventControllerScroll wheel {
+            flags: vertical;
+            propagation-phase: capture;
+          }
+
+          GestureDrag drag {
+            propagation-phase: capture;
+          }
+        };
+
+        [overlay]
+        Revealer sync {
+          transition-type: crossfade;
+          halign: center;
+          valign: end;
+          margin-bottom: 16;
+
+          child: Button sync_button {
+            /* Translators: Button over the lyrics, shown after scrolling away from the line being sung. It scrolls back to that line. */
+            label: _("Sync");
+            focus-on-click: false;
+
+            styles [
+              "pill",
+              "opaque",
+              "lyrics-view__sync",
+            ]
+          };
+        }
+      };
+    }
+  };
+}

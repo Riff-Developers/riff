@@ -122,6 +122,10 @@ settings! {
     NowPlayingBackgroundColorIntensity = "now-playing-background-color-intensity",
     NowPlayingBackgroundDarkest = "now-playing-background-darkest",
     NowPlayingBackgroundLightest = "now-playing-background-lightest",
+
+    LyricsTextSize = "lyrics-text-size",
+    LyricsLineSpacing = "lyrics-line-spacing",
+    LyricsCentered = "lyrics-centered",
 }
 
 const _: () = assert!(Setting::ALL.len() <= u128::BITS as usize);
@@ -162,6 +166,12 @@ impl Setting {
         Setting::NowPlayingBackgroundColorIntensity,
         Setting::NowPlayingBackgroundDarkest,
         Setting::NowPlayingBackgroundLightest,
+    ];
+
+    pub const LYRICS: [Setting; 3] = [
+        Setting::LyricsTextSize,
+        Setting::LyricsLineSpacing,
+        Setting::LyricsCentered,
     ];
 
     pub fn from_key(key: &str) -> Option<Self> {

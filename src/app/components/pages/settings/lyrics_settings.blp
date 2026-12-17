@@ -1,0 +1,70 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $LyricsSettingsWidget : Adw.PreferencesGroup {
+  /* Translators: Header for a group of preference items regarding how lyrics look */
+
+  title: _("Lyrics");
+
+  Adw.ActionRow text_size_row {
+    /* Translators: Title for the preference of how large lyrics are */
+
+    title: _("Text Size");
+
+    [suffix]
+    Scale text_size {
+      valign: center;
+      width-request: 200;
+      draw-value: false;
+      round-digits: 0;
+      adjustment: Adjustment {
+        lower: 50.0;
+        upper: 200.0;
+        value: 100.0;
+        step-increment: 5.0;
+        page-increment: 25.0;
+      };
+      marks [
+        mark (100.0, bottom, ""),
+      ]
+
+      accessibility {
+        labelled-by: text_size_row;
+      }
+    }
+  }
+
+  Adw.ActionRow line_spacing_row {
+    /* Translators: Title for the preference of how much space is between lines of lyrics */
+
+    title: _("Line Spacing");
+
+    [suffix]
+    Scale line_spacing {
+      valign: center;
+      width-request: 200;
+      draw-value: false;
+      round-digits: 1;
+      adjustment: Adjustment {
+        lower: 0.0;
+        upper: 1.5;
+        value: 0.5;
+        step-increment: 0.1;
+        page-increment: 0.5;
+      };
+      marks [
+        mark (0.5, bottom, ""),
+      ]
+
+      accessibility {
+        labelled-by: line_spacing_row;
+      }
+    }
+  }
+
+  Adw.SwitchRow centered {
+    /* Translators: Title for the preference to center lyrics */
+
+    title: _("Center Lyrics");
+  }
+}

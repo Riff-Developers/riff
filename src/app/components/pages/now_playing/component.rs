@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use riff_config::setting::BackgroundStyle;
 use riff_config::{Setting, SettingsStore};
-use riff_core::load;
+use riff_core::{load, lyrics};
 
 use super::{NowPlayingModel, NowPlayingWidget};
 use crate::app::components::utils::{decode_px, Clock};
@@ -17,6 +17,7 @@ use crate::app::state::{Event, ItemId, PlaybackFields, SavedChanged};
 use crate::app::AppEvent;
 
 const ARTWORK_SIZE: i32 = 640;
+const LYRICS_SKELETON_DELAY: std::time::Duration = std::time::Duration::from_millis(150);
 const ARTWORK_SKELETON_DELAY: std::time::Duration = std::time::Duration::from_millis(150);
 
 pub struct NowPlaying {
@@ -31,6 +32,7 @@ pub struct NowPlaying {
     track_ticker: TrackTicker,
     children: Vec<Box<dyn EventListener>>,
     waveform_track: Rc<RefCell<Option<String>>>,
+    lyrics_track: Rc<RefCell<Option<String>>>,
 }
 
 impl NowPlaying {
@@ -111,6 +113,17 @@ impl NowPlaying {
             }
         ));
 
+        let lyrics_track: Rc<RefCell<Option<String>>> = Rc::default();
+        widget.connect_layout_changed(clone!(
+            #[weak]
+            model,
+            #[weak]
+            widget,
+            #[strong]
+            lyrics_track,
+            move || Self::load_lyrics(&widget, &model, &lyrics_track)
+        ));
+
         let settings = SettingsStore::new();
         background.set_playing(model.is_playing());
 
@@ -137,8 +150,10 @@ impl NowPlaying {
             track_ticker,
             children,
             waveform_track: Rc::default(),
+            lyrics_track,
         };
         page.update_background_settings();
+        page.update_lyrics_settings();
         page.update_empty_state();
         page.update_track();
         page.update_controls();
@@ -152,6 +167,14 @@ impl NowPlaying {
         self.widget
             .set_baking(settings.style == BackgroundStyle::Animated);
         self.background.configure(&settings);
+    }
+
+    fn update_lyrics_settings(&self) {
+        let settings = self.settings.lyrics();
+        let lyrics = self.widget.lyrics();
+        lyrics.set_text_scale(f64::from(settings.text_size) / 100.0);
+        lyrics.set_line_spacing(settings.line_spacing);
+        lyrics.set_centered(settings.centered);
     }
 
     fn update_clock(&self) {
@@ -173,6 +196,18 @@ impl NowPlaying {
             #[weak]
             model,
             move |position| model.seek_to(position)
+        ));
+        let lyrics = widget.lyrics();
+        lyrics.connect_seek(clone!(
+            #[weak]
+            model,
+            move |position| model.seek_to(position)
+        ));
+        lyrics.set_position_source(clone!(
+            #[weak]
+            model,
+            #[upgrade_or_default]
+            move || model.position_ms()
         ));
         let controls = widget.controls();
         controls.connect_play_pause(clone!(
@@ -225,6 +260,7 @@ impl NowPlaying {
     fn update_controls(&self) {
         let controls = self.widget.controls();
         controls.set_playing(self.model.is_playing());
+        self.widget.lyrics().set_playing(self.model.is_playing());
         controls.set_shuffled(self.model.is_shuffled());
         controls.set_repeat_mode(self.model.repeat_mode());
         self.widget.set_volume(self.model.volume());
@@ -250,7 +286,68 @@ impl NowPlaying {
         self.widget
             .seek_row()
             .set_position_ms(self.model.position_ms());
+        Self::load_lyrics(&self.widget, &self.model, &self.lyrics_track);
         self.update_artwork();
+    }
+
+    fn load_lyrics(
+        widget: &NowPlayingWidget,
+        model: &NowPlayingModel,
+        current: &Rc<RefCell<Option<String>>>,
+    ) {
+        if !widget.lyrics_shown() {
+            return;
+        }
+        let Some(track) = model.current_track() else {
+            current.replace(None);
+            widget.lyrics().set_lyrics(None);
+            return;
+        };
+        let id = track.rri.id.clone();
+        if current.borrow().as_ref() == Some(&id) {
+            return;
+        }
+        current.replace(Some(id.clone()));
+        widget.lyrics().clear();
+
+        let api = model.api();
+        let widget = widget.downgrade();
+        let current = Rc::clone(current);
+        let tag = load::visible();
+        let loaded = Rc::new(Cell::new(false));
+        glib::timeout_add_local_once(LYRICS_SKELETON_DELAY, {
+            let widget = widget.clone();
+            let current = Rc::clone(&current);
+            let loaded = Rc::clone(&loaded);
+            let id = id.clone();
+            move || {
+                if loaded.get() || current.borrow().as_ref() != Some(&id) {
+                    return;
+                }
+                if let Some(widget) = widget.upgrade() {
+                    widget.lyrics().set_loading();
+                }
+            }
+        });
+        glib::MainContext::default().spawn_local(async move {
+            let found = lyrics::find(&api, &track, tag).await;
+            loaded.set(true);
+
+            if current.borrow().as_ref() != Some(&id) {
+                return;
+            }
+            let Some(widget) = widget.upgrade() else {
+                return;
+            };
+            match found {
+                Ok(lyrics) => widget.lyrics().set_lyrics(lyrics),
+                Err(e) => {
+                    debug!("now playing: no lyrics for {id}: {e}");
+                    current.replace(None);
+                    widget.lyrics().set_failed();
+                }
+            }
+        });
     }
 
     fn load_waveform(&self, id: String) {
@@ -386,6 +483,12 @@ impl EventListener for NowPlaying {
         {
             self.update_background_settings();
         }
+        if event
+            .settings()
+            .is_some_and(|changed| changed.contains_any(&Setting::LYRICS))
+        {
+            self.update_lyrics_settings();
+        }
         if event.queue_changed() || event.playback_changed(PlaybackFields::TRACK) {
             self.update_empty_state();
             self.update_track();
@@ -411,6 +514,7 @@ impl EventListener for NowPlaying {
                 self.widget
                     .seek_row()
                     .set_position_ms(f64::from(playback.state.position));
+                self.widget.lyrics().seeked();
             }
             if changed.intersects(PlaybackFields::STATUS | PlaybackFields::TRACK) {
                 self.background.set_playing(self.model.is_playing());

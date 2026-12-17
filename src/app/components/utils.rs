@@ -175,6 +175,12 @@ pub fn add_hover_class(widget: &impl IsA<gtk::Widget>, class: &'static str) {
     widget.add_controller(motion);
 }
 
+pub fn window_middle(widget: &impl IsA<gtk::Widget>) -> Option<i32> {
+    let window = widget.root()?;
+    let origin = widget.compute_point(&window, &gtk::graphene::Point::zero())?;
+    Some(window.height() / 2 - origin.y() as i32)
+}
+
 pub fn set_css_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
     if on {
         widget.add_css_class(class);

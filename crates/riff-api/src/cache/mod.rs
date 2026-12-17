@@ -28,6 +28,7 @@ pub enum CacheKey {
     TrackSaved(String),
     Track(String),
     TrackWaveform(String),
+    TrackLyrics(String),
 }
 
 impl CacheKey {
@@ -48,6 +49,7 @@ impl CacheKey {
             Self::TrackSaved(id) => format!("track_saved_{id}"),
             Self::Track(id) => format!("track_{id}"),
             Self::TrackWaveform(id) => format!("track_waveform_{id}"),
+            Self::TrackLyrics(id) => format!("track_lyrics_{id}"),
         }
     }
 }
