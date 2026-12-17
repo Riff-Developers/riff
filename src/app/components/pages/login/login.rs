@@ -10,6 +10,7 @@ use crate::app::components::engine_setup::playback_ready;
 use crate::app::components::EventListener;
 use crate::app::state::{SessionChanged, SessionFields, SessionStatus};
 use crate::app::AppEvent;
+use riff_audio_engine::{pipewire_support, pulse_support};
 use riff_core::events::EngineStatus;
 use riff_playback::player::soloist::looks_like_key;
 use riff_playback::player::Engine;
@@ -662,7 +663,7 @@ fn info_for(engine: Engine) -> EngineInfo {
             vec![
                 gettext("Works with any Spotify Premium account"),
                 gettext("Lossless audio, up to 24-bit/44.1 kHz"),
-                gettext("Only supports PipeWire or PulseAudio"),
+                gettext("Supports PipeWire {} or later").replace("{}", &pipewire_support::min_version()),
                 gettext("Some settings can only be changed in the official app"),
             ],
         ),
@@ -675,7 +676,7 @@ fn info_for(engine: Engine) -> EngineInfo {
                 gettext("Unsupported on most Spotify accounts"),
                 gettext("No lossless audio"),
                 gettext("Requires no additional binary or setup"),
-                gettext("Supports PulseAudio, PipeWire, ALSA, and advanced audio controls"),
+                gettext("Supports PipeWire {} or later").replace("{}", &pulse_support::min_version()),
             ],
         ),
     };

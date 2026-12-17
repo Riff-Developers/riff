@@ -3396,6 +3396,7 @@ dependencies = [
 name = "riff-audio-engine"
 version = "1.0.0"
 dependencies = [
+ "libpulse-binding",
  "librespot-playback",
  "log",
  "pipewire",

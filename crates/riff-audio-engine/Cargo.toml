@@ -6,6 +6,7 @@ license = "MIT"
 description = "Riff's audio engine: the DSP pipeline between the decoder and the audio backend."
 
 [dependencies]
+libpulse-binding = "2.30"
 log = "0.4.17"
 pipewire = { version = "0.10", features = ["v0_3_49"] }
 

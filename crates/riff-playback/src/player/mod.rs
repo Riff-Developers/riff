@@ -4,7 +4,8 @@ use std::sync::Arc;
 use account::Account;
 use futures::channel::mpsc::{unbounded, UnboundedReceiver, UnboundedSender};
 use futures::StreamExt;
-use riff_audio_engine::Effects;
+use riff_audio_engine::pipewire_support::{self, PipewireSupport};
+use riff_audio_engine::{pulse_support, Effects};
 use riff_auth::RiffOauthClient;
 use tokio::task;
 use url::Url;
@@ -75,6 +76,10 @@ pub enum Command {
     DevSimulateTrackUnavailable,
 }
 
+fn uses_alsa() -> bool {
+    riff_config::SettingsStore::new().string(riff_config::Setting::AudioBackend) == "alsa"
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Engine {
     Librespot,
@@ -96,6 +101,14 @@ impl Engine {
         match self {
             Self::Librespot => librespot::settings_support(),
             Self::Soloist => soloist::settings_support(),
+        }
+    }
+
+    pub fn audio_support(self) -> PipewireSupport {
+        match self {
+            Self::Librespot if uses_alsa() => PipewireSupport::Supported,
+            Self::Librespot => pulse_support::check(),
+            Self::Soloist => pipewire_support::check(),
         }
     }
 

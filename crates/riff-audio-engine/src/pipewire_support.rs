@@ -17,7 +17,10 @@ pub enum PipewireSupport {
 }
 
 pub fn min_version() -> String {
-    let (major, minor, micro) = MIN_VERSION;
+    format_version(MIN_VERSION)
+}
+
+pub(crate) fn format_version((major, minor, micro): (u32, u32, u32)) -> String {
     format!("{major}.{minor}.{micro}")
 }
 
