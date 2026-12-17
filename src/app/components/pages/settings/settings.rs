@@ -17,6 +17,7 @@ use libadwaita::prelude::*;
 
 use super::choice_row::ChoiceRow;
 use super::EqualizerWidget;
+use super::LyricsSettingsWidget;
 use super::PanWidget;
 use super::PitchWidget;
 use super::SettingsModel;
@@ -228,6 +229,9 @@ mod imp {
         pub background_lightness_row: TemplateChild<libadwaita::ActionRow>,
         #[template_child]
         pub background_lightness: TemplateChild<LightnessRange>,
+
+        #[template_child]
+        pub lyrics: TemplateChild<LyricsSettingsWidget>,
 
         pub support: RefCell<SettingsSupport>,
         pub choices: RefCell<Vec<ChoiceRow>>,

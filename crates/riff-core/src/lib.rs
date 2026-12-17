@@ -15,6 +15,7 @@ pub mod browse;
 pub mod events;
 pub mod library;
 pub mod load;
+pub mod lyrics;
 pub mod navigation;
 pub mod pagination;
 pub mod play_queue;

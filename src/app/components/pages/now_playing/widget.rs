@@ -7,12 +7,13 @@ use std::time::Duration;
 
 use crate::app::components::utils::{set_css_class, set_missing_art, volume_icon, Debouncer};
 use crate::app::components::{
-    display_add_css_provider, labels, PlaybackControlsWidget, WaveformSeekRow,
+    display_add_css_provider, labels, LyricsView, PlaybackControlsWidget, WaveformSeekRow,
 };
 use crate::app::models::Track;
 
-use super::arrangement::{window_middle, Arrangement, Shown};
+use super::arrangement::{Arrangement, Shown};
 use super::baked_bin::BakedBin;
+use crate::app::components::utils::window_middle;
 
 const FADES: &str = "now-playing__fades";
 const IDLE: &str = "now-playing__faded";
@@ -76,6 +77,8 @@ mod imp {
         #[template_child]
         pub details: TemplateChild<gtk::Stack>,
         #[template_child]
+        pub lyrics: TemplateChild<LyricsView>,
+        #[template_child]
         pub queue_stack: TemplateChild<gtk::Stack>,
         #[template_child]
         pub queue_scroller: TemplateChild<gtk::ScrolledWindow>,
@@ -107,6 +110,7 @@ mod imp {
             PlaybackControlsWidget::ensure_type();
             Arrangement::ensure_type();
             BakedBin::ensure_type();
+            LyricsView::ensure_type();
             WaveformSeekRow::ensure_type();
             klass.bind_template();
         }
@@ -122,6 +126,7 @@ mod imp {
             display_add_css_provider(resource!("/components/now_playing.css"));
             let widget = self.obj();
             self.current_tab.set(TRACK);
+            self.lyrics.sync_button().add_css_class(FADES);
             for (tab, name) in widget.tabs() {
                 let layout = widget.downgrade();
                 tab.connect_clicked(move |_| {
@@ -243,6 +248,7 @@ impl NowPlayingWidget {
             imp.tabs.get().upcast(),
             imp.back_handle.get().upcast(),
             imp.forward_handle.get().upcast(),
+            imp.lyrics.sync_button().upcast(),
         ];
         if with_header {
             widgets.extend(imp.fading_with.borrow().iter().cloned());
@@ -626,6 +632,14 @@ impl NowPlayingWidget {
         for (tab, name) in self.tabs() {
             tab.set_active(active == name);
         }
+    }
+
+    pub fn lyrics_shown(&self) -> bool {
+        self.active_tab() == LYRICS
+    }
+
+    pub fn lyrics(&self) -> LyricsView {
+        self.imp().lyrics.get()
     }
 
     pub fn queue_scroller(&self) -> gtk::ScrolledWindow {

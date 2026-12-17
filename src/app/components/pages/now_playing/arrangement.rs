@@ -4,6 +4,7 @@ use gtk::{gdk, glib, graphene};
 use std::cell::{Cell, RefCell};
 use std::time::Duration;
 
+use crate::app::components::utils::window_middle;
 use crate::app::components::{FLAT_SEEK_BAR_HEIGHT, SEEK_BAR_HEIGHT, SEEK_BAR_MIN_WIDTH};
 
 const SPACING: i32 = 32;
@@ -185,13 +186,21 @@ fn widened(place: Place, min_width: i32) -> Place {
     )
 }
 
-fn details_places((width, height): (i32, i32), tabs: (i32, i32)) -> Places {
-    let top = reserved_for_tabs(height, tabs.1);
+fn details_places(
+    (width, height): (i32, i32),
+    tabs: (i32, i32),
+    center: i32,
+    growth: f64,
+) -> Places {
+    let above_page = (height - 2 * center).max(0);
+    let margin = above_page.max(INSET);
+    let tabs_y = margin - above_page;
+    let top = tabs_y + grow(reserved_for_tabs(height, tabs.1), 0, growth);
     let details_width = track_width(Shown::Details, width).min(MAX_DETAILS_WIDTH);
     Places {
-        tabs: centered(tabs, 0, width, 0),
+        tabs: centered(tabs, 0, width, tabs_y),
         details: centered(
-            (details_width, (height - top - INSET).max(0)),
+            (details_width, (height - top - margin).max(0)),
             0,
             width,
             top,
@@ -229,7 +238,7 @@ fn places(
     growth: f64,
 ) -> Places {
     if shown == Shown::Details {
-        return details_places((width, height), tabs);
+        return details_places((width, height), tabs, center, growth);
     }
     if shown == Shown::SmallTrack {
         return small_places((width, height), text.1, growth);
@@ -294,12 +303,6 @@ fn places(
         tabs,
         details,
     }
-}
-
-pub fn window_middle(widget: &impl IsA<gtk::Widget>) -> Option<i32> {
-    let window = widget.root()?;
-    let origin = widget.compute_point(&window, &graphene::Point::zero())?;
-    Some(window.height() / 2 - origin.y() as i32)
 }
 
 mod imp {
@@ -825,8 +828,8 @@ mod tests {
     #[test]
     fn details_alone_fill_the_page_below_the_tabs_inside_their_inset() {
         let page = places(Shown::Details, (412, 812), TABS, TEXT, 406, 0.0);
-        assert_eq!(page.tabs.y, 0);
-        assert_eq!(page.details.y, TABS.1 + TABS_SPACING);
+        assert_eq!(page.tabs.y, INSET);
+        assert_eq!(page.details.y, INSET + TABS.1 + TABS_SPACING);
         assert_eq!(page.details.x, INSET);
         assert_eq!(page.details.width, 412 - 2 * INSET);
         assert_eq!(page.details.y + page.details.height, 812 - INSET);

@@ -333,6 +333,19 @@ pub struct Waveform {
     pub peaks: Vec<f32>,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Lyrics {
+    pub instrumental: bool,
+    pub lines: Vec<LyricsLine>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LyricsLine {
+    pub text: String,
+    pub start_ms: Option<u32>,
+    pub end_ms: Option<u32>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

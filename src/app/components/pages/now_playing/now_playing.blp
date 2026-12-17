@@ -163,11 +163,7 @@ template $NowPlayingWidget : Adw.Bin {
               StackPage {
                 name: "lyrics";
 
-                child: Adw.StatusPage {
-                  icon-name: "audio-x-generic-symbolic";
-                  /* Translators: Shown in the Lyrics tab of the Now Playing page. */
-                  title: _("No Lyrics Available");
-                };
+                child: $LyricsView lyrics {};
               }
 
               StackPage {

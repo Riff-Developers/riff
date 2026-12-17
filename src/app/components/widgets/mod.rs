@@ -25,6 +25,9 @@ pub use details_page::*;
 pub mod drawer;
 pub use drawer::Drawer;
 
+pub mod lyrics_view;
+pub use lyrics_view::LyricsView;
+
 pub mod playlist_picker;
 pub use playlist_picker::*;
 

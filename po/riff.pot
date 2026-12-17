@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:31-0800\n"
+"POT-Creation-Date: 2026-12-13 23:16-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -385,43 +385,40 @@ msgid "Public Playlists"
 msgstr ""
 
 #. Translators: Tooltip of the button on the Now Playing page that shows the volume slider.
-#: src/app/components/pages/now_playing/now_playing.blp:99
+#: src/app/components/pages/now_playing/now_playing.blp:92
 #: src/app/components/shell/playback/playback_widget.blp:207
 msgid "Volume"
 msgstr ""
 
 #. Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content.
-#: src/app/components/pages/now_playing/now_playing.blp:144
+#: src/app/components/pages/now_playing/now_playing.blp:136
 msgid "Track"
 msgstr ""
 
 #. Translators: A tab on the Now Playing page.
-#: src/app/components/pages/now_playing/now_playing.blp:153
+#. Translators: Header for a group of preference items regarding how lyrics look
+#: src/app/components/pages/now_playing/now_playing.blp:145
+#: src/app/components/pages/settings/lyrics_settings.blp:7
 msgid "Lyrics"
 msgstr ""
 
 #. Translators: A tab on the Now Playing page.
 #. translators: Title of the queue, listing what plays next, when it's shown beside the content.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
-#: src/app/components/pages/now_playing/now_playing.blp:162
+#: src/app/components/pages/now_playing/now_playing.blp:154
 #: src/app/components/pages/queue/component.rs:57
 #: src/app/components/shell/playback/playback_widget.blp:139
 msgid "Queue"
 msgstr ""
 
-#. Translators: Shown in the Lyrics tab of the Now Playing page.
-#: src/app/components/pages/now_playing/now_playing.blp:177
-msgid "No Lyrics Available"
-msgstr ""
-
 #. Translators: Shown in the Queue tab of the Now Playing page when no songs are coming up.
-#: src/app/components/pages/now_playing/now_playing.blp:204
+#: src/app/components/pages/now_playing/now_playing.blp:192
 msgid "No Songs Queued"
 msgstr ""
 
 #. Translators: Shown on the Now Playing page when there is no track.
 #. translators: Short text displayed instead of a track title when nothing plays
-#: src/app/components/pages/now_playing/now_playing.blp:219
+#: src/app/components/pages/now_playing/now_playing.blp:207
 #: src/app/components/shell/playback/playback_info.rs:73
 msgid "No Track Playing"
 msgstr ""
@@ -512,21 +509,21 @@ msgstr ""
 msgid "Unsupported due to legal restrictions."
 msgstr ""
 
-#: src/app/components/pages/settings/settings.rs:309
+#: src/app/components/pages/settings/settings.rs:313
 #, rust-format
 msgid "{} s"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.rs:674
+#: src/app/components/pages/settings/settings.rs:678
 msgid "Experimental Features"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.rs:676
+#: src/app/components/pages/settings/settings.rs:680
 msgid ""
 "These features are still in development and may be unstable or incomplete."
 msgstr ""
 
-#: src/app/components/pages/settings/settings.rs:888
+#: src/app/components/pages/settings/settings.rs:892
 msgid "Locked by a Family plan parental control and cannot be changed here."
 msgstr ""
 
@@ -814,7 +811,7 @@ msgstr ""
 #. translators: Button of the dialog asking to confirm clearing the play queue: clears it.
 #. Translators: Label for the button that clears the cache
 #: src/app/components/widgets/queue_list/model.rs:360
-#: src/app/components/pages/settings/settings.blp:571
+#: src/app/components/pages/settings/settings.blp:573
 msgid "Clear"
 msgstr ""
 
@@ -1247,6 +1244,21 @@ msgstr ""
 msgid "16k"
 msgstr ""
 
+#. Translators: Title for the preference of how large lyrics are
+#: src/app/components/pages/settings/lyrics_settings.blp:12
+msgid "Text Size"
+msgstr ""
+
+#. Translators: Title for the preference of how much space is between lines of lyrics
+#: src/app/components/pages/settings/lyrics_settings.blp:40
+msgid "Line Spacing"
+msgstr ""
+
+#. Translators: Title for the preference to center lyrics
+#: src/app/components/pages/settings/lyrics_settings.blp:68
+msgid "Center Lyrics"
+msgstr ""
+
 #: src/app/components/pages/settings/pan.blp:5
 msgid "Stereo Pan"
 msgstr ""
@@ -1565,168 +1577,168 @@ msgid "60 FPS"
 msgstr ""
 
 #. Translators: Header for a group of preference items regarding audio
-#: src/app/components/pages/settings/settings.blp:384
+#: src/app/components/pages/settings/settings.blp:386
 msgid "Audio"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:389
+#: src/app/components/pages/settings/settings.blp:391
 msgid "Audio Backend"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:401
+#: src/app/components/pages/settings/settings.blp:403
 msgid "ALSA Device"
 msgstr ""
 
 #. Translators: Description for the item (ALSA Device) in preferences
-#: src/app/components/pages/settings/settings.blp:405
+#: src/app/components/pages/settings/settings.blp:407
 msgid "Applied only if audio backend is ALSA"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:415
+#: src/app/components/pages/settings/settings.blp:417
 msgid "Audio Quality"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:416
+#: src/app/components/pages/settings/settings.blp:418
 msgid "Streaming bitrate from Spotify (higher uses more bandwidth)"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:419
+#: src/app/components/pages/settings/settings.blp:421
 msgid "Normal"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:420
+#: src/app/components/pages/settings/settings.blp:422
 msgid "High"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:421
+#: src/app/components/pages/settings/settings.blp:423
 msgid "Very High"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:422
+#: src/app/components/pages/settings/settings.blp:424
 msgid "Lossless"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:428
+#: src/app/components/pages/settings/settings.blp:430
 msgid "Audio Format"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:429
+#: src/app/components/pages/settings/settings.blp:431
 msgid "Sample bit depth for audio output"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:445
+#: src/app/components/pages/settings/settings.blp:447
 msgid "Gapless Playback"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:446
+#: src/app/components/pages/settings/settings.blp:448
 msgid "Eliminates silence between consecutive tracks"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:450
+#: src/app/components/pages/settings/settings.blp:452
 msgid "Volume Curve"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:451
+#: src/app/components/pages/settings/settings.blp:453
 msgid "Controls how the volume slider responds"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:454
+#: src/app/components/pages/settings/settings.blp:456
 msgid "Logarithmic"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:455
+#: src/app/components/pages/settings/settings.blp:457
 msgid "Linear"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:456
+#: src/app/components/pages/settings/settings.blp:458
 msgid "Cubic"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:462
+#: src/app/components/pages/settings/settings.blp:464
 msgid "Mono Audio"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:463
+#: src/app/components/pages/settings/settings.blp:465
 msgid ""
 "Mix left and right channels together so both speakers play the same audio"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:467
+#: src/app/components/pages/settings/settings.blp:469
 msgid "Enable Normalisation"
 msgstr ""
 
-#: src/app/components/pages/settings/settings.blp:468
+#: src/app/components/pages/settings/settings.blp:470
 msgid "Automatically adjust volume between tracks"
 msgstr ""
 
 #. Translators: Header for a group of preference items regarding network
-#: src/app/components/pages/settings/settings.blp:482
+#: src/app/components/pages/settings/settings.blp:484
 msgid "Network"
 msgstr ""
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:487
+#: src/app/components/pages/settings/settings.blp:489
 msgid "Access Point Port"
 msgstr ""
 
 #. Translators: Longer description for an item (Access Point Port) in preferences
-#: src/app/components/pages/settings/settings.blp:491
+#: src/app/components/pages/settings/settings.blp:493
 msgid ""
 "Port used for connections to Spotify’s Access Point. Set to 0 if any port is "
 "fine."
 msgstr ""
 
 #. Translators: Header for a group of preference items regarding data caching
-#: src/app/components/pages/settings/settings.blp:502
+#: src/app/components/pages/settings/settings.blp:504
 msgid "Caching"
 msgstr ""
 
 #. Translators: Description under the Caching preferences header
-#: src/app/components/pages/settings/settings.blp:506
+#: src/app/components/pages/settings/settings.blp:508
 msgid "Control how Riff caches data locally."
 msgstr ""
 
 #. Translators: Title for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:511
+#: src/app/components/pages/settings/settings.blp:513
 msgid "Memory Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:515
+#: src/app/components/pages/settings/settings.blp:517
 msgid "Maximum memory allocated for caching data while Riff is running."
 msgstr ""
 
 #. Translators: Title for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:528
+#: src/app/components/pages/settings/settings.blp:530
 msgid "Disk Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:532
+#: src/app/components/pages/settings/settings.blp:534
 msgid "Maximum disk space allocated for caching data between sessions."
 msgstr ""
 
 #. Translators: Title for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:545
+#: src/app/components/pages/settings/settings.blp:547
 msgid "Audio Cache Size (MB)"
 msgstr ""
 
 #. Translators: Description for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:549
+#: src/app/components/pages/settings/settings.blp:551
 msgid "Maximum disk space allocated for caching downloaded audio."
 msgstr ""
 
 #. Translators: Title for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:562
+#: src/app/components/pages/settings/settings.blp:564
 msgid "Clear Cache"
 msgstr ""
 
 #. Translators: Description for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:566
+#: src/app/components/pages/settings/settings.blp:568
 msgid "Remove all cached data and images stored on disk"
 msgstr ""
 
@@ -1891,6 +1903,31 @@ msgstr ""
 
 #: src/app/components/widgets/selection/selection_toolbar.blp:61
 msgid "Remove"
+msgstr ""
+
+#. Translators: Shown in place of lyrics when none were found for the track.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:12
+msgid "No Lyrics Available"
+msgstr ""
+
+#. Translators: Shown in place of lyrics for a track without vocals.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:22
+msgid "No Lyrics"
+msgstr ""
+
+#. Translators: Shown under "No Lyrics", explaining that the track has no vocals.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:24
+msgid "This track is instrumental"
+msgstr ""
+
+#. Translators: Shown in place of lyrics when they could not be fetched.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:34
+msgid "Couldn’t Load Lyrics"
+msgstr ""
+
+#. Translators: Button over the lyrics, shown after scrolling away from the line being sung. It scrolls back to that line.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:60
+msgid "Sync"
 msgstr ""
 
 #: src/window.blp:297

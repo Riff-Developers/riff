@@ -14,6 +14,7 @@ mod image;
 pub(crate) mod providers;
 mod scheduler;
 pub(crate) mod service;
+mod services;
 
 #[cfg(debug_assertions)]
 pub(crate) mod dev;
@@ -24,6 +25,7 @@ pub use providers::spotify::{parse_link, spotify_service};
 pub use remote::ContentUris;
 pub use scheduler::{Load, LoadPriority, BACKGROUND_EPOCH};
 pub use service::{ApiService, TrackLookup};
+pub use services::lrclib::set_client as set_lyrics_client;
 
 #[cfg(debug_assertions)]
 pub use dev::{is_simulate_offline, set_injected_error, set_simulate_offline};

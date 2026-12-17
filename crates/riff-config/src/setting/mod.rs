@@ -7,7 +7,7 @@ pub use support::{Choice, SettingsSupport, Unavailable, Values};
 mod store;
 #[cfg(feature = "gio")]
 pub use store::{
-    megabytes, BackgroundMovement, BackgroundStyle, CloseWindowBehavior,
+    megabytes, BackgroundMovement, BackgroundStyle, CloseWindowBehavior, LyricsSettings,
     NowPlayingBackgroundSettings, PinnedKind, PinnedObject, SetResult, SettingsStore,
     WindowGeometry,
 };

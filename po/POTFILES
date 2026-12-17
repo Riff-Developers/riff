@@ -48,6 +48,7 @@ src/app/components/pages/login/login.rs
 src/app/components/pages/queue/queue_page.blp
 src/app/components/pages/search/search.blp
 src/app/components/pages/settings/equalizer.blp
+src/app/components/pages/settings/lyrics_settings.blp
 src/app/components/pages/settings/pan.blp
 src/app/components/pages/settings/pitch.blp
 src/app/components/pages/settings/settings.blp
@@ -63,6 +64,7 @@ src/app/components/widgets/details_page/header.blp
 src/app/components/widgets/details_page/details_section.blp
 src/app/components/widgets/track_list/track_row.blp
 src/app/components/widgets/selection/selection_toolbar.blp
+src/app/components/widgets/lyrics_view/lyrics_view.blp
 src/window.blp
 src/app/components/pages/details_album/widget.rs
 src/app/components/pages/queue/widget.rs
