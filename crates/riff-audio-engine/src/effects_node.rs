@@ -287,8 +287,11 @@ fn run(
         NODE_NAME,
         properties! {
             *pw::keys::MEDIA_TYPE => "Audio",
-            *pw::keys::MEDIA_CATEGORY => "Capture",
-            *pw::keys::MEDIA_ROLE => "Music",
+            *pw::keys::MEDIA_CATEGORY => "Filter",
+            *pw::keys::MEDIA_ROLE => "DSP",
+            // Direction::Input defaults to Stream/Input/Audio, which
+            // pipewire-pulse exposes as microphone capture.
+            *pw::keys::MEDIA_CLASS => "Audio/DSP",
             *pw::keys::NODE_NAME => NODE_NAME,
             *pw::keys::NODE_DESCRIPTION => "Riff Effects",
             *pw::keys::NODE_GROUP => NODE_NAME,
