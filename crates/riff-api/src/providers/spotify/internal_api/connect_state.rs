@@ -541,6 +541,10 @@ impl WireTrack {
         {
             return None;
         }
+        self.playing_id()
+    }
+
+    fn playing_id(&self) -> Option<String> {
         self.uri.strip_prefix(TRACK_URI_PREFIX).map(str::to_string)
     }
 }
@@ -590,7 +594,7 @@ impl WirePlayerState {
             RepeatMode::Off
         };
         RemotePlayback {
-            track_id: self.track.as_ref().and_then(WireTrack::track_id),
+            track_id: self.track.as_ref().and_then(WireTrack::playing_id),
             context: self.context_uri.as_deref().and_then(parse_context_uri),
             is_playing,
             position_ms: position.max(0) as u32,
@@ -877,6 +881,20 @@ mod tests {
         );
         assert_eq!(parse_push(r#"{"type":"pong"}"#), RemotePush::Other);
         assert_eq!(parse_push("not json"), RemotePush::Other);
+    }
+
+    #[test]
+    fn a_repeated_track_hidden_in_the_queue_still_plays() {
+        let cluster: WireCluster = serde_json::from_str(
+            r#"{"active_device_id": "riff", "player_state": {"is_playing": true,
+                "options": {"repeating_track": true},
+                "track": {"uri": "spotify:track:t1", "metadata": {"hidden_in_queue": "true"}},
+                "next_tracks": [{"uri": "spotify:track:t1", "metadata": {"hidden_in_queue": "true"}}]}}"#,
+        )
+        .unwrap();
+        let playback = cluster.into_model().playback.unwrap();
+        assert_eq!(playback.track_id.as_deref(), Some("t1"));
+        assert_eq!(playback.next[0].track_id, None);
     }
 
     #[test]
