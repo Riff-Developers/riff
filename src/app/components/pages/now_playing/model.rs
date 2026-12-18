@@ -1,7 +1,9 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::app::components::{dispatch_api_call, QueueListModel, SimpleHeaderBarModel};
+use crate::app::components::{
+    dispatch_api_call, DeviceSelectorModel, QueueListModel, SimpleHeaderBarModel,
+};
 use crate::app::models::{ImageSet, RepeatMode, Track};
 use crate::app::state::{BrowserAction, Details, ItemId, LikedTracks, PlaybackAction};
 use crate::app::{AppAction, AppEvent, AppModel, Dispatcher};
@@ -43,6 +45,10 @@ impl NowPlayingModel {
 
     pub fn queue_list_model(&self) -> Rc<QueueListModel> {
         self.queue_list.clone()
+    }
+
+    pub fn device_selector_model(&self) -> DeviceSelectorModel {
+        DeviceSelectorModel::new(self.app_model.clone(), self.dispatcher.clone())
     }
 
     pub fn current_track(&self) -> Option<Track> {

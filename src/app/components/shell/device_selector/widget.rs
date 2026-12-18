@@ -153,6 +153,10 @@ fn device_row(entry: &DeviceEntry) -> gtk::ListBoxRow {
 }
 
 impl DeviceSelectorWidget {
+    pub fn set_popover_position(&self, position: gtk::PositionType) {
+        self.imp().popover.set_position(position);
+    }
+
     pub fn connect_switch_device<F>(&self, f: F)
     where
         F: Fn(Option<String>) + 'static,
