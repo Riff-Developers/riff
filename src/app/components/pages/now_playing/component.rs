@@ -9,8 +9,8 @@ use riff_core::load;
 use super::{NowPlayingModel, NowPlayingWidget};
 use crate::app::components::utils::{decode_px, Clock};
 use crate::app::components::{
-    AnimatedBackground, BarTrack, Component, EventListener, PageHeader, QueueList,
-    SimpleHeaderBarModelWrapper, TrackTicker,
+    AnimatedBackground, BarTrack, Component, DeviceSelector, DeviceSelectorWidget, EventListener,
+    PageHeader, QueueList, SimpleHeaderBarModelWrapper, TrackTicker,
 };
 use crate::app::models::{Track, TrackExt};
 use crate::app::state::{Event, ItemId, PlaybackFields, SavedChanged};
@@ -57,6 +57,18 @@ impl NowPlaying {
         queue_list.connect_scrolling();
         let queue_rows = queue_list.widget().clone();
         children.push(Box::new(queue_list));
+
+        let device_selector: DeviceSelectorWidget = glib::Object::builder()
+            .property("valign", gtk::Align::Center)
+            .property("focus-on-click", false)
+            .property("can-focus", false)
+            .build();
+        device_selector.set_popover_position(gtk::PositionType::Bottom);
+        header.add_end(&device_selector);
+        children.push(Box::new(DeviceSelector::new(
+            device_selector,
+            model.device_selector_model(),
+        )));
 
         Self::connect_controls(&widget, &model);
         let bar = header.bar();
