@@ -12,6 +12,7 @@ use crate::app::state::PinKind;
 use crate::app::state::{ItemId, PageFields, Route, SelectionContext, SelectionState, PAGE_SIZE};
 use crate::app::{AppAction, AppEvent, AppModel, Dispatcher, SongsSource};
 use crate::{impl_source_page, impl_source_track_list, impl_track_list_model_base};
+use riff_config::{Setting, SettingsStore};
 use riff_core::library;
 use riff_core::screens::AlbumScreen;
 
@@ -64,6 +65,15 @@ impl PageModel for DetailsModel {
 
     fn get_subtitle(&self) -> Option<String> {
         Some(self.get_album_info()?.artists_name())
+    }
+
+    fn get_subtitle_detail(&self) -> Option<String> {
+        if !SettingsStore::new().bool(Setting::ShowAlbumYear) {
+            return None;
+        }
+        self.get_album_info()?
+            .release_date
+            .map(|date| date.year.to_string())
     }
 
     fn get_artwork(&self) -> Option<ImageSet> {
@@ -154,6 +164,9 @@ impl PageModel for DetailsModel {
         event
             .page_loaded(&Route::Album(self.id.clone()))
             .is_some_and(|loaded| loaded.contains(PageFields::INFO))
+            || event
+                .settings()
+                .is_some_and(|changed| changed.contains(Setting::ShowAlbumYear))
     }
 
     fn should_refresh_liked(&self, event: &AppEvent) -> bool {
