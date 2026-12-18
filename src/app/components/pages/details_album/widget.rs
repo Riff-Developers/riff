@@ -25,6 +25,7 @@ impl Details {
     pub fn new(model: Rc<DetailsModel>, header: PageHeader) -> Self {
         let mut component =
             DetailsPageComponent::new(model.clone(), model.to_headerbar_model(), header);
+        component.set_show_detail_before_links(true);
         component.create_track_list(None);
 
         let modal = ReleaseDetailsDialog::new();

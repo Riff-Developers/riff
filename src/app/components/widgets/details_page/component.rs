@@ -21,6 +21,7 @@ pub struct DetailsPageComponent<M> {
     content: gtk::Box,
     children: Vec<Box<dyn EventListener>>,
     header: PageHeader,
+    show_detail_before_links: bool,
     page_menu: Rc<RefCell<Vec<(String, String, Rc<dyn Fn()>)>>>,
 }
 
@@ -62,10 +63,15 @@ impl<M: PinnedPageModel + 'static> DetailsPageComponent<M> {
             content,
             children: vec![],
             header,
+            show_detail_before_links: false,
             page_menu: Default::default(),
         };
         c.wire();
         c
+    }
+
+    pub fn set_show_detail_before_links(&mut self, show: bool) {
+        self.show_detail_before_links = show;
     }
 
     /// Create a [`TrackList`] child, appending an optional label and a `ListView`
@@ -317,6 +323,7 @@ impl<M: PinnedPageModel + 'static> DetailsPageComponent<M> {
             self.page.header().set_subtitle_links(
                 &artists,
                 detail.as_deref(),
+                self.show_detail_before_links,
                 clone!(
                     #[weak(rename_to = m)]
                     self.model,
