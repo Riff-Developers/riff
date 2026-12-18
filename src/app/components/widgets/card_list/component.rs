@@ -275,6 +275,13 @@ impl EventListener for EmbeddedCardList {
             self.card_list.update_size(self.size.get());
             self.view_menu.sync(self.layout.get());
         }
+        if event
+            .settings()
+            .is_some_and(|changed| changed.contains(Setting::ShowAlbumYear))
+        {
+            self.card_list
+                .set_show_release_year(SettingsStore::new().bool(Setting::ShowAlbumYear));
+        }
         if changes_playing_card(event) {
             self.card_list.set_playing((self.playing_card)());
         }
