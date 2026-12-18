@@ -4,11 +4,14 @@ use crate::events::{ItemId, PlaylistFields};
 use crate::library::{Pin, PinKind, PlaylistSummary};
 use crate::navigation::{EntryId, Route};
 
+use super::Details;
+
 #[derive(Clone, Debug)]
 pub enum BrowserAction {
     Navigation(NavigationAction),
     Search(SearchAction),
     Library(LibraryAction),
+    ShowDetails(Option<Details>),
 }
 
 #[derive(Clone, Debug)]

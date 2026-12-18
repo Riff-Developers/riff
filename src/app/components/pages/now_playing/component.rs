@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use riff_config::setting::BackgroundStyle;
 use riff_config::{Setting, SettingsStore};
-use riff_core::{load, lyrics};
+use riff_core::load;
 
 use super::{NowPlayingModel, NowPlayingWidget};
 use crate::app::components::utils::{decode_px, Clock};
@@ -17,7 +17,6 @@ use crate::app::state::{Event, ItemId, PlaybackFields, SavedChanged};
 use crate::app::AppEvent;
 
 const ARTWORK_SIZE: i32 = 640;
-const LYRICS_SKELETON_DELAY: std::time::Duration = std::time::Duration::from_millis(150);
 const ARTWORK_SKELETON_DELAY: std::time::Duration = std::time::Duration::from_millis(150);
 
 pub struct NowPlaying {
@@ -132,6 +131,18 @@ impl NowPlaying {
             backdrop,
             move |_| backdrop.set_reveal_child(true)
         ));
+        widget.connect_map(clone!(
+            #[weak]
+            model,
+            move |widget| widget.show_details(model.details())
+        ));
+        widget.connect_tab_picked(clone!(
+            #[weak]
+            model,
+            #[weak]
+            widget,
+            move || model.show_details(widget.details())
+        ));
         widget.connect_unmap(clone!(
             #[weak]
             backdrop,
@@ -170,11 +181,7 @@ impl NowPlaying {
     }
 
     fn update_lyrics_settings(&self) {
-        let settings = self.settings.lyrics();
-        let lyrics = self.widget.lyrics();
-        lyrics.set_text_scale(f64::from(settings.text_size) / 100.0);
-        lyrics.set_line_spacing(settings.line_spacing);
-        lyrics.set_centered(settings.centered);
+        self.widget.lyrics().apply_settings(&self.settings.lyrics());
     }
 
     fn update_clock(&self) {
@@ -295,59 +302,11 @@ impl NowPlaying {
         model: &NowPlayingModel,
         current: &Rc<RefCell<Option<String>>>,
     ) {
-        if !widget.lyrics_shown() {
-            return;
+        if widget.lyrics_shown() {
+            widget
+                .lyrics()
+                .load(model.api(), model.current_track(), current);
         }
-        let Some(track) = model.current_track() else {
-            current.replace(None);
-            widget.lyrics().set_lyrics(None);
-            return;
-        };
-        let id = track.rri.id.clone();
-        if current.borrow().as_ref() == Some(&id) {
-            return;
-        }
-        current.replace(Some(id.clone()));
-        widget.lyrics().clear();
-
-        let api = model.api();
-        let widget = widget.downgrade();
-        let current = Rc::clone(current);
-        let tag = load::visible();
-        let loaded = Rc::new(Cell::new(false));
-        glib::timeout_add_local_once(LYRICS_SKELETON_DELAY, {
-            let widget = widget.clone();
-            let current = Rc::clone(&current);
-            let loaded = Rc::clone(&loaded);
-            let id = id.clone();
-            move || {
-                if loaded.get() || current.borrow().as_ref() != Some(&id) {
-                    return;
-                }
-                if let Some(widget) = widget.upgrade() {
-                    widget.lyrics().set_loading();
-                }
-            }
-        });
-        glib::MainContext::default().spawn_local(async move {
-            let found = lyrics::find(&api, &track, tag).await;
-            loaded.set(true);
-
-            if current.borrow().as_ref() != Some(&id) {
-                return;
-            }
-            let Some(widget) = widget.upgrade() else {
-                return;
-            };
-            match found {
-                Ok(lyrics) => widget.lyrics().set_lyrics(lyrics),
-                Err(e) => {
-                    debug!("now playing: no lyrics for {id}: {e}");
-                    current.replace(None);
-                    widget.lyrics().set_failed();
-                }
-            }
-        });
     }
 
     fn load_waveform(&self, id: String) {

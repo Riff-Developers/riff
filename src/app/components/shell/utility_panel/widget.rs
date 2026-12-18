@@ -6,6 +6,10 @@ use libadwaita::prelude::*;
 use libadwaita::subclass::prelude::*;
 
 use crate::app::components::labels;
+use crate::app::state::Details;
+
+const LYRICS: &str = "lyrics";
+const QUEUE: &str = "queue";
 
 mod imp {
     use super::*;
@@ -16,11 +20,13 @@ mod imp {
         #[template_child]
         pub resize_handle: TemplateChild<gtk::Box>,
         #[template_child]
-        pub content: TemplateChild<libadwaita::Bin>,
+        pub pages: TemplateChild<libadwaita::ViewStack>,
+        #[template_child]
+        pub lyrics: TemplateChild<libadwaita::Bin>,
+        #[template_child]
+        pub queue: TemplateChild<libadwaita::Bin>,
         #[template_child]
         pub header: TemplateChild<libadwaita::HeaderBar>,
-        #[template_child]
-        pub title: TemplateChild<libadwaita::WindowTitle>,
         #[template_child]
         pub selection_header: TemplateChild<libadwaita::HeaderBar>,
         #[template_child]
@@ -46,7 +52,12 @@ mod imp {
         }
     }
 
-    impl ObjectImpl for UtilityPanelWidget {}
+    impl ObjectImpl for UtilityPanelWidget {
+        fn constructed(&self) {
+            self.parent_constructed();
+            self.obj().show_details(Details::Queue);
+        }
+    }
     impl WidgetImpl for UtilityPanelWidget {}
     impl BinImpl for UtilityPanelWidget {}
 }
@@ -62,11 +73,31 @@ impl UtilityPanelWidget {
         &self.imp().resize_handle
     }
 
-    /// Show `content` under a header titled `title`.
-    pub fn set_content(&self, content: Option<&gtk::Widget>, title: &str) {
+    pub fn set_content(&self, lyrics: Option<&gtk::Widget>, queue: Option<&gtk::Widget>) {
         let imp = self.imp();
-        imp.content.set_child(content);
-        imp.title.set_title(title);
+        imp.lyrics.set_child(lyrics);
+        imp.queue.set_child(queue);
+    }
+
+    pub fn details(&self) -> Details {
+        if self.imp().pages.visible_child_name().as_deref() == Some(LYRICS) {
+            Details::Lyrics
+        } else {
+            Details::Queue
+        }
+    }
+
+    pub fn show_details(&self, details: Details) {
+        self.imp().pages.set_visible_child_name(match details {
+            Details::Lyrics => LYRICS,
+            Details::Queue => QUEUE,
+        });
+    }
+
+    pub fn connect_details_notify<F: Fn() + 'static>(&self, f: F) {
+        self.imp()
+            .pages
+            .connect_visible_child_name_notify(move |_| f());
     }
 
     pub fn connect_selection_cancel<F: Fn() + 'static>(&self, f: F) {

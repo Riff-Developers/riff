@@ -10,6 +10,7 @@ use crate::app::components::{
     display_add_css_provider, labels, LyricsView, PlaybackControlsWidget, WaveformSeekRow,
 };
 use crate::app::models::Track;
+use crate::app::state::Details;
 
 use super::arrangement::{Arrangement, Shown};
 use super::baked_bin::BakedBin;
@@ -96,6 +97,7 @@ mod imp {
         pub fading_with: RefCell<Vec<gtk::Widget>>,
         pub faded: Cell<bool>,
         pub faded_handlers: RefCell<Vec<FadedHandler>>,
+        pub tab_handlers: RefCell<Vec<FadedHandler>>,
         pub watched_window:
             RefCell<Option<(glib::WeakRef<gtk::Window>, gtk::EventControllerLegacy)>>,
     }
@@ -170,7 +172,7 @@ mod imp {
     impl WidgetImpl for NowPlayingWidget {
         fn map(&self) {
             self.parent_map();
-            self.obj().tab_pressed(TRACK);
+            self.obj().show_tab(TRACK);
             self.obj().watch_window();
         }
 
@@ -472,9 +474,36 @@ impl NowPlayingWidget {
     }
 
     fn tab_pressed(&self, name: &'static str) {
+        self.show_tab(name);
+        for handler in self.imp().tab_handlers.borrow().iter() {
+            handler();
+        }
+    }
+
+    fn show_tab(&self, name: &'static str) {
         let imp = self.imp();
         imp.current_tab.set(name);
         imp.arrangement.pick(name != TRACK);
+    }
+
+    pub fn connect_tab_picked<F: Fn() + 'static>(&self, f: F) {
+        self.imp().tab_handlers.borrow_mut().push(Box::new(f));
+    }
+
+    pub fn details(&self) -> Option<Details> {
+        match self.imp().current_tab.get() {
+            LYRICS => Some(Details::Lyrics),
+            QUEUE => Some(Details::Queue),
+            _ => None,
+        }
+    }
+
+    pub fn show_details(&self, details: Option<Details>) {
+        self.show_tab(match details {
+            Some(Details::Lyrics) => LYRICS,
+            Some(Details::Queue) => QUEUE,
+            None => TRACK,
+        });
     }
 
     fn turn_handles(&self) -> [(gtk::Button, bool); 2] {
