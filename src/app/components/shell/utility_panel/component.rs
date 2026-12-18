@@ -3,6 +3,7 @@ use std::rc::Rc;
 
 use super::UtilityPanelWidget;
 use crate::app::components::WindowLayout;
+use crate::app::state::Details;
 
 /// The panel beside the content, at the window's end. Whatever it shows is
 /// set with [`UtilityPanel::set_content`]; without content it leaves the
@@ -25,17 +26,17 @@ impl UtilityPanel {
             split,
             layout,
         };
-        panel.set_content(None, "");
+        panel.set_content(None, None);
         panel
     }
 
-    pub fn set_content(&self, content: Option<&gtk::Widget>, title: &str) {
-        self.widget.set_content(content, title);
-        self.split
-            .set_sidebar(content.is_some().then_some(&self.widget));
+    pub fn set_content(&self, lyrics: Option<&gtk::Widget>, queue: Option<&gtk::Widget>) {
+        self.widget.set_content(lyrics, queue);
+        let has_content = lyrics.is_some() || queue.is_some();
+        self.split.set_sidebar(has_content.then_some(&self.widget));
         self.widget
             .resize_handle()
-            .set_visible(content.is_some() && !self.split.is_collapsed());
+            .set_visible(has_content && !self.split.is_collapsed());
     }
 
     pub fn set_selection(&self, selected: Option<usize>, all_selected: bool) {
@@ -48,6 +49,18 @@ impl UtilityPanel {
 
     pub fn connect_select_all<F: Fn() + 'static>(&self, f: F) {
         self.widget.connect_select_all(f);
+    }
+
+    pub fn details(&self) -> Details {
+        self.widget.details()
+    }
+
+    pub fn show_details(&self, details: Details) {
+        self.widget.show_details(details);
+    }
+
+    pub fn connect_details_notify<F: Fn() + 'static>(&self, f: F) {
+        self.widget.connect_details_notify(f);
     }
 
     pub fn is_open(&self) -> bool {

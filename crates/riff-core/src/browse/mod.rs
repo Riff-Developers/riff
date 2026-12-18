@@ -8,11 +8,18 @@ use crate::navigation::{HomePage, Navigator, Route, Transition};
 
 pub use actions::{BrowserAction, LibraryAction, NavigationAction, SearchAction};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Details {
+    Lyrics,
+    Queue,
+}
+
 #[derive(Default)]
 pub struct Browser {
     navigator: Navigator,
     query: String,
     filter: Option<SearchType>,
+    details: Option<Details>,
 }
 
 impl Browser {
@@ -26,6 +33,10 @@ impl Browser {
 
     pub fn navigator(&self) -> &Navigator {
         &self.navigator
+    }
+
+    pub fn details(&self) -> Option<Details> {
+        self.details
     }
 
     pub fn search_query(&self) -> &str {
@@ -67,6 +78,10 @@ impl Browser {
                     changed: SearchFields::FILTER,
                 }
                 .into()]
+            }
+            BrowserAction::ShowDetails(details) => {
+                self.details = *details;
+                vec![]
             }
             BrowserAction::Search(_) | BrowserAction::Library(_) => vec![],
         }
@@ -121,6 +136,20 @@ mod tests {
 
     fn forward(browser: &mut Browser) -> Vec<Event> {
         browser.apply(&NavigationAction::Forward.into(), false)
+    }
+
+    #[test]
+    fn shown_details_outlast_navigation() {
+        let _epoch = load::epoch_lock();
+        let mut browser = Browser::default();
+        assert_eq!(browser.details(), None);
+
+        browser.apply(&BrowserAction::ShowDetails(Some(Details::Lyrics)), false);
+        navigate(&mut browser, Route::Home(HomePage::NowPlaying));
+        assert_eq!(browser.details(), Some(Details::Lyrics));
+
+        browser.apply(&BrowserAction::ShowDetails(None), false);
+        assert_eq!(browser.details(), None);
     }
 
     #[test]

@@ -1,4 +1,3 @@
-use gettextrs::gettext;
 use gtk::prelude::*;
 use std::rc::Rc;
 
@@ -50,11 +49,6 @@ impl QueuePage {
 
     pub fn widget(&self) -> &QueuePageWidget {
         &self.widget
-    }
-
-    pub fn title() -> String {
-        // translators: Title of the queue, listing what plays next, when it's shown beside the content.
-        gettext("Queue")
     }
 }
 

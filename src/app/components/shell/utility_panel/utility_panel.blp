@@ -27,8 +27,9 @@ template $UtilityPanelWidget : Adw.Bin {
           "utility-panel__header",
         ]
 
-        // Set with the content (see UtilityPanel::set_content)
-        title-widget: Adw.WindowTitle title {};
+        title-widget: Adw.InlineViewSwitcher {
+          stack: pages;
+        };
       }
 
       Adw.HeaderBar selection_header {
@@ -62,8 +63,24 @@ template $UtilityPanelWidget : Adw.Bin {
       }
 
       // Set with UtilityPanel::set_content
-      Adw.Bin content {
+      Adw.ViewStack pages {
         vexpand: true;
+
+        Adw.ViewStackPage {
+          name: "lyrics";
+          /* Translators: A tab of the panel beside the content, showing the current song's lyrics. */
+          title: _("Lyrics");
+
+          child: Adw.Bin lyrics {};
+        }
+
+        Adw.ViewStackPage {
+          name: "queue";
+          /* Translators: A tab of the panel beside the content, listing what plays next. */
+          title: _("Queue");
+
+          child: Adw.Bin queue {};
+        }
       }
     }
   };

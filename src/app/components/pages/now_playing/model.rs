@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use crate::app::components::{dispatch_api_call, QueueListModel, SimpleHeaderBarModel};
 use crate::app::models::{ImageSet, RepeatMode, Track};
-use crate::app::state::{ItemId, LikedTracks, PlaybackAction};
+use crate::app::state::{BrowserAction, Details, ItemId, LikedTracks, PlaybackAction};
 use crate::app::{AppAction, AppEvent, AppModel, Dispatcher};
 use riff_core::events::PlaybackSnapshot;
 use riff_core::library;
@@ -107,6 +107,15 @@ impl NowPlayingModel {
     pub fn seek_to(&self, position: u32) {
         self.dispatcher
             .dispatch(PlaybackAction::Seek(position).into());
+    }
+
+    pub fn details(&self) -> Option<Details> {
+        self.app_model.get_state().browser.details()
+    }
+
+    pub fn show_details(&self, details: Option<Details>) {
+        self.dispatcher
+            .dispatch(BrowserAction::ShowDetails(details).into());
     }
 
     pub fn view_album(&self) {

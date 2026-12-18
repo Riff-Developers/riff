@@ -16,6 +16,9 @@ pub use details_user::*;
 mod now_playing;
 pub use now_playing::*;
 
+mod lyrics;
+pub use lyrics::*;
+
 mod queue;
 pub use queue::*;
 
