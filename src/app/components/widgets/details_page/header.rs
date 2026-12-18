@@ -402,6 +402,7 @@ impl DetailsHeader {
         &self,
         artists: &[(String, String)],
         detail: Option<&str>,
+        show_detail_before_links: bool,
         on_clicked: F,
     ) {
         let imp = self.widget.imp();
@@ -418,6 +419,10 @@ impl DetailsHeader {
         // Show the links box in place of the plain subtitle label.
         links_box.set_visible(true);
         imp.subtitle_label.set_visible(false);
+
+        if let (Some(detail), true) = (detail, show_detail_before_links) {
+            append_detail_label(links_box, &format!("{detail}{DETAIL_SEPARATOR}"));
+        }
 
         let on_clicked = Rc::new(on_clicked);
         for (i, (id, name)) in artists.iter().enumerate() {
@@ -460,10 +465,8 @@ impl DetailsHeader {
             links_box.append_link(&label);
         }
 
-        if let Some(detail) = detail {
-            let detail_label = gtk::Label::new(Some(&format!("{DETAIL_SEPARATOR}{detail}")));
-            detail_label.add_css_class("body");
-            links_box.append_link(&detail_label);
+        if let (Some(detail), false) = (detail, show_detail_before_links) {
+            append_detail_label(links_box, &format!("{DETAIL_SEPARATOR}{detail}"));
         }
     }
 
@@ -473,6 +476,12 @@ impl DetailsHeader {
     pub fn widget_weak(&self) -> gtk::glib::WeakRef<DetailsHeaderWidget> {
         self.widget.downgrade()
     }
+}
+
+fn append_detail_label(links_box: &SubtitleLinksBox, text: &str) {
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("body");
+    links_box.append_link(&label);
 }
 
 /// Ensure the GObject type is registered (called at app startup).

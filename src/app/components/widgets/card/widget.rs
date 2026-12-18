@@ -13,6 +13,7 @@ use crate::app::models::{CardLayout, CardModel, CardSize};
 use riff_api::models::is_resource_url;
 use riff_api::ApiService;
 
+use riff_config::{Setting, SettingsStore};
 use riff_core::load;
 use std::sync::Arc;
 
@@ -79,6 +80,9 @@ mod imp {
         pub subtitle_label: TemplateChild<gtk::Label>,
 
         #[template_child]
+        pub release_year_label: TemplateChild<gtk::Label>,
+
+        #[template_child]
         pub cover: TemplateChild<gtk::Overlay>,
 
         #[template_child]
@@ -103,6 +107,7 @@ mod imp {
                 label_box: Default::default(),
                 title_label: Default::default(),
                 subtitle_label: Default::default(),
+                release_year_label: Default::default(),
                 cover: Default::default(),
                 cover_image: Default::default(),
                 playing_indicator: Default::default(),
@@ -358,11 +363,13 @@ impl CardWidget {
                 imp.label_box.set_visible(true);
                 imp.title_label.set_halign(gtk::Align::Start);
                 imp.subtitle_label.set_halign(gtk::Align::Start);
+                imp.release_year_label.set_halign(gtk::Align::Start);
             }
             _ => {
                 imp.label_box.set_visible(true);
                 imp.title_label.set_halign(gtk::Align::Fill);
                 imp.subtitle_label.set_halign(gtk::Align::Fill);
+                imp.release_year_label.set_halign(gtk::Align::Fill);
             }
         }
         self.queue_resize();
@@ -376,6 +383,10 @@ impl CardWidget {
     /// The Spotify ID of the item this card represents.
     pub fn card_id(&self) -> String {
         self.imp().card_id.borrow().clone()
+    }
+
+    pub fn set_show_release_year(&self, show: bool) {
+        self.imp().release_year_label.set_visible(show)
     }
 
     /// Bind this card to a model, loading artwork asynchronously.
@@ -392,6 +403,7 @@ impl CardWidget {
             let title = model.title();
             let subtitle = model.subtitle();
             let position = model.insertion_position();
+            let release_year_label = model.release_year();
             let is_visible = position <= VISIBLE_THRESHOLD as i64;
             // Captured now, since the off-screen branch defers to an idle
             // callback by which point the user may have navigated away.
@@ -410,6 +422,8 @@ impl CardWidget {
                     this.imp().title_label.set_label(&title);
                     this.imp().subtitle_label.set_label(&subtitle);
                     this.imp().subtitle_label.set_visible(!subtitle.is_empty());
+                    this.imp().release_year_label.set_label(&release_year_label);
+                    this.set_show_release_year(SettingsStore::new().bool(Setting::ShowAlbumYear));
                     this.set_tooltip_text(Some(&title));
                     this.set_loaded();
                 }

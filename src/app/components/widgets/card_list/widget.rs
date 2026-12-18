@@ -441,6 +441,10 @@ impl CardList {
         self.placeholder_count.get() > 0
     }
 
+    pub fn set_show_release_year(&self, show: bool) {
+        self.for_each_card(|card| card.set_show_release_year(show))
+    }
+
     /// Count the number of visible (non-placeholder) children after filtering.
     ///
     /// FlowBox filtering uses `set_child_visible` rather than `set_visible`,
