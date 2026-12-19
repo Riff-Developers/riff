@@ -259,7 +259,7 @@ fn sway(layer: &Layer, index: usize, time: f64, direction: f64) -> (f64, f64) {
 }
 
 fn random(layer: &Layer, index: usize, time: f64) -> (f64, f64) {
-    let side = if index % 2 == 0 { 1.0 } else { -1.0 };
+    let side = if index.is_multiple_of(2) { 1.0 } else { -1.0 };
     let turned = side * layer.rate * RANDOM_RATE * time;
     RANDOM_LOOPS
         .iter()
@@ -1519,7 +1519,7 @@ mod tests {
 
     #[test]
     fn linear_keeps_going_while_the_others_stay_near_home() {
-        for index in 0..LAYER_COUNT {
+        for (index, layer) in LAYERS.iter().enumerate() {
             let reach = |movement, time| {
                 let (x, y) = layer_offset(index, motion_at(time), moving(movement));
                 x.hypot(y)
@@ -1530,7 +1530,7 @@ mod tests {
             );
             for movement in [BackgroundMovement::Sway, BackgroundMovement::Random] {
                 for minute in 0..600 {
-                    let limit = LAYERS[index].reach * SQRT_2 * 1.01;
+                    let limit = layer.reach * SQRT_2 * 1.01;
                     assert!(reach(movement, f64::from(minute) * 60.0) <= limit);
                 }
             }

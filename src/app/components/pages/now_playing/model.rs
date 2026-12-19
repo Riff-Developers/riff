@@ -238,7 +238,7 @@ mod tests {
         assert!(model.is_playing());
 
         model.view_album();
-        let action = receiver.try_next().ok().flatten().expect("an action");
+        let action = receiver.try_recv().expect("an action");
         assert!(matches!(
             action,
             AppAction::Core(crate::app::state::Action::Browser(crate::app::state::BrowserAction::Navigation(

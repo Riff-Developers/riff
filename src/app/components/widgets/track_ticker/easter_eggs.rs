@@ -169,7 +169,7 @@ fn christmas() -> Vec<String> {
         ["❄", "❅", "❆"]
             .iter()
             .enumerate()
-            .map(|(i, flake)| raised(flake, (k + i) % 2 == 0))
+            .map(|(i, flake)| raised(flake, (k + i).is_multiple_of(2)))
             .collect::<Vec<_>>()
             .join(" ")
     };

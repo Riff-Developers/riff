@@ -393,6 +393,6 @@ mod tests {
         let speed = |t: f64| (pulse_angle(t + 0.001) - pulse_angle(t - 0.001)) / 0.002;
         assert!(speed(0.01) < 20.0, "{}", speed(0.01));
         let peak = speed(PULSE_SECONDS / 2.0);
-        assert!((850.0..1000.0).contains(&peak), "{peak}");
+        assert!((850.0..1000.0).contains(&peak), "{}", peak);
     }
 }

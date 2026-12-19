@@ -201,10 +201,7 @@ impl RiffOauthClient {
             .await
             .map_err(|e| match e {
                 RequestTokenError::ServerResponse(res) => {
-                    error!(
-                        "An error occured while exchange a code: {}",
-                        res.to_string()
-                    );
+                    error!("An error occured while exchange a code: {}", res);
                     OAuthError::ExchangeCode { e: res.to_string() }
                 }
                 e => OAuthError::ExchangeCode { e: e.to_string() },

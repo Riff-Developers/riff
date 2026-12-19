@@ -60,7 +60,7 @@ fn copyright_text(copyrights: &[sp::CopyrightObject]) -> String {
         let (symbol, text) = PREFIXES
             .iter()
             .find_map(|(prefix, symbol)| Some((*symbol, text.strip_prefix(prefix)?.trim_start())))
-            .unwrap_or_else(|| match c.r#type.as_deref() {
+            .unwrap_or(match c.r#type.as_deref() {
                 Some("P") => ("℗", text),
                 Some("C") => ("©", text),
                 _ => ("", text),

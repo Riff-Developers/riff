@@ -232,7 +232,7 @@ impl CardListModel for SearchSectionModel {
     fn refresh(&self) {}
 
     fn has_items(&self) -> bool {
-        self.store.len() > 0
+        !self.store.is_empty()
     }
 
     fn open_item(&self, id: String) {
@@ -257,7 +257,7 @@ fn make_section_header(text: &str, filter: SearchType, model: &Rc<SearchResultsM
     row.append(&label);
 
     let show_all_btn = gtk::Button::builder()
-        .label(&gettext("Show All"))
+        .label(gettext("Show All"))
         .halign(gtk::Align::End)
         .valign(gtk::Align::Center)
         .has_frame(false)

@@ -34,7 +34,7 @@ pub enum AppAction {
 impl AppAction {
     #[allow(non_snake_case)]
     pub fn OpenURI(uri: String) -> Option<Self> {
-        debug!("parsing {}", &uri);
+        debug!("parsing {}", uri);
         match riff_api::parse_link(&uri)? {
             Link::Album(id) => Some(Self::ViewAlbum(id)),
             Link::Artist(id) => Some(Self::ViewArtist(id)),

@@ -33,6 +33,12 @@ struct InnerTokenStore {
 #[derive(Clone)]
 pub struct TokenStore(Arc<InnerTokenStore>);
 
+impl Default for TokenStore {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl TokenStore {
     pub fn new() -> Self {
         Self::filed_under(ATTRS, "Spotify Credentials")
