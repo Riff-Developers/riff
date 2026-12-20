@@ -717,8 +717,10 @@ impl EventListener for SearchResults {
             .settings()
             .is_some_and(|changed| changed.contains(Setting::ShowAlbumYear))
         {
-            self.album_card_list
-                .set_show_release_year(SettingsStore::new().bool(Setting::ShowAlbumYear));
+            let show = SettingsStore::new().bool(Setting::ShowAlbumYear);
+            for cl in [&self.album_card_list, &self.scope_card_list] {
+                cl.set_show_release_year(show);
+            }
         }
         self.broadcast_event(app_event);
     }

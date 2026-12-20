@@ -386,7 +386,9 @@ impl CardWidget {
     }
 
     pub fn set_show_release_year(&self, show: bool) {
-        self.imp().release_year_label.set_visible(show)
+        let imp = self.imp();
+        imp.release_year_label
+            .set_visible(show && !imp.release_year_label.label().is_empty())
     }
 
     /// Bind this card to a model, loading artwork asynchronously.
