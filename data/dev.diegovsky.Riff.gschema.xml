@@ -102,7 +102,7 @@
       <summary>Volume slider curvature (log, linear, or cubic)</summary>
     </key>
     <key name='normalisation' type='b'>
-      <default>true</default>
+      <default>false</default>
       <summary>Enable volume normalisation between tracks</summary>
     </key>
     <key name='audio-format' enum='dev.diegovsky.Riff.AudioFormat'>
@@ -276,19 +276,19 @@
       <description>A plain background, a still gradient of the album's colors, or those colors moving.</description>
     </key>
     <key name="now-playing-background-texture" type="s">
-      <default>'medium-blobs'</default>
+      <default>'blob-large'</default>
       <summary>The texture of the now-playing background</summary>
       <description>The name of a file in the installed texture folder, without its extension.</description>
     </key>
     <key name="now-playing-background-color-pool" type="u">
       <range min="1" max="10"/>
-      <default>6</default>
+      <default>10</default>
       <summary>How many colors the now-playing background picks from the album cover</summary>
       <description>The most used; a cover with fewer distinct colors uses those it has.</description>
     </key>
     <key name="now-playing-background-layers" type="u">
       <range min="1" max="10"/>
-      <default>6</default>
+      <default>10</default>
       <summary>How many layers of the now-playing background's texture show at once</summary>
       <description>The colors of the pool take turns in these.</description>
     </key>
@@ -316,7 +316,7 @@
       <description>A multiple of the normal speed.</description>
     </key>
     <key name="now-playing-background-zoom" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Whether the now-playing background zooms in and out</summary>
     </key>
     <key name="now-playing-background-zoom-speed" type="d">
@@ -338,30 +338,30 @@
       <description>A percentage of the texture's size either way.</description>
     </key>
     <key name="now-playing-background-fade" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Whether the now-playing background's layers fade in and out, in turn</summary>
     </key>
     <key name="now-playing-background-fade-in" type="d">
       <range min="0" max="120"/>
-      <default>10</default>
+      <default>8</default>
       <summary>How long each of the now-playing background's layers takes to fade in, in turn</summary>
       <description>In seconds. A layer's strongest parts show first and its faintest last.</description>
     </key>
     <key name="now-playing-background-fade-hold" type="d">
       <range min="0" max="60"/>
-      <default>1.5</default>
+      <default>8</default>
       <summary>How long each of the now-playing background's layers stays fully shown before fading out</summary>
       <description>In seconds.</description>
     </key>
     <key name="now-playing-background-fade-out" type="d">
       <range min="0" max="120"/>
-      <default>10</default>
+      <default>8</default>
       <summary>How long each of the now-playing background's layers takes to fade out, in turn</summary>
       <description>In seconds.</description>
     </key>
     <key name="now-playing-background-fade-rest" type="d">
       <range min="0" max="60"/>
-      <default>1</default>
+      <default>8</default>
       <summary>How long each of the now-playing background's layers stays hidden before fading in again</summary>
       <description>In seconds.</description>
     </key>
@@ -372,21 +372,25 @@
     </key>
     <key name="now-playing-background-color-intensity" type="d">
       <range min="0.1" max="1"/>
-      <default>0.55</default>
+      <default>0.65</default>
       <summary>How opaque the now-playing background's colors are</summary>
       <description>How much each color covers the theme's background where it fully covers the page.</description>
     </key>
     <key name="now-playing-background-darkest" type="d">
       <range min="0" max="1"/>
-      <default>0.36</default>
+      <default>0.1</default>
       <summary>The darkest album color the now-playing background uses</summary>
       <description>Album colors darker than this are left out, from 0 for black to 1 for white.</description>
     </key>
     <key name="now-playing-background-lightest" type="d">
       <range min="0" max="1"/>
-      <default>1</default>
+      <default>0.9</default>
       <summary>The lightest album color the now-playing background uses</summary>
       <description>Album colors lighter than this are left out, from 0 for black to 1 for white.</description>
+    </key>
+    <key name="now-playing-transparent-controls" type="b">
+      <default>true</default>
+      <summary>Whether the now-playing page's tabs, Sync button and queue show the background through a light tint</summary>
     </key>
     <key name="lyrics-text-size" type="u">
       <range min="50" max="200"/>

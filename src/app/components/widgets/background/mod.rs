@@ -4,7 +4,6 @@ use crate::config;
 
 pub use riff_background::{
     background_texture_label, background_textures, AnimatedBackground, BackgroundTexture,
-    BACKGROUND_TEXTURE_FALLBACK,
 };
 
 pub fn expose_widgets() {

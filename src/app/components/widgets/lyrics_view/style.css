@@ -21,10 +21,6 @@
   opacity: 0.20;
 }
 
-.lyrics-view__sync {
-  background-color: color-mix(in srgb, var(--window-bg-color) 85%, rgb(from var(--window-fg-color) r g b / 1));
-}
-
 @media (prefers-contrast: more) {
   .lyrics-view__line--upcoming > label {
     opacity: 0.85;

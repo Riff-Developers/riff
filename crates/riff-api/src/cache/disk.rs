@@ -133,12 +133,18 @@ impl DiskCache {
     pub async fn clear(&self) {
         let Ok(mut entries) = fs::read_dir(&self.root)
             .await
-            .inspect_err(|e| warn!("disk cache: cannot read {}: {e}", self.root.display()))
+            .inspect_err(|e| self.warn_unreadable(e))
         else {
             return;
         };
         while let Ok(Some(entry)) = entries.next_entry().await {
             let _ = fs::remove_file(entry.path()).await;
+        }
+    }
+
+    fn warn_unreadable(&self, e: &std::io::Error) {
+        if e.kind() != std::io::ErrorKind::NotFound {
+            warn!("disk cache: cannot read {}: {e}", self.root.display());
         }
     }
 
@@ -154,7 +160,7 @@ impl DiskCache {
 
         let Ok(mut dir) = fs::read_dir(&self.root)
             .await
-            .inspect_err(|e| warn!("disk cache: cannot read {}: {e}", self.root.display()))
+            .inspect_err(|e| self.warn_unreadable(e))
         else {
             return;
         };

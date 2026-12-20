@@ -7,10 +7,11 @@ use riff_config::{Setting, SettingsStore};
 use riff_core::load;
 
 use super::{NowPlayingModel, NowPlayingWidget};
-use crate::app::components::utils::{decode_px, Clock};
+use crate::app::components::utils::{decode_px, set_css_class, Clock};
 use crate::app::components::{
     AnimatedBackground, BarTrack, Component, DeviceSelector, DeviceSelectorWidget, EventListener,
-    PageHeader, QueueList, SimpleHeaderBarModelWrapper, TrackTicker,
+    PageHeader, QueueList, SimpleHeaderBarModelWrapper, TrackTicker, FLAT_LIST_CLASS,
+    TRANSPARENT_LIST_CLASS,
 };
 use crate::app::models::{Track, TrackExt};
 use crate::app::state::{Event, ItemId, PlaybackFields, SavedChanged};
@@ -26,6 +27,7 @@ pub struct NowPlaying {
     artwork: Rc<RefCell<Option<String>>>,
     artwork_awaits_track: Cell<bool>,
     settings: SettingsStore,
+    queue_rows: gtk::ListView,
     model: Rc<NowPlayingModel>,
     header: PageHeader,
     track_ticker: TrackTicker,
@@ -50,7 +52,6 @@ impl NowPlaying {
         let mut children: Vec<Box<dyn EventListener>> = vec![];
 
         let queue_list = QueueList::new(model.queue_list_model());
-        queue_list.set_flat(true);
         let queue_scroller = widget.queue_scroller();
         queue_list.widget().set_margin_bottom(0);
         queue_scroller.set_child(Some(queue_list.widget()));
@@ -168,6 +169,7 @@ impl NowPlaying {
             artwork: Rc::default(),
             artwork_awaits_track: Cell::new(false),
             settings,
+            queue_rows,
             model,
             header,
             track_ticker,
@@ -177,6 +179,7 @@ impl NowPlaying {
         };
         page.update_background_settings();
         page.update_lyrics_settings();
+        page.update_transparency();
         page.update_empty_state();
         page.update_track();
         page.update_controls();
@@ -194,6 +197,13 @@ impl NowPlaying {
 
     fn update_lyrics_settings(&self) {
         self.widget.lyrics().apply_settings(&self.settings.lyrics());
+    }
+
+    fn update_transparency(&self) {
+        let transparent = self.settings.bool(Setting::NowPlayingTransparentControls);
+        self.widget.set_transparent(transparent);
+        set_css_class(&self.queue_rows, FLAT_LIST_CLASS, !transparent);
+        set_css_class(&self.queue_rows, TRANSPARENT_LIST_CLASS, transparent);
     }
 
     fn update_clock(&self) {
@@ -459,6 +469,12 @@ impl EventListener for NowPlaying {
             .is_some_and(|changed| changed.contains_any(&Setting::LYRICS))
         {
             self.update_lyrics_settings();
+        }
+        if event
+            .settings()
+            .is_some_and(|changed| changed.contains_any(&[Setting::NowPlayingTransparentControls]))
+        {
+            self.update_transparency();
         }
         if event.queue_changed() || event.playback_changed(PlaybackFields::TRACK) {
             self.update_empty_state();

@@ -99,7 +99,7 @@ pub(super) async fn run(
             supervisor.key = api_key(supervisor.refused_key.as_deref()).await;
         }
         let Some(key) = supervisor.key.clone() else {
-            warn!("There's no Soloist API key yet");
+            info!("There's no Soloist API key yet");
             let refused = std::mem::take(&mut supervisor.key_refused);
             supervisor.set_status(EngineStatus::NeedsKey {
                 key_page: super::KEY_PAGE.to_string(),
@@ -578,7 +578,10 @@ impl Supervisor {
             Ok(child) => child,
             Err(e) => return Ended::Failed(format!("couldn't start {}: {e}", binary.display())),
         };
-        info!("Soloist started as {}", self.config.device_name);
+        info!(
+            "Soloist started as {}: {:?}",
+            self.config.device_name, self.config
+        );
         let (hints, mut hints_rx) = mpsc::unbounded_channel();
         forward_logs(&mut child, hints);
 
@@ -878,7 +881,14 @@ fn forward_logs(child: &mut Child, hints: UnboundedSender<LogHint>) {
         tokio::task::spawn(async move {
             let mut lines = BufReader::new(stream).lines();
             while let Ok(Some(line)) = lines.next_line().await {
-                info!("soloist: {line}");
+                let message = line
+                    .split_once(": ")
+                    .map_or(line.as_str(), |(_, message)| message);
+                if message.starts_with("playing ") || message.starts_with("volume ") {
+                    debug!("soloist: {line}");
+                } else {
+                    info!("soloist: {line}");
+                }
                 if line.contains(KEY_REFUSED_LINE) {
                     let _ = hints.send(LogHint::KeyRefused);
                 }

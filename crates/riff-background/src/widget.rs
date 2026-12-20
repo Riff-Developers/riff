@@ -8,7 +8,7 @@ use std::f64::consts::{SQRT_2, TAU};
 use std::time::Duration;
 
 use super::palette::{dominant_colors, shades, within_lightness};
-use super::textures::{background_texture, BackgroundTexture, BACKGROUND_TEXTURE_FALLBACK};
+use super::textures::{background_texture, BackgroundTexture};
 
 const ZOOM_SECONDS: f64 = 8.0;
 const ZOOM_PARTS: f64 = 4.0;
@@ -471,13 +471,6 @@ fn tiles_in_view(
         })
 }
 
-fn find_texture(name: &str) -> Option<BackgroundTexture> {
-    background_texture(name).or_else(|| {
-        warn!("No texture called {name}");
-        background_texture(BACKGROUND_TEXTURE_FALLBACK)
-    })
-}
-
 fn load_masks(texture: &BackgroundTexture) -> Option<[gdk::Texture; CHANNELS]> {
     let path = texture.path();
     match gdk::Texture::from_filename(path) {
@@ -789,7 +782,7 @@ impl AnimatedBackground {
         self.set_visible(settings.style != BackgroundStyle::Plain);
         if *imp.texture_name.borrow() != settings.texture {
             imp.texture_name.replace(settings.texture.clone());
-            imp.texture.replace(find_texture(&settings.texture));
+            imp.texture.replace(background_texture(&settings.texture));
             imp.masks.replace(None);
         }
         let timing = if settings.fade {
@@ -1372,12 +1365,12 @@ mod tests {
 
     #[test]
     fn gradients_keep_more_than_8_bits_in_their_masks() {
-        assert!(mask_levels("medium-blobs_blobs.png") > 1000);
+        assert!(mask_levels("blob-medium.png") > 1000);
     }
 
     #[test]
     fn textures_with_8_bits_still_load() {
-        let levels = mask_levels("truchet_patterns.png");
+        let levels = mask_levels("truchet.png");
         assert!(levels > 1 && levels <= 256);
     }
 

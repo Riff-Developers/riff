@@ -17,6 +17,8 @@ const PROVIDER_TRACE_ID_HEADERS: &[(&str, &str)] = &[("api.spotify.com", "spotif
 /// Generic trace-id header, checked if no provider-specific one matches.
 const FALLBACK_TRACE_ID_HEADER: &str = "x-request-id";
 
+const ROUTINE_NOT_FOUND_HOSTS: &[&str] = &["lrclib.net"];
+
 /// Query params whose values may be logged. An allowlist, so a new endpoint
 /// cannot quietly start logging user content.
 const LOGGED_PARAMS: &[&str] = &["limit", "offset", "type", "market", "locale", "after"];
@@ -61,7 +63,7 @@ impl Middleware for LoggingMiddleware {
             Ok(response) => {
                 let status = response.status();
                 let line = response_log_line(&host, method.as_str(), &endpoint, ms, response);
-                log::log!(level_for(status), "{line}");
+                log::log!(level_for(&host, status), "{line}");
             }
             Err(err) => {
                 warn!("{host}: {method} {endpoint} failed after {ms}ms: {err}");
@@ -90,7 +92,7 @@ fn response_log_line(
     )
 }
 
-fn level_for(status: StatusCode) -> log::Level {
+fn level_for(host: &str, status: StatusCode) -> log::Level {
     if status.is_server_error() {
         log::Level::Error
     } else if status == StatusCode::TOO_MANY_REQUESTS {
@@ -98,6 +100,8 @@ fn level_for(status: StatusCode) -> log::Level {
         log::Level::Warn
     } else if status == StatusCode::UNAUTHORIZED {
         // Routine token expiry; caller refreshes and retries.
+        log::Level::Debug
+    } else if status == StatusCode::NOT_FOUND && ROUTINE_NOT_FOUND_HOSTS.contains(&host) {
         log::Level::Debug
     } else if status.is_client_error() {
         log::Level::Warn
@@ -219,11 +223,29 @@ mod tests {
 
     #[test]
     fn status_log_levels() {
-        assert_eq!(level_for(StatusCode::OK), log::Level::Debug);
-        assert_eq!(level_for(StatusCode::UNAUTHORIZED), log::Level::Debug);
-        assert_eq!(level_for(StatusCode::TOO_MANY_REQUESTS), log::Level::Warn);
-        assert_eq!(level_for(StatusCode::NOT_FOUND), log::Level::Warn);
-        assert_eq!(level_for(StatusCode::BAD_GATEWAY), log::Level::Error);
+        let provider = "api.spotify.com";
+        assert_eq!(level_for(provider, StatusCode::OK), log::Level::Debug);
+        assert_eq!(
+            level_for(provider, StatusCode::UNAUTHORIZED),
+            log::Level::Debug
+        );
+        assert_eq!(
+            level_for(provider, StatusCode::TOO_MANY_REQUESTS),
+            log::Level::Warn
+        );
+        assert_eq!(level_for(provider, StatusCode::NOT_FOUND), log::Level::Warn);
+        assert_eq!(
+            level_for(provider, StatusCode::BAD_GATEWAY),
+            log::Level::Error
+        );
+        assert_eq!(
+            level_for("lrclib.net", StatusCode::NOT_FOUND),
+            log::Level::Debug
+        );
+        assert_eq!(
+            level_for("lrclib.net", StatusCode::BAD_GATEWAY),
+            log::Level::Error
+        );
     }
 
     #[test]

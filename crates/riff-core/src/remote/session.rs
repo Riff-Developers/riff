@@ -41,6 +41,7 @@ pub enum SessionEvent {
 enum Control {
     Request(Request),
     Reconnect,
+    Wake,
     Shutdown,
 }
 
@@ -63,6 +64,10 @@ impl RemoteSession {
     pub fn reconnect(&self) {
         let _ = self.controls.send(Control::Reconnect);
     }
+
+    pub fn wake(&self) {
+        let _ = self.controls.send(Control::Wake);
+    }
 }
 
 impl Drop for RemoteSession {
@@ -74,6 +79,7 @@ impl Drop for RemoteSession {
 enum Ended {
     Shutdown,
     Reconnect,
+    SignedOut,
     Lost(String),
 }
 
@@ -91,6 +97,13 @@ async fn run(
         match ended {
             Ended::Shutdown => return,
             Ended::Reconnect => retry = FIRST_RETRY,
+            Ended::SignedOut => {
+                debug!("remote playback waiting for sign-in; retrying in {retry:?}");
+                if wait(retry, &mut controls, &events).await {
+                    return;
+                }
+                retry = (retry * 2).min(MAX_RETRY);
+            }
             Ended::Lost(reason) => {
                 if connected.elapsed() > MAX_RETRY {
                     retry = FIRST_RETRY;
@@ -116,7 +129,7 @@ async fn wait(
             _ = tokio::time::sleep_until(until) => return false,
             control = controls.recv() => match control {
                 None | Some(Control::Shutdown) => return true,
-                Some(Control::Reconnect) => return false,
+                Some(Control::Reconnect | Control::Wake) => return false,
                 Some(Control::Request(_)) => offline(events),
             },
         }
@@ -136,6 +149,7 @@ async fn connect(
 ) -> Ended {
     let endpoint = match api.remote_endpoint().await {
         Ok(endpoint) => endpoint,
+        Err(DomainError::NoToken) => return Ended::SignedOut,
         Err(e) => return Ended::Lost(format!("no endpoint: {e}")),
     };
     let (mut socket, _) = match tokio_tungstenite::connect_async(endpoint.url.as_str()).await {
@@ -277,6 +291,7 @@ where
             control = controls.recv() => match control {
                 None | Some(Control::Shutdown) => return Ended::Shutdown,
                 Some(Control::Reconnect) => return Ended::Reconnect,
+                Some(Control::Wake) => {}
                 Some(Control::Request(request)) => {
                     let _ = requests.send(request);
                 }
