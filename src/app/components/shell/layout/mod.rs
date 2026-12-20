@@ -82,23 +82,24 @@ impl WindowLayout {
         window.connect_realize(clone!(
             #[weak]
             layout,
-            move |_| layout.fit()
-        ));
-
-        utility_split.add_tick_callback(clone!(
-            #[weak]
-            layout,
-            #[upgrade_or]
-            glib::ControlFlow::Break,
-            move |_, _| {
-                let width = layout.window_width();
-                let header_width = layout.header.wide_width();
-                if layout.fitted_width.replace(width) != width
-                    || layout.fitted_header_width.replace(header_width) != header_width
-                {
-                    layout.fit();
-                }
-                glib::ControlFlow::Continue
+            move |window| {
+                layout.fit();
+                let Some(clock) = window.frame_clock() else {
+                    return;
+                };
+                clock.connect_before_paint(clone!(
+                    #[weak]
+                    layout,
+                    move |_| {
+                        let width = layout.window_width();
+                        let header_width = layout.header.wide_width();
+                        if layout.fitted_width.replace(width) != width
+                            || layout.fitted_header_width.replace(header_width) != header_width
+                        {
+                            layout.fit();
+                        }
+                    }
+                ));
             }
         ));
         utility_split.connect_show_sidebar_notify(clone!(

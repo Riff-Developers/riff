@@ -129,22 +129,71 @@ impl CardList {
         let current_size = Rc::new(Cell::new(CardSize::Large));
         let current_layout = Rc::new(Cell::new(CardLayout::Vertical));
         let current_filter = Rc::new(RefCell::new(CardFilter::All));
+        let current_sort = Rc::new(Cell::new(SortOrder::RecentlyAdded));
 
-        let max_rows_for_tick = Rc::clone(&max_rows);
-        let current_size_for_tick = Rc::clone(&current_size);
-        let current_layout_for_tick = Rc::clone(&current_layout);
-        let current_filter_for_tick = Rc::clone(&current_filter);
-        flowbox.add_tick_callback(move |fb, _| {
-            if let Some(rows) = max_rows_for_tick.get() {
-                apply_grid_constraint(
-                    fb,
-                    rows,
-                    current_size_for_tick.get(),
-                    current_layout_for_tick.get(),
-                    &current_filter_for_tick.borrow(),
-                );
+        let max_rows_for_paint = Rc::clone(&max_rows);
+        let current_size_for_paint = Rc::clone(&current_size);
+        let current_layout_for_paint = Rc::clone(&current_layout);
+        let current_filter_for_paint = Rc::clone(&current_filter);
+        let current_sort_for_paint = Rc::clone(&current_sort);
+        let painted: Rc<RefCell<Option<(gtk::gdk::FrameClock, glib::SignalHandlerId)>>> =
+            Default::default();
+        flowbox.connect_realize(clone!(
+            #[strong]
+            painted,
+            move |fb| {
+                let Some(clock) = fb.frame_clock() else {
+                    return;
+                };
+                let fb = fb.downgrade();
+                let max_rows = Rc::clone(&max_rows_for_paint);
+                let current_size = Rc::clone(&current_size_for_paint);
+                let current_layout = Rc::clone(&current_layout_for_paint);
+                let current_filter = Rc::clone(&current_filter_for_paint);
+                let current_sort = Rc::clone(&current_sort_for_paint);
+                let seen = RefCell::new(None);
+                let handler = clock.connect_layout(move |_| {
+                    let Some(fb) = fb.upgrade() else {
+                        return;
+                    };
+                    let Some(rows) = max_rows.get() else {
+                        return;
+                    };
+                    if !fb.is_mapped() {
+                        return;
+                    }
+                    let shown = std::iter::successors(fb.first_child(), |c| c.next_sibling())
+                        .filter(|c| c.is_visible())
+                        .count();
+                    let laid_out = Some((
+                        fb.width(),
+                        shown,
+                        current_size.get(),
+                        current_layout.get(),
+                        current_sort.get(),
+                        current_filter.borrow().clone(),
+                    ));
+                    if *seen.borrow() == laid_out {
+                        return;
+                    }
+                    seen.replace(laid_out);
+                    apply_grid_constraint(
+                        &fb,
+                        rows,
+                        current_size.get(),
+                        current_layout.get(),
+                        &current_filter.borrow(),
+                    );
+                });
+                if let Some((clock, handler)) = painted.replace(Some((clock, handler))) {
+                    clock.disconnect(handler);
+                }
             }
-            glib::ControlFlow::Continue
+        ));
+        flowbox.connect_unrealize(move |_| {
+            if let Some((clock, handler)) = painted.take() {
+                clock.disconnect(handler);
+            }
         });
 
         Self {
@@ -152,7 +201,7 @@ impl CardList {
             flowbox,
             current_layout,
             current_size,
-            current_sort: Rc::new(Cell::new(SortOrder::RecentlyAdded)),
+            current_sort,
             current_filter,
             playing: Default::default(),
             next_position: Rc::new(Cell::new(0)),
