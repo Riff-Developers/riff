@@ -292,7 +292,7 @@ impl PlayerEvents {
     }
 }
 
-#[tokio::main]
+#[tokio::main(worker_threads = 2)]
 async fn player_main(
     player_settings: SpotifyPlayerSettings,
     events: UnboundedSender<PlayerEvent>,

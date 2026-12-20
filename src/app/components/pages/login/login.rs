@@ -145,17 +145,20 @@ mod imp {
             self.loading_slot.append(&self.logo);
             self.logo.spin();
             self.setup_logo.spin();
-            super::play_guide(&self.setup_guide_desktop, "desktop-soloist-setup.webm");
-            super::play_guide(&self.setup_guide_mobile, "mobile-soloist-setup.webm");
+            let desktop =
+                super::play_guide(&self.setup_guide_desktop, "desktop-soloist-setup.webm");
+            let mobile = super::play_guide(&self.setup_guide_mobile, "mobile-soloist-setup.webm");
             let obj = self.obj();
             obj.connect_guide_expand(
                 &self.setup_guide_desktop,
                 &self.setup_guide_desktop_expand,
+                desktop,
                 gettext("Desktop"),
             );
             obj.connect_guide_expand(
                 &self.setup_guide_mobile,
                 &self.setup_guide_mobile_expand,
+                mobile,
                 gettext("Mobile"),
             );
             let window = self.obj().downgrade();
@@ -348,8 +351,14 @@ impl LoginWindow {
             .set_visible(page.as_deref() == Some("choose"));
     }
 
-    fn connect_guide_expand(&self, picture: &gtk::Picture, button: &gtk::Button, title: String) {
-        if picture.paintable().is_none() {
+    fn connect_guide_expand(
+        &self,
+        picture: &gtk::Picture,
+        button: &gtk::Button,
+        playable: bool,
+        title: String,
+    ) {
+        if !playable {
             button.set_visible(false);
             return;
         }
@@ -577,43 +586,37 @@ impl LoginWindow {
 
 const GUIDE_RESOURCES: &str = "/dev/diegovsky/Riff/guide";
 
-fn play_guide(picture: &gtk::Picture, name: &str) {
+fn play_guide(picture: &gtk::Picture, name: &str) -> bool {
     let path = format!("{GUIDE_RESOURCES}/{name}");
     if gio::resources_get_info(&path, gio::ResourceLookupFlags::NONE).is_err() {
         debug!("There's no {path} yet; its guide stays empty");
-        return;
+        return false;
     }
-    let media = gtk::MediaFile::for_resource(&path);
-    media.set_loop(false);
-    media.set_muted(true);
-    picture.set_paintable(Some(&media));
-    media.connect_ended_notify(clone!(
-        #[weak]
-        picture,
-        move |media| {
-            if !media.is_ended() {
-                return;
+    picture.connect_map(move |picture| {
+        let media = gtk::MediaFile::for_resource(&path);
+        media.set_loop(false);
+        media.set_muted(true);
+        picture.set_paintable(Some(&media));
+        let path = path.clone();
+        media.connect_ended_notify(clone!(
+            #[weak]
+            picture,
+            move |media| {
+                if !media.is_ended() {
+                    return;
+                }
+                media.set_resource(Some(&path));
+                if picture.is_mapped() && picture.settings().is_gtk_enable_animations() {
+                    media.play();
+                }
             }
-            media.set_resource(Some(&path));
-            if picture.is_mapped() && picture.settings().is_gtk_enable_animations() {
-                media.play();
-            }
+        ));
+        if picture.settings().is_gtk_enable_animations() {
+            media.play();
         }
-    ));
-    picture.connect_map(clone!(
-        #[weak]
-        media,
-        move |picture| {
-            if picture.settings().is_gtk_enable_animations() {
-                media.play();
-            }
-        }
-    ));
-    picture.connect_unmap(clone!(
-        #[weak]
-        media,
-        move |_| media.pause()
-    ));
+    });
+    picture.connect_unmap(|picture| picture.set_paintable(None::<&gtk::gdk::Paintable>));
+    true
 }
 
 fn open_in_browser(url: &Url) {

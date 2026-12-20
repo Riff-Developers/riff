@@ -421,7 +421,12 @@ impl App {
 
     pub async fn attach(mut self, dispatch_loop: DispatchLoop) {
         let rt = Box::leak(Box::new(
-            tokio::runtime::Runtime::new().expect("Failed to acquire tokio runtime"),
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(4)
+                .max_blocking_threads(8)
+                .enable_all()
+                .build()
+                .expect("Failed to acquire tokio runtime"),
         ));
         std::mem::forget(rt.enter());
 

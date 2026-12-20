@@ -7,7 +7,7 @@ use zbus::Connection;
 use crate::mpris::{RiffMpris, RiffMprisPlayer};
 use crate::updates::MprisUpdate;
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 pub async fn run(
     mpris: RiffMpris,
     player: RiffMprisPlayer,
