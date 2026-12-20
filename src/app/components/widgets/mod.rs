@@ -1,7 +1,6 @@
 pub mod background;
 pub use background::{
     background_texture_label, background_textures, AnimatedBackground, BackgroundTexture,
-    BACKGROUND_TEXTURE_FALLBACK,
 };
 
 pub mod card;

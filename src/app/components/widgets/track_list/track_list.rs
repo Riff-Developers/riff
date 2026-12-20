@@ -31,6 +31,10 @@ const REANCHOR_EVERY_ROWS: u32 = 50;
 
 pub const REMOVE_FROM_PLAYLIST_ACTION: &str = "remove_from_playlist";
 
+pub const FLAT_LIST_CLASS: &str = "playlist--flat";
+
+pub const TRANSPARENT_LIST_CLASS: &str = "playlist--transparent";
+
 pub enum QueueMenuEntry {
     None,
     Add,
@@ -648,10 +652,6 @@ where
         track_list.update_selection_mode();
         track_list.update_song_states(false);
         track_list
-    }
-
-    pub fn set_flat(&self, flat: bool) {
-        set_css_class(&self.listview, "playlist--flat", flat);
     }
 
     fn update_paused(&self) {

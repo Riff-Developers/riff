@@ -6,37 +6,14 @@ template $SettingsWindow : Adw.PreferencesDialog {
 
   Adw.PreferencesPage {
     Adw.PreferencesGroup {
-      /* Translators: Header for a group of preference items regarding the application's appearance and behavior */
+      /* Translators: Header for a group of preference items regarding the application's behavior */
 
-      title: _("General");
-
-      Adw.ComboRow theme {
-        /* Translators: Title for an item in preferences */
-
-        title: _("Theme");
-        model: StringList {
-          strings [
-            _("Light"),
-            _("Dark"),
-            _("System")
-          ]
-        };
-      }
-
-      Adw.SwitchRow queue_side_panel_switch {
-        /* Translators: Title for an item in preferences */
-
-        title: _("Queue Side Panel");
-
-        /* Translators: Description for the queue side panel preference */
-
-        subtitle: _("Show the queue in a panel at the side of the window");
-      }
+      title: _("Behavior");
 
       Adw.ComboRow close_behavior {
         /* Translators: Title for an item in preferences */
 
-        title: _("Close Window Behavior");
+        title: _("Close Window");
 
         /* Translators: Description for the close window behavior preference */
 
@@ -72,6 +49,41 @@ template $SettingsWindow : Adw.PreferencesDialog {
     }
 
     Adw.PreferencesGroup {
+      /* Translators: Header for a group of preference items regarding the application's appearance */
+
+      title: _("Appearance");
+
+      Adw.ComboRow theme {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Theme");
+        model: StringList {
+          strings [
+            _("Light"),
+            _("Dark"),
+            _("System")
+          ]
+        };
+      }
+
+      Adw.SwitchRow queue_side_panel_switch {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Queue Side Panel");
+
+        /* Translators: Description for the queue side panel preference */
+
+        subtitle: _("Show the queue in a panel at the side of the window");
+      }
+
+      Adw.SwitchRow background_transparent_controls {
+        /* Translators: Title for an item in preferences */
+
+        title: _("Transparent Now Playing Controls");
+      }
+    }
+
+    Adw.PreferencesGroup {
       /* Translators: Header for a group of preference items regarding the background of the Now Playing page */
 
       title: _("Now Playing Background");
@@ -100,7 +112,7 @@ template $SettingsWindow : Adw.PreferencesDialog {
         adjustment: Adjustment {
           lower: 0.1;
           upper: 1.0;
-          value: 0.55;
+          value: 0.65;
           step-increment: 0.05;
           page-increment: 0.1;
         };
@@ -125,6 +137,64 @@ template $SettingsWindow : Adw.PreferencesDialog {
         /* Translators: Title for an item in preferences */
 
         title: _("Texture");
+      }
+
+      Adw.ExpanderRow background_colors {
+        /* Translators: Title for a row in preferences that opens the settings of the now playing background's colors */
+
+        title: _("Color Controls");
+
+        Adw.SpinRow background_color_pool {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Colors");
+
+          /* Translators: Description for the preference of how many album colors the now playing background uses */
+
+          subtitle: _("How many colors to take from the album cover");
+          adjustment: Adjustment {
+            lower: 1.0;
+            upper: 10.0;
+            value: 10.0;
+            step-increment: 1.0;
+            page-increment: 1.0;
+          };
+        }
+
+        Adw.SpinRow background_layers {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Density");
+
+          /* Translators: Description for the density preference of the now playing background */
+
+          subtitle: _("How full the background looks");
+          adjustment: Adjustment {
+            lower: 1.0;
+            upper: 10.0;
+            value: 10.0;
+            step-increment: 1.0;
+            page-increment: 1.0;
+          };
+        }
+
+        Adw.SpinRow background_color_swap_speed {
+          /* Translators: Title for an item in preferences */
+
+          title: _("Color Change Speed");
+
+          /* Translators: Description for a speed preference of the now playing background */
+
+          subtitle: _("How often the colors change");
+          digits: 1;
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 100.0;
+            value: 1.0;
+            step-increment: 0.1;
+            page-increment: 0.5;
+          };
+        }
       }
 
       Adw.ExpanderRow background_movement_controls {
@@ -169,64 +239,6 @@ template $SettingsWindow : Adw.PreferencesDialog {
           /* Translators: Title for an item in preferences */
 
           title: _("Movement Speed");
-          digits: 1;
-          adjustment: Adjustment {
-            lower: 0.0;
-            upper: 100.0;
-            value: 1.0;
-            step-increment: 0.1;
-            page-increment: 0.5;
-          };
-        }
-      }
-
-      Adw.ExpanderRow background_colors {
-        /* Translators: Title for a row in preferences that opens the settings of the now playing background's colors */
-
-        title: _("Color Controls");
-
-        Adw.SpinRow background_color_pool {
-          /* Translators: Title for an item in preferences */
-
-          title: _("Colors");
-
-          /* Translators: Description for the preference of how many album colors the now playing background uses */
-
-          subtitle: _("How many colors to take from the album cover");
-          adjustment: Adjustment {
-            lower: 1.0;
-            upper: 10.0;
-            value: 6.0;
-            step-increment: 1.0;
-            page-increment: 1.0;
-          };
-        }
-
-        Adw.SpinRow background_layers {
-          /* Translators: Title for an item in preferences */
-
-          title: _("Density");
-
-          /* Translators: Description for the density preference of the now playing background */
-
-          subtitle: _("How full the background looks");
-          adjustment: Adjustment {
-            lower: 1.0;
-            upper: 10.0;
-            value: 6.0;
-            step-increment: 1.0;
-            page-increment: 1.0;
-          };
-        }
-
-        Adw.SpinRow background_color_swap_speed {
-          /* Translators: Title for an item in preferences */
-
-          title: _("Color Change Speed");
-
-          /* Translators: Description for a speed preference of the now playing background */
-
-          subtitle: _("How often the colors change");
           digits: 1;
           adjustment: Adjustment {
             lower: 0.0;
@@ -313,7 +325,7 @@ template $SettingsWindow : Adw.PreferencesDialog {
           adjustment: Adjustment {
             lower: 0.0;
             upper: 120.0;
-            value: 10.0;
+            value: 8.0;
             step-increment: 0.5;
             page-increment: 5.0;
           };
@@ -327,7 +339,7 @@ template $SettingsWindow : Adw.PreferencesDialog {
           adjustment: Adjustment {
             lower: 0.0;
             upper: 60.0;
-            value: 1.5;
+            value: 8.0;
             step-increment: 0.5;
             page-increment: 5.0;
           };
@@ -341,7 +353,7 @@ template $SettingsWindow : Adw.PreferencesDialog {
           adjustment: Adjustment {
             lower: 0.0;
             upper: 120.0;
-            value: 10.0;
+            value: 8.0;
             step-increment: 0.5;
             page-increment: 5.0;
           };
@@ -355,7 +367,7 @@ template $SettingsWindow : Adw.PreferencesDialog {
           adjustment: Adjustment {
             lower: 0.0;
             upper: 60.0;
-            value: 1.0;
+            value: 8.0;
             step-increment: 0.5;
             page-increment: 5.0;
           };

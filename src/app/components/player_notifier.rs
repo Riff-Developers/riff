@@ -1,5 +1,6 @@
 use futures::channel::mpsc::UnboundedSender;
 use riff_core::remote::Controller;
+use std::cell::Cell;
 
 use crate::app::components::EventListener;
 use crate::app::state::{
@@ -16,6 +17,7 @@ pub struct PlayerNotifier {
     command_sender: UnboundedSender<Command>,
     controller: Controller,
     settings: SettingsStore,
+    restoring: Cell<bool>,
 }
 
 impl PlayerNotifier {
@@ -29,6 +31,7 @@ impl PlayerNotifier {
             command_sender,
             controller,
             settings: SettingsStore::new(),
+            restoring: Cell::new(false),
         }
     }
 
@@ -75,11 +78,18 @@ impl PlayerNotifier {
             SessionStatus::LoggedOut => Some(Command::Logout),
             _ => None,
         };
+        if let SessionStatus::LoggingIn(method) = &event.status {
+            self.restoring.set(*method == LoginMethod::Saved);
+        }
         if let Some(command) = command {
             self.send_command_to_local_player(command);
         }
         if event.status == SessionStatus::LoggedIn {
-            self.controller.reconnect();
+            if self.restoring.replace(false) {
+                self.controller.wake();
+            } else {
+                self.controller.reconnect();
+            }
         }
     }
 

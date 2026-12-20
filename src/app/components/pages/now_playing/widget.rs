@@ -19,6 +19,7 @@ use crate::app::components::utils::window_middle;
 const FADES: &str = "now-playing__fades";
 const IDLE: &str = "now-playing__faded";
 const SKELETON: &str = "skeleton";
+const OPAQUE: &str = "opaque";
 const IDLE_TIME: Duration = Duration::from_secs(3);
 
 type FadedHandler = Box<dyn Fn()>;
@@ -715,6 +716,14 @@ impl NowPlayingWidget {
         self.imp()
             .queue_stack
             .set_visible_child_name(if empty { "empty" } else { "list" });
+    }
+
+    pub fn set_transparent(&self, transparent: bool) {
+        let imp = self.imp();
+        for (tab, _) in self.tabs() {
+            set_css_class(&tab, OPAQUE, !transparent);
+        }
+        set_css_class(&imp.lyrics.sync_button(), OPAQUE, !transparent);
     }
 
     pub fn set_baking(&self, baking: bool) {

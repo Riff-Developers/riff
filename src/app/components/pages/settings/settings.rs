@@ -1,6 +1,5 @@
 use crate::app::components::{
-    background_texture_label, background_textures, BackgroundTexture, EventListener,
-    LightnessRange, BACKGROUND_TEXTURE_FALLBACK,
+    background_texture_label, background_textures, BackgroundTexture, EventListener, LightnessRange,
 };
 use crate::app::AppEvent;
 use gettextrs::gettext;
@@ -168,6 +167,9 @@ mod imp {
 
         #[template_child]
         pub background_texture: TemplateChild<libadwaita::ComboRow>,
+
+        #[template_child]
+        pub background_transparent_controls: TemplateChild<libadwaita::SwitchRow>,
 
         #[template_child]
         pub background_fade: TemplateChild<libadwaita::ExpanderRow>,
@@ -469,6 +471,14 @@ impl SettingsDialog {
             )
             .build();
 
+        settings
+            .bind(
+                Setting::NowPlayingTransparentControls,
+                &*widget.background_transparent_controls,
+                "active",
+            )
+            .build();
+
         let theme = widget.theme.downcast_ref::<libadwaita::ComboRow>().unwrap();
         settings
             .bind(Setting::ThemePreference, theme, "selected")
@@ -507,16 +517,11 @@ impl SettingsDialog {
             )
             .mapping(move |variant, _| {
                 let chosen = variant.str()?;
-                // The background shows the fallback when the chosen one isn't there
-                let position = |wanted: &str| {
-                    shown_textures
-                        .iter()
-                        .position(|texture| texture.name == wanted)
-                };
-                let index = position(chosen)
-                    .or_else(|| position(BACKGROUND_TEXTURE_FALLBACK))
-                    .unwrap_or(0);
-                Some((index as u32).to_value())
+                let index = shown_textures
+                    .iter()
+                    .position(|texture| texture.name == chosen)
+                    .map_or(gtk::INVALID_LIST_POSITION, |index| index as u32);
+                Some(index.to_value())
             })
             .set_mapping(move |value, _| {
                 let index = value.get::<u32>().ok()? as usize;

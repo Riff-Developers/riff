@@ -77,6 +77,7 @@ enum Input {
     Intent(Intent),
     ThisDevice(Option<String>),
     Reconnect,
+    Wake,
     Report(PlayerReport),
     SkipExplicit(bool),
     VolumeWaitOver,
@@ -155,6 +156,10 @@ impl Controller {
 
     pub fn reconnect(&self) {
         let _ = self.inputs.send(Input::Reconnect);
+    }
+
+    pub fn wake(&self) {
+        let _ = self.inputs.send(Input::Wake);
     }
 
     pub fn report(&self, report: PlayerReport) {
@@ -283,6 +288,11 @@ impl Run {
                 self.played_here = None;
                 if let Session::Remote(session) = &self.session {
                     session.reconnect();
+                }
+            }
+            Input::Wake => {
+                if let Session::Remote(session) = &self.session {
+                    session.wake();
                 }
             }
             Input::Report(report) => {

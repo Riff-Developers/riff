@@ -117,7 +117,7 @@ fn relaunch() {
 
 fn setup_gtk(settings: &settings::RiffSettings) {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or(
-        "warn,riff_playback=info,riff_audio_engine=info,riff_core::remote=info",
+        "warn,riff_playback=info,riff_audio_engine=info,riff_core::remote=info,librespot_connect=error",
     ))
     .init();
 

@@ -122,6 +122,7 @@ settings! {
     NowPlayingBackgroundColorIntensity = "now-playing-background-color-intensity",
     NowPlayingBackgroundDarkest = "now-playing-background-darkest",
     NowPlayingBackgroundLightest = "now-playing-background-lightest",
+    NowPlayingTransparentControls = "now-playing-transparent-controls",
 
     LyricsTextSize = "lyrics-text-size",
     LyricsLineSpacing = "lyrics-line-spacing",

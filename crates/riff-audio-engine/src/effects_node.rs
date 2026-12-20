@@ -145,6 +145,7 @@ impl Router {
         if wanted == self.linked {
             return;
         }
+        let relinking = !self.linked.is_empty();
         self.links.clear();
         self.linked.clear();
         let (Some(source), Some(input)) = (self.source_node, self.input) else {
@@ -166,7 +167,11 @@ impl Router {
             }
         }
         if !self.linked.is_empty() {
-            info!("Linked {} into the effects", self.source);
+            if relinking {
+                debug!("Relinked {} into the effects", self.source);
+            } else {
+                info!("Linked {} into the effects", self.source);
+            }
         }
     }
 

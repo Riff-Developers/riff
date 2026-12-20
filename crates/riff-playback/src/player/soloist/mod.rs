@@ -105,7 +105,6 @@ impl Soloist {
         events: UnboundedSender<PlayerEvent>,
         effects: riff_audio_engine::Effects,
     ) -> Self {
-        info!("Playing through Soloist: {config:?}");
         let (inputs, receiver) = mpsc::unbounded_channel();
         let device_id = Arc::new(Mutex::new(None));
         let found_id = Arc::clone(&device_id);

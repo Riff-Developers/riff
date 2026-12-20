@@ -258,6 +258,11 @@ row:hover .song--skeleton .song__menu,
 }
 
 
+.playlist--transparent .song__card {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+
 .playlist--flat .song__card {
   background-color: @window_bg_color;
   background-image: image(@card_bg_color);
