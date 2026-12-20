@@ -2,6 +2,7 @@ use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::CompositeTemplate;
+use riff_config::{Setting, SettingsStore};
 use std::cell::Cell;
 use std::ops::Deref;
 use std::rc::Rc;
@@ -711,6 +712,15 @@ impl EventListener for SearchResults {
                 cl.update_size(s);
             }
             self.view_menu.sync(l);
+        }
+        if app_event
+            .settings()
+            .is_some_and(|changed| changed.contains(Setting::ShowAlbumYear))
+        {
+            let show = SettingsStore::new().bool(Setting::ShowAlbumYear);
+            for cl in [&self.album_card_list, &self.scope_card_list] {
+                cl.set_show_release_year(show);
+            }
         }
         self.broadcast_event(app_event);
     }
