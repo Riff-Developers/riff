@@ -26,11 +26,10 @@
 
 - Modern GTK4 and libadwaita interface with light/dark themes and a responsive layout
 - Play, pause, skip, seek, shuffle, and repeat with gapless playback
-- Supports Soloist for lossless audio, or the open-source Librespot
+- Supports Soloist for lossless audio, or Librespot as an open-source alternative
 - Like tracks and follow artists, albums, and playlists
 - Browse your saved albums, playlists, liked tracks, and followed artists
 - Create and edit your own playlists and add tracks to them
-- Browse your saved albums, playlists, liked tracks, and followed artists
 - Search for albums, artists, tracks, and playlists
 - Use Connect to play on your speakers, TV, or other Spotify devices
 - Share and open Spotify links with your friends using automatic link detection
