@@ -2,16 +2,36 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 17:28-0800\n"
+"POT-Creation-Date: 2026-12-20 14:03-0800\n"
+"PO-Revision-Date: 2026-12-01 19:51+0000\n"
+"Last-Translator: yiannis ioannides <git@yioannides.com>\n"
+"Language-Team: Greek <https://hosted.weblate.org/projects/riff/riff/el/>\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Weblate 2026.12.1.dev0\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"PO-Revision-Date: 2026-12-01 19:51+0000\n"
-"Last-Translator: yiannis ioannides <git@yioannides.com>\n"
-"Language-Team: Greek <https://hosted.weblate.org/projects/riff/riff/el/>\n"
+
+#: crates/riff-api/src/defaults.rs:36
+msgid "Untitled Album"
+msgstr "Ανώνυμος δίσκος"
+
+#: crates/riff-api/src/defaults.rs:40
+msgid "Untitled Playlist"
+msgstr "Ανώνυμη λίστα"
+
+#: crates/riff-api/src/defaults.rs:44
+msgid "Untitled"
+msgstr "Ανώνυμο"
+
+#: crates/riff-api/src/defaults.rs:48 crates/riff-api/src/models.rs:145
+msgid "Unknown Artist"
+msgstr "Ανώνυμος καλλιτέχνης"
+
+#: crates/riff-api/src/defaults.rs:52
+msgid "Unknown User"
+msgstr "Ανώνυμος χρήστης"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry allows viewing the album containing a specific track.
 #: src/app/components/labels.rs:8
@@ -48,9 +68,7 @@ msgid "Remove from Playlist"
 msgstr "Αφαίρεση από την λίστα"
 
 #. translators: Name of the user's saved tracks, as the source of what's playing (e.g. "Next from: Saved Tracks").
-#. translators: This is a navigation panel entry to browse to saved tracks.
 #: src/app/components/labels.rs:26
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
 msgid "Saved Tracks"
 msgstr "Αποθηκευμένα τραγούδια"
 
@@ -62,82 +80,88 @@ msgstr "Επόμενο στην ουρά"
 #. translators: Header of the current track, on the queue page (when shown in the list).
 #. translators: This is a navigation panel entry to browse to saved playlists.
 #: src/app/components/labels.rs:32
-#: src/app/components/pages/now_playing/model.rs:71
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:80
 #: src/app/components/pages/shortcuts/shortcuts.blp:79
-#: src/app/components/shell/playback/playback_widget.blp:110
+#: src/app/components/shell/playback/playback_widget.blp:97
 msgid "Now Playing"
 msgstr "Τώρα παίζει"
 
-#. translators: Tooltip of the button in the header of the queued tracks, on the queue page. It removes all queued tracks.
+#. translators: Header above the rest of what plays, on the queue page, when where it comes from has no name.
 #: src/app/components/labels.rs:35
+#, fuzzy
+#| msgid "Next"
+msgid "Next Up"
+msgstr "Επόμενο"
+
+#. translators: Tooltip of the button in the header of the queued tracks, on the queue page. It removes all queued tracks.
+#: src/app/components/labels.rs:38
 msgid "Clear Queue"
 msgstr "Καθαρισμός ουράς"
 
 #. translators: Notification shown after tracks were added to the play queue.
-#: src/app/components/labels.rs:38
+#: src/app/components/labels.rs:41
 msgid "Added to queue"
 msgstr "Προστέσθηκε στην ουρά"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry removes a track from the play queue.
-#: src/app/components/labels.rs:41
+#: src/app/components/labels.rs:44
 msgid "Remove from Queue"
 msgstr "Αφαίρεση απ'την ουρά"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry saves the track to the user's saved tracks.
-#: src/app/components/labels.rs:44
-#: src/app/components/widgets/track_list/track_row.blp:159
+#: src/app/components/labels.rs:47
+#: src/app/components/widgets/track_list/track_row.blp:158
 #: src/app/components/widgets/selection/selection_toolbar.blp:83
 msgid "Add to Saved Tracks"
 msgstr "Προσθήκη στα Αγαπημένα τραγούδια"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry removes the track from the user's saved tracks.
-#: src/app/components/labels.rs:47
+#: src/app/components/labels.rs:50
 msgid "Remove from Saved Tracks"
 msgstr "Αφαίρεση από τα Αποθηκευμένα τραγούδια"
 
 #. translators: This is part of a contextual menu attached to a single track, and the tooltip of the pin button on a detail page; this entry pins the item to the sidebar.
-#: src/app/components/labels.rs:50
+#: src/app/components/labels.rs:53
 msgid "Pin to Sidebar"
 msgstr "Καρφίτσωμα στη πλευρική στήλη"
 
 #. translators: This is part of a contextual menu attached to a single track, and the tooltip of the pin button on a detail page; this entry removes the item from the sidebar.
-#: src/app/components/labels.rs:53
+#: src/app/components/labels.rs:56
 msgid "Unpin from Sidebar"
 msgstr "Ξεκαρφίτσωμα από τη πλευρική στήλη"
 
 #. translators: This is the tooltip for the like/star button on an album's detail page; it saves the album to the user's saved albums.
-#: src/app/components/labels.rs:56
+#: src/app/components/labels.rs:59
 msgid "Add to Saved Albums"
 msgstr "Προσθήκη στους Αποθηκευμένους δίσκους"
 
 #. translators: This is the tooltip for the like/star button on an album's detail page; it removes the album from the user's saved albums.
-#: src/app/components/labels.rs:59
+#: src/app/components/labels.rs:62
 msgid "Remove from Saved Albums"
 msgstr "Αφαίρεση από τους Αποθηκευμένους δίσκους"
 
 #. translators: This is the tooltip for the like/star button on an artist's detail page; it follows the artist, adding them to the user's saved artists.
-#: src/app/components/labels.rs:62
+#: src/app/components/labels.rs:65
 msgid "Add to Saved Artists"
 msgstr "Προσθήκη στους Αποθηκευμένους καλλιτέχνες"
 
 #. translators: This is the tooltip for the like/star button on an artist's detail page; it unfollows the artist, removing them from the user's saved artists.
-#: src/app/components/labels.rs:65
+#: src/app/components/labels.rs:68
 msgid "Remove from Saved Artists"
 msgstr "Αφαίρεση από τους Αποθηκευμένους καλλιτέχνες"
 
 #. translators: This is the tooltip for the like/star button on a playlist's detail page; it saves the playlist to the user's saved playlists.
-#: src/app/components/labels.rs:68
+#: src/app/components/labels.rs:71
 msgid "Add to Saved Playlists"
 msgstr "Προσθήκη στις Αποθηκευμένες λίστες"
 
 #. translators: This is the tooltip for the like/star button on a playlist's detail page; it removes the playlist from the user's saved playlists.
-#: src/app/components/labels.rs:71
+#: src/app/components/labels.rs:74
 msgid "Remove from Saved Playlists"
 msgstr "Αφαίρεση από τις Αποθηκευμένες λίστες"
 
 #. translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry starts playing the playlist from the first track.
-#: src/app/components/labels.rs:74
+#: src/app/components/labels.rs:77
 #: src/app/components/shell/playback/playback_controls.rs:71
 #: src/app/components/widgets/details_page/header.rs:233
 #: src/app/components/widgets/details_page/header.blp:140
@@ -145,98 +169,108 @@ msgid "Play"
 msgstr "Αναπαραγωγή"
 
 #. translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry starts playing the playlist in shuffle mode.
-#: src/app/components/labels.rs:77
+#: src/app/components/labels.rs:80
 #: src/app/components/pages/shortcuts/shortcuts.blp:50
-#: src/app/components/shell/playback/playback_controls.blp:15
 #: src/app/components/widgets/details_page/header.blp:153
 msgid "Shuffle"
 msgstr "Ανακάτεμα"
 
 #. translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry deletes a playlist owned by the user.
-#: src/app/components/labels.rs:80
+#: src/app/components/labels.rs:83
 msgid "Delete Playlist"
 msgstr "Διαγραφή λίστας"
 
 #. translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry unfollows a playlist the user does not own.
-#: src/app/components/labels.rs:83
+#: src/app/components/labels.rs:86
 msgid "Unfollow Playlist"
 msgstr "Αφαίρεση ακολούθησης λίστας"
 
 #. translators: This is part of the menu of a playlist's page; this entry opens a dialog to edit the name, description, cover and visibility of a playlist owned by the user.
-#: src/app/components/labels.rs:86
+#: src/app/components/labels.rs:89
 msgid "Edit Details"
 msgstr "Επεξεργασία λεπτομερειών"
 
 #. translators: This is the caption shown in the header of a playlist's detail page when anyone can open the playlist.
-#: src/app/components/labels.rs:89
+#: src/app/components/labels.rs:92
 msgid "Public Playlist"
 msgstr "Κοινή λίστα"
 
 #. translators: This is the caption shown in the header of a playlist's detail page when nobody but its owner can open the playlist.
-#: src/app/components/labels.rs:92
+#: src/app/components/labels.rs:95
 msgid "Private Playlist"
 msgstr "Ιδιωτική λίστα"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:95 src/app/components/labels.rs:201
-#: src/app/components/pages/settings/settings.blp:193
+#: src/app/components/labels.rs:98 src/app/components/labels.rs:207
 msgid "Album"
 msgstr "Δίσκος"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a single.
-#: src/app/components/labels.rs:98
+#: src/app/components/labels.rs:101
 msgid "Single"
 msgstr "Single"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is an EP (extended play).
-#: src/app/components/labels.rs:101
+#: src/app/components/labels.rs:104
 msgid "EP"
 msgstr "EP"
 
 #. translators: Shown in place of a card list when the selected filter (e.g. "EPs") matches nothing.
 #. Translators: Shown in place of a card list when the selected filter (e.g. "EPs") matches nothing.
-#: src/app/components/labels.rs:104
+#: src/app/components/labels.rs:107
 #: src/app/components/widgets/details_page/details_section.blp:39
 msgid "No items found for this filter"
 msgstr "Δεν βρέθηκαν αποτελέσματα για αυτό το φίλτρο"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a compilation.
-#: src/app/components/labels.rs:107
+#: src/app/components/labels.rs:110
 msgid "Compilation"
 msgstr "Συλλογή"
 
+#. translators: Read out by screen readers for the brightness range of the now playing background's colors; the first {} is the darkest as a percentage, the second {} the lightest.
+#: src/app/components/labels.rs:115
+msgid "{}% to {}%"
+msgstr ""
+
 #. translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
-#: src/app/components/labels.rs:112
-#, rust-format
+#: src/app/components/labels.rs:120
 msgid "Added to {}"
 msgstr "Προστέθηκε στο {}"
 
 #. translators: This notification is shown when nothing was added to a playlist, as it already lists the tracks; {} is the name of the playlist.
-#: src/app/components/labels.rs:117
-#, rust-format
+#: src/app/components/labels.rs:125
 msgid "Already in {}"
 msgstr "Ήδη παρόν στο {}"
 
 #. translators: This notification is shown when tracks were added to a playlist, except those it already lists; the first {} is the name of the playlist, the second {} is how many tracks were left out.
-#: src/app/components/labels.rs:123
-#, rust-format
+#: src/app/components/labels.rs:131
 msgid "Added to {}, skipping {} track already in it"
 msgid_plural "Added to {}, skipping {} tracks already in it"
 msgstr[0] "Προστέθηκε στο {}, παράλειψη {} τραγουδιού που είναι ήδη παρόν"
 msgstr[1] "Προστέθηκαν στο {}, παράλειψη {} τραγουδιών που είναι ήδη παρόντα"
 
+#. translators: What screen readers call the waveform on the Now Playing page, which shows and changes how far the track has played.
+#: src/app/components/labels.rs:140
+#, fuzzy
+#| msgid "Compilation"
+msgid "Position"
+msgstr "Συλλογή"
+
+#. translators: What screen readers say the waveform on the Now Playing page is at; the first {} is how far the track has played, the second {} its length, e.g. "1:23 of 3:45".
+#: src/app/components/labels.rs:145
+msgid "{} of {}"
+msgstr ""
+
 #. translators: This shows up when in selection mode. This text should be as short as possible.
-#: src/app/components/labels.rs:132
-#, rust-format
+#: src/app/components/labels.rs:150
 msgid "{} track selected"
 msgid_plural "{} tracks selected"
 msgstr[0] "{} επιλεγμένο τραγούδι"
 msgstr[1] "{} επιλεγμένα τραγούδια"
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing, the second its artist.
-#: src/app/components/labels.rs:156
-#, rust-format
+#: src/app/components/labels.rs:172
 msgid ""
 "<span size=\"small\" weight=\"light\">Now Playing</span> <b>{}</b> <span "
 "size=\"small\" weight=\"light\">by</span> {}"
@@ -245,8 +279,7 @@ msgstr ""
 "size=\"small\" weight=\"light\">από</span> {}"
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue, while playback is paused. It's Pango markup: keep the tags, around the same words. The first {} is the title of the current track, the second its artist.
-#: src/app/components/labels.rs:162
-#, rust-format
+#: src/app/components/labels.rs:178
 msgid ""
 "<span size=\"small\" weight=\"light\">Current Track</span> <b>{}</b> <span "
 "size=\"small\" weight=\"light\">by</span> {}"
@@ -255,8 +288,7 @@ msgstr ""
 "size=\"small\" weight=\"light\">από</span> {}"
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing next, the second its artist.
-#: src/app/components/labels.rs:168
-#, rust-format
+#: src/app/components/labels.rs:184
 msgid ""
 "<span size=\"small\" weight=\"light\">Up Next</span> <b>{}</b> <span "
 "size=\"small\" weight=\"light\">by</span> {}"
@@ -265,74 +297,55 @@ msgstr ""
 "size=\"small\" weight=\"light\">από</span> {}"
 
 #. translators: Header above the rest of the album, playlist or artist being played, on the queue page. {} is its name.
-#: src/app/components/labels.rs:174
-#, rust-format
+#: src/app/components/labels.rs:190
 msgid "Next from: {}"
 msgstr "Περισσότερα από: {}"
 
-#. translators: Description of the shuffle separation preference. {} is the number of other songs, chosen by the user. "When possible" because an album or playlist can have too few songs.
-#: src/app/components/labels.rs:180
-#, rust-format
-msgid ""
-"When possible, shuffle and repeat mode will play at least {} other song "
-"before repeating a song"
-msgid_plural ""
-"When possible, shuffle and repeat mode will play at least {} other songs "
-"before repeating a song"
-msgstr[0] ""
-"Όταν επιτρέπεται, ανακατανομή και επανάληψη θα παίξει τουλάχιστον {} άλλο "
-"τραγούδι πριν την επανάληψη τραγουδιού"
-msgstr[1] ""
-"Όταν επιτρέπεται, ανακατανομή και επανάληψη θα παίξει τουλάχιστον {} άλλων "
-"τραγουδιών πριν την επανάληψη τραγουδιού"
-
 #. translators: This is part of a contextual menu attached to a single track; the full text is "More from <artist>".
-#: src/app/components/labels.rs:189
-#, rust-format
+#: src/app/components/labels.rs:195
 msgid "More from {}"
 msgstr "Περισσότερα από {}"
 
 #. translators: This is part of a larger label that reads "<Album> by <Artist>"
-#: src/app/components/labels.rs:194
-#, rust-format
+#: src/app/components/labels.rs:200
 msgid "{} by {}"
 msgstr "{} από {}"
 
 #. translators: An artist in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:203
+#: src/app/components/labels.rs:209
 msgid "Artist"
 msgstr "Καλλιτέχνης"
 
 #. translators: A playlist in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:205
-#: src/app/components/pages/details_playlist/model.rs:154
+#: src/app/components/labels.rs:211
+#: src/app/components/pages/details_playlist/model.rs:149
 msgid "Playlist"
 msgstr "Λίστα"
 
 #. translators: A user's page in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:207
+#: src/app/components/labels.rs:213
 msgid "User"
 msgstr "Χρήστης"
 
 #. translators: The search page in the back/forward history menu.
-#: src/app/components/labels.rs:209
+#: src/app/components/labels.rs:215
 #: src/app/components/pages/shortcuts/shortcuts.blp:64 src/window.blp:177
 msgid "Search"
 msgstr "Αναζήτηση"
 
 #. translators: This notification is shown when uploading the cover of a playlist failed.
-#: src/app/components/mod.rs:127
+#: src/app/components/mod.rs:139
 msgid "The playlist's cover could not be uploaded."
 msgstr "Το ανέβασμα εικόνας στη λίστα δεν πραγματοποίηθηκε."
 
 #. translators: This notification is shown when Spotify throttles requests.
-#: src/app/components/mod.rs:228 src/connect/player.rs:256
+#: src/app/components/mod.rs:204
 msgid "Rate limited by Spotify. Please wait a moment and try again."
 msgstr ""
 "Όρια χρήσης από το Spotify. Παρακαλώ περιμένετε λίγο και ξαναπροσπαθήστε."
 
 #. translators: This notification is the default message for unhandled errors. Logs refer to console output.
-#: src/app/components/mod.rs:244
+#: src/app/components/mod.rs:215
 msgid "An error occured. Check logs for details!"
 msgstr "Παρουσιάστηκε σφάλμα. Για πληροφορίες, ελέγξτε το αρχείο καταγραφής!"
 
@@ -345,13 +358,20 @@ msgid "Releases"
 msgstr "Κυκλοφορίες"
 
 #. translators: This notification is shown when the user emptied the description of a playlist, which cannot be removed once set.
-#: src/app/components/pages/details_playlist/model.rs:104
+#: src/app/components/pages/details_playlist/model.rs:100
 msgid "A playlist's description can't be removed, so it was kept."
 msgstr ""
 "Δεν ήταν δυνατή η αφαίρεση λεπτομερειών της λίστας, επομένως παρέμεινε ως "
 "έχει."
 
-#: src/app/components/pages/details_user/model.rs:50
+#: src/app/components/pages/details_playlist/model.rs:136
+#: src/app/components/pages/saved_tracks/model.rs:70
+msgid "{} Track"
+msgid_plural "{} Tracks"
+msgstr[0] "Τραγούδι"
+msgstr[1] "Τραγούδια"
+
+#: src/app/components/pages/details_user/model.rs:71
 msgid "Profile"
 msgstr "Προφίλ"
 
@@ -359,92 +379,174 @@ msgstr "Προφίλ"
 msgid "Public Playlists"
 msgstr "Κοινές λίστες"
 
+#. Translators: Tooltip of the button on the Now Playing page that shows the volume slider.
+#: src/app/components/pages/now_playing/now_playing.blp:92
+#: src/app/components/shell/playback/playback_widget.blp:207
+msgid "Volume"
+msgstr "Ένταση"
+
+#. Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content.
+#: src/app/components/pages/now_playing/now_playing.blp:136
+msgid "Track"
+msgstr "Τραγούδι"
+
+#. Translators: A tab on the Now Playing page.
+#. Translators: Header for a group of preference items regarding how lyrics look
+#. Translators: A tab of the panel beside the content, showing the current song's lyrics.
+#: src/app/components/pages/now_playing/now_playing.blp:145
+#: src/app/components/pages/settings/lyrics_settings.blp:7
+#: src/app/components/shell/utility_panel/utility_panel.blp:72
+msgid "Lyrics"
+msgstr ""
+
+#. Translators: A tab on the Now Playing page.
+#. Translators: Tooltip of the playback bar button that shows or hides the queue.
+#. Translators: A tab of the panel beside the content, listing what plays next.
+#: src/app/components/pages/now_playing/now_playing.blp:154
+#: src/app/components/shell/playback/playback_widget.blp:139
+#: src/app/components/shell/utility_panel/utility_panel.blp:80
+msgid "Queue"
+msgstr "Ουρά"
+
+#. Translators: Shown in the Queue tab of the Now Playing page when no songs are coming up.
+#: src/app/components/pages/now_playing/now_playing.blp:192
+#, fuzzy
+#| msgid "Nothing Queued"
+msgid "No Songs Queued"
+msgstr "Δεν υπάρχει ουρά"
+
+#. Translators: Shown on the Now Playing page when there is no track.
 #. translators: Short text displayed instead of a track title when nothing plays
-#: src/app/components/pages/now_playing/widget.rs:50
+#: src/app/components/pages/now_playing/now_playing.blp:207
 #: src/app/components/shell/playback/playback_info.rs:73
 msgid "No Track Playing"
 msgstr "Κανένα τρέχον τραγούδι"
 
-#. translators: Title of the queue, listing what plays next, when it's shown beside the content.
-#. Translators: Tooltip of the playback bar button that shows or hides the queue.
-#: src/app/components/pages/queue/component.rs:57
-#: src/app/components/shell/playback/playback_widget.blp:158
-msgid "Queue"
-msgstr "Ουρά"
-
-#: src/app/components/pages/saved_albums/model.rs:109
+#: src/app/components/pages/saved_albums/model.rs:89
 msgid "You have no saved albums."
 msgstr "Δεν έχετε αποθηκευμένους δίσκους."
 
-#: src/app/components/pages/saved_albums/model.rs:112
+#: src/app/components/pages/saved_albums/model.rs:92
 msgid "Your library will be shown here."
 msgstr "Η βιβλιοθήκη σας θα εμφανίζεται εδώ."
 
-#: src/app/components/pages/saved_artists/model.rs:101
+#: src/app/components/pages/saved_artists/model.rs:85
 msgid "You have no saved artists."
 msgstr "Δεν έχετε αποθηκευμένους καλλιτέχνες."
 
-#: src/app/components/pages/saved_artists/model.rs:104
+#: src/app/components/pages/saved_artists/model.rs:88
 msgid "Your followed artists will be shown here."
 msgstr "Οι καλλιτέχνες που ακολουθείτε θα εμφανίζονται εδώ."
 
 #. translators: Filter of the saved playlists: shows all of them.
-#: src/app/components/pages/saved_playlists/model.rs:105
+#: src/app/components/pages/saved_playlists/model.rs:83
 #: src/app/models/card_enums.rs:172
 msgid "All"
 msgstr "Όλες"
 
 #. translators: Filter of the saved playlists: shows only those the user created.
-#: src/app/components/pages/saved_playlists/model.rs:107
+#: src/app/components/pages/saved_playlists/model.rs:85
 msgid "Created"
 msgstr "Δημιουργήθηκε"
 
 #. translators: Filter of the saved playlists: shows only those made by others, which the user follows.
-#: src/app/components/pages/saved_playlists/model.rs:109
+#: src/app/components/pages/saved_playlists/model.rs:87
 msgid "Followed"
 msgstr "Ακολουθήθηκε"
 
-#: src/app/components/pages/saved_playlists/model.rs:128
+#: src/app/components/pages/saved_playlists/model.rs:106
 msgid "You have no saved playlists."
 msgstr "Δεν έχετε αποθηκευμένες λίστες."
 
-#: src/app/components/pages/saved_playlists/model.rs:131
+#: src/app/components/pages/saved_playlists/model.rs:109
 msgid "Your playlists will be shown here."
 msgstr "Οι λίστες σας θα εμφανίζονται εδώ."
 
-#: src/app/components/pages/saved_tracks/model.rs:59
+#: src/app/components/pages/saved_tracks/model.rs:65
 msgid "All Tracks"
 msgstr "Όλα τα τραγούδια"
 
-#: src/app/components/pages/saved_tracks/model.rs:71
-#, rust-format
-msgid "{} Track"
-msgid_plural "{} Tracks"
-msgstr[0] "Τραγούδι"
-msgstr[1] "Τραγούδια"
+#: src/app/components/pages/search/search.rs:261
+msgid "Show All"
+msgstr ""
 
-#: src/app/components/shell/clipboard_import/mod.rs:91
+#. translators: This is a navigation panel entry to browse to saved tracks.
+#. Translators: This refers to a number of tracks
+#: src/app/components/pages/search/search.rs:385
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
+#: src/app/components/pages/details_album/release_details.blp:56
+#: src/app/components/pages/shortcuts/shortcuts.blp:99
+msgid "Tracks"
+msgstr "Τραγούδια"
+
+#. translators: This is a navigation panel entry to browse to followed artists.
+#: src/app/components/pages/search/search.rs:421
+#: src/app/components/shell/navigation/factory.rs:88
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:84
+#: src/app/components/pages/shortcuts/shortcuts.blp:84
+msgid "Artists"
+msgstr "Καλλιτέχνες"
+
+#. translators: This is a navigation panel entry to browse to saved albums.
+#: src/app/components/pages/search/search.rs:431
+#: src/app/components/shell/navigation/factory.rs:61
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
+#: src/app/models/card_enums.rs:173
+#: src/app/components/pages/shortcuts/shortcuts.blp:89
+msgid "Albums"
+msgstr "Δίσκοι"
+
+#. translators: This is a navigation panel entry that marks that the entries below are playlists.
+#: src/app/components/pages/search/search.rs:441
+#: src/app/components/shell/navigation/factory.rs:77
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:82
+#: src/app/components/pages/shortcuts/shortcuts.blp:94
+msgid "Playlists"
+msgstr "Λίστες"
+
+#: src/app/components/pages/settings/choice_row.rs:14
+msgid "Unsupported due to legal restrictions."
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:318
+msgid "{} s"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:695
+msgid "Experimental Features"
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:697
+msgid ""
+"These features are still in development and may be unstable or incomplete."
+msgstr ""
+
+#: src/app/components/pages/settings/settings.rs:909
+msgid "Locked by a Family plan parental control and cannot be changed here."
+msgstr ""
+
+#: src/app/components/shell/clipboard_import/mod.rs:83
 msgid "Open Spotify link?"
 msgstr "Άνοιγμα συνδέσμου Spotify;"
 
-#: src/app/components/shell/clipboard_import/mod.rs:95
+#: src/app/components/shell/clipboard_import/mod.rs:87
 msgid "There’s a Spotify album link in your clipboard. Open it in Riff?"
 msgstr "Υπάρχει σύνδεσμος δίσκου Spotify στο πρόχειρο σας. Άνοιγμα στο Riff;"
 
-#: src/app/components/shell/clipboard_import/mod.rs:99
+#: src/app/components/shell/clipboard_import/mod.rs:91
 msgid "There’s a Spotify artist link in your clipboard. Open it in Riff?"
 msgstr ""
 "Υπάρχει σύνδεσμος καλλιτέχνη Spotify στο πρόχειρο σας. Άνοιγμα στο Riff;"
 
-#: src/app/components/shell/clipboard_import/mod.rs:103
+#: src/app/components/shell/clipboard_import/mod.rs:95
 msgid "There’s a Spotify playlist link in your clipboard. Open it in Riff?"
 msgstr "Υπάρχει σύνδεσμος λίστας Spotify στο πρόχειρο σας. Άνοιγμα στο Riff;"
 
-#: src/app/components/shell/clipboard_import/mod.rs:107
+#: src/app/components/shell/clipboard_import/mod.rs:99
 msgid "There’s a Spotify profile link in your clipboard. Open it in Riff?"
 msgstr "Υπάρχει σύνδεσμος προφίλ Spotify στο πρόχειρο σας. Άνοιγμα στο Riff;"
 
-#: src/app/components/shell/clipboard_import/mod.rs:111
+#: src/app/components/shell/clipboard_import/mod.rs:103
 msgid "There’s a Spotify track link in your clipboard. Open it in Riff?"
 msgstr ""
 "Υπάρχει σύνδεσμος τραγουδιού Spotify στο πρόχειρο σας. Άνοιγμα στο Riff;"
@@ -452,89 +554,87 @@ msgstr ""
 #. translators: Button of the dialog asking to confirm clearing the play queue: keeps the queue.
 #. Translators: Button label. Exits selection mode.
 #. translators: Button of a dialog asking to confirm something that cannot be undone: leaves things as they are.
-#: src/app/components/shell/clipboard_import/mod.rs:116
-#: src/app/components/widgets/queue_list/model.rs:263
+#: src/app/components/shell/clipboard_import/mod.rs:108
+#: src/app/components/widgets/queue_list/model.rs:358
 #: src/app/components/pages/queue/queue_page.blp:19
-#: src/app/components/shell/headerbar/headerbar.blp:116
-#: src/app/components/shell/utility_panel/utility_panel.blp:52
-#: src/app/components/utils.rs:226
+#: src/app/components/shell/headerbar/headerbar.blp:126
+#: src/app/components/shell/utility_panel/utility_panel.blp:53
+#: src/app/components/utils.rs:244
 msgid "Cancel"
 msgstr "Ακύρωση"
 
-#: src/app/components/shell/clipboard_import/mod.rs:117
+#: src/app/components/shell/clipboard_import/mod.rs:109
 msgid "Open"
 msgstr "Άνοιγμα"
 
-#: src/app/components/shell/device_selector/widget.rs:141
-#: src/app/components/shell/device_selector/device_selector.blp:9
-#: src/app/components/shell/device_selector/device_selector.blp:37
+#: src/app/components/shell/device_selector/widget.rs:120
+msgid "Phone"
+msgstr ""
+
+#: src/app/components/shell/device_selector/widget.rs:121
+msgid "Computer"
+msgstr ""
+
+#: src/app/components/shell/device_selector/widget.rs:122
+msgid "Speaker"
+msgstr ""
+
+#: src/app/components/shell/device_selector/widget.rs:123
+msgid "TV"
+msgstr ""
+
+#: src/app/components/shell/device_selector/widget.rs:124
+#, fuzzy
+#| msgid "This Device"
+msgid "Device"
+msgstr "Αυτή η συσκευή"
+
+#: src/app/components/shell/device_selector/widget.rs:130
+#: src/app/components/shell/device_selector/widget.rs:188
+#: src/app/components/shell/device_selector/device_selector.blp:58
 msgid "This Device"
 msgstr "Αυτή η συσκευή"
 
-#. translators: This is a navigation panel entry to browse to saved albums.
-#: src/app/components/shell/navigation/factory.rs:55
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:148
-msgid "Library"
-msgstr "Βιβλιοθήκη"
+#. translators: Tooltip of the device button while another device plays. {} is its name.
+#: src/app/components/shell/device_selector/widget.rs:206
+#, fuzzy
+#| msgid "Playing On"
+msgid "Playing on {}"
+msgstr "Αναπαραγωγή σε"
 
-#. translators: This is a navigation panel entry that marks that the entries below are playlists.
-#: src/app/components/shell/navigation/factory.rs:71
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:82
-#: src/app/components/pages/shortcuts/shortcuts.blp:94
-msgid "Playlists"
-msgstr "Λίστες"
+#. Translators: Tooltip of the button that picks the device music plays on.
+#: src/app/components/shell/device_selector/widget.rs:210
+#: src/app/components/shell/device_selector/device_selector.blp:5
+#, fuzzy
+#| msgid "Connection to device lost!"
+msgid "Connect to a Device"
+msgstr "Η σύνδεση με τη συσκευή χάθηκε!"
 
-#. translators: This is a navigation panel entry to browse to followed artists.
-#: src/app/components/shell/navigation/factory.rs:82
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:84
-#: src/app/components/pages/shortcuts/shortcuts.blp:84
-msgid "Artists"
-msgstr "Καλλιτέχνες"
-
-#. translators: Shown in a toast after closing settings when a changed setting needs an app restart.
-#: src/app/components/shell/notification/mod.rs:93
-msgid "Please restart the app to apply the changes"
-msgstr "Παρακαλώ επανεκκινήστε την εφαρμογή για ολοκλήρωση των αλλαγών"
-
-#. translators: Button in the toast that restarts the app to apply changed settings.
-#: src/app/components/shell/notification/mod.rs:95
-msgid "Restart"
-msgstr "Επανεκκίνηση"
-
-#: src/app/components/shell/notification/mod.rs:111
-msgid "Connection lost. Trying to reconnect…"
-msgstr "Χάθηκε η σύνδεση. Προσπάθεια επανασύνδεσης…"
-
-#. translators: Shown in a toast when the user presses Previous but there is no earlier track to play.
-#: src/app/components/shell/notification/mod.rs:137
-msgid "No previous track"
-msgstr "Δεν υπάρχει προηγούμενο τραγούδι"
-
-#: src/app/components/shell/playback/playback_controls.rs:69
-#: src/app/components/widgets/details_page/header.rs:231
-msgid "Pause"
-msgstr "Παύση"
-
-#: src/app/components/shell/navigation_panel/model.rs:87
+#: src/app/components/shell/navigation_panel/model.rs:51
 msgid "Unnamed Playlist"
 msgstr "Ανώνυμη λίστα"
 
-#: src/app/components/shell/navigation_panel/model.rs:439
+#: src/app/components/shell/navigation_panel/model.rs:280
 msgid "Pinned Playlist"
 msgstr "Καρφιτσωμένη λίστα"
 
-#: src/app/components/shell/navigation_panel/model.rs:440
+#: src/app/components/shell/navigation_panel/model.rs:281
 msgid "Pinned Album"
 msgstr "Καρφιτσωμένος δίσκος"
 
-#: src/app/components/shell/navigation_panel/model.rs:441
+#: src/app/components/shell/navigation_panel/model.rs:282
 msgid "Pinned Artist"
 msgstr "Καρφιτσωμένος καλλιτέχνης"
 
-#: src/app/components/shell/navigation_panel/model.rs:442
+#: src/app/components/shell/navigation_panel/model.rs:283
 msgid "Pinned Track"
 msgstr "Καρφιτσωμένο τραγούδι"
+
+#. Translators: title of the dialog that creates a new playlist
+#: src/app/components/shell/navigation_panel/navigation_panel.rs:203
+#: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:7
+msgid "New Playlist"
+msgstr "Νέα Λίστα"
 
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:130
 msgid "All Playlists"
@@ -544,32 +644,107 @@ msgstr "Όλες οι λίστες"
 msgid "Pinned"
 msgstr "Καρφιτσώθηκε"
 
-#. Translators: title of the dialog that creates a new playlist
-#: src/app/components/shell/navigation_panel/navigation_panel.rs:220
-#: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:7
-msgid "New Playlist"
-msgstr "Νέα Λίστα"
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:148
+msgid "Library"
+msgstr "Βιβλιοθήκη"
 
-#: src/app/components/shell/window/close_dialog.rs:12
+#. translators: Shown in a toast after closing settings when a changed setting needs an app restart.
+#: src/app/components/shell/notification/mod.rs:95
+msgid "Please restart the app to apply the changes"
+msgstr "Παρακαλώ επανεκκινήστε την εφαρμογή για ολοκλήρωση των αλλαγών"
+
+#. translators: Button in the toast that restarts the app to apply changed settings.
+#: src/app/components/shell/notification/mod.rs:97
+msgid "Restart"
+msgstr "Επανεκκίνηση"
+
+#: src/app/components/shell/notification/mod.rs:107
+msgid ""
+"Spotify Soloist is now available with lossless audio. Log out to enable it."
+msgstr ""
+
+#. translators: Button in the toast about the Soloist playback engine; it logs the user out.
+#: src/app/components/shell/notification/mod.rs:114 src/window.blp:309
+msgid "Log Out"
+msgstr "Αποσύνδεση"
+
+#: src/app/components/shell/notification/mod.rs:138
+msgid "Connection lost. Trying to reconnect…"
+msgstr "Χάθηκε η σύνδεση. Προσπάθεια επανασύνδεσης…"
+
+#: src/app/components/shell/playback/playback_controls.rs:69
+#: src/app/components/widgets/details_page/header.rs:231
+msgid "Pause"
+msgstr "Παύση"
+
+#. translators: Tooltip of the shuffle button while shuffle is on; clicking it turns shuffle off.
+#: src/app/components/shell/playback/playback_controls.rs:85
+#, fuzzy
+#| msgid "Shuffle"
+msgid "Shuffle Off"
+msgstr "Ανακάτεμα"
+
+#. translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
+#. Translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
+#: src/app/components/shell/playback/playback_controls.rs:88
+#: src/app/components/shell/playback/playback_controls.blp:16
+#, fuzzy
+#| msgid "Shuffle"
+msgid "Shuffle On"
+msgstr "Ανακάτεμα"
+
+#. translators: Tooltip of the repeat button while repeat is off; clicking it repeats the whole album, playlist or queue.
+#. Translators: Tooltip of the repeat button while repeat is off; clicking it repeats the whole album, playlist or queue.
+#: src/app/components/shell/playback/playback_controls.rs:97
+#: src/app/components/shell/playback/playback_controls.blp:69
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat All"
+msgstr "Επανάληψη"
+
+#. translators: Tooltip of the repeat button while repeating everything; clicking it repeats only the current track.
+#: src/app/components/shell/playback/playback_controls.rs:102
+msgid "Repeat Current Track"
+msgstr ""
+
+#. translators: Tooltip of the repeat button while repeating the current track; clicking it turns repeat off.
+#: src/app/components/shell/playback/playback_controls.rs:107
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat Off"
+msgstr "Επανάληψη"
+
+#. translators: Tooltip of the speaker button next to the volume slider while muted; clicking it restores the previous volume.
+#: src/app/components/shell/playback/playback_widget.rs:297
+msgid "Unmute"
+msgstr ""
+
+#. translators: Tooltip of the speaker button next to the volume slider; clicking it mutes playback.
+#: src/app/components/shell/playback/playback_widget.rs:300
+#: src/app/components/pages/shortcuts/shortcuts.blp:45
+msgid "Mute"
+msgstr "Σίγαση"
+
+#: src/app/components/shell/window/close_dialog.rs:11
 msgid "Riff is Still Playing"
 msgstr "Το Riff εξακολουθεί να παίζει"
 
-#: src/app/components/shell/window/close_dialog.rs:13
+#: src/app/components/shell/window/close_dialog.rs:12
 msgid "How should Riff close while audio is playing?"
 msgstr "Πώς να κλείσει το Riff όσο συνεχίζεται η αναπαραγωγή ήχου;"
 
-#: src/app/components/shell/window/close_dialog.rs:16
-#: src/app/components/pages/settings/settings.blp:47
+#: src/app/components/shell/window/close_dialog.rs:15
+#: src/app/components/pages/settings/settings.blp:24
 msgid "Run in Background"
 msgstr "Λειτουργία στο παρασκήνιο"
 
-#: src/app/components/shell/window/close_dialog.rs:17
-#: src/app/components/pages/settings/settings.blp:48
-#: src/app/components/pages/shortcuts/shortcuts.blp:128 src/window.blp:301
+#: src/app/components/shell/window/close_dialog.rs:16
+#: src/app/components/pages/settings/settings.blp:25
+#: src/app/components/pages/shortcuts/shortcuts.blp:128 src/window.blp:314
 msgid "Quit"
 msgstr "Τερματισμός"
 
-#: src/app/components/shell/window/close_dialog.rs:24
+#: src/app/components/shell/window/close_dialog.rs:23
 msgid "Remember my choice"
 msgstr "Να θυμάμαι την επιλογή μου"
 
@@ -577,11 +752,11 @@ msgstr "Να θυμάμαι την επιλογή μου"
 msgid "Close"
 msgstr "Κλείσιμο"
 
-#: src/app/components/shell/window/mod.rs:84
+#: src/app/components/shell/window/mod.rs:93
 msgid "Playback Not Available"
 msgstr "Δεν είναι διαθέσιμη η αναπαραγωγή"
 
-#: src/app/components/shell/window/mod.rs:87
+#: src/app/components/shell/window/mod.rs:96
 msgid ""
 "This account appears to be using Spotify's new PlayPlay DRM, which prevents "
 "playback in Riff. Spotify's PlayPlay DRM is proprietary and only works in "
@@ -597,43 +772,113 @@ msgstr ""
 "επίσημης εφαρμογής. Αυτό δεν είναι σφάλμα και το Riff δεν θα επιτρέψει ποτέ "
 "τη παράκαμψη του PlayPlay DRM."
 
-#: src/app/components/shell/window/mod.rs:93
+#: src/app/components/shell/window/mod.rs:102
+#: src/app/components/shell/window/mod.rs:174
 msgid "Dismiss"
 msgstr "Απόρριψη"
+
+#: src/app/components/shell/window/mod.rs:131
+#: src/app/components/shell/window/mod.rs:155
+msgid "Unsupported PipeWire Version"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:134
+msgid ""
+"Riff doesn’t support PipeWire {}. Soloist needs PipeWire {} or later to play "
+"audio."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:140
+#: src/app/components/shell/window/mod.rs:164
+msgid "PipeWire Not Found"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:143
+msgid ""
+"Riff couldn’t connect to PipeWire. Soloist needs PipeWire {} or later to "
+"play audio."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:149
+msgid "No Audio Output Available"
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:151
+msgid ""
+"Riff couldn’t find an audio output in PipeWire. Soloist needs PipeWire to be "
+"the system sound server to play audio."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:158
+msgid ""
+"Riff doesn’t support PipeWire {}. Librespot needs PipeWire {} or later to "
+"play audio."
+msgstr ""
+
+#: src/app/components/shell/window/mod.rs:167
+msgid ""
+"Riff couldn’t connect to PipeWire. Librespot needs PipeWire {} or later to "
+"play audio."
+msgstr ""
 
 #: src/app/components/widgets/details_page/header.rs:390
 #: src/app/components/widgets/details_page/header.blp:166
 msgid "Add to Library"
 msgstr "Πρόσθεση στη συλλογή χρήστη"
 
-#: src/app/components/widgets/track_list/track_row.rs:371
-msgid "Explicit Content is Disabled"
-msgstr "Ενήλικο περιεχόμενο είναι απενεργοποιημένο"
-
-#: src/app/components/widgets/track_list/track_row.rs:373
-msgid "Not Available in Your Region"
-msgstr "Μη διαθέσιμο στη χώρα σας"
-
-#: src/app/components/widgets/selection/component.rs:58
-msgid "Tracks saved!"
-msgstr "Τα τραγούδια αποθηκεύτηκαν!"
+#: src/app/components/widgets/details_page/model.rs:368
+msgid "Link copied to clipboard"
+msgstr ""
 
 #. translators: Title of the dialog asking to confirm clearing the play queue, from its trash button.
-#: src/app/components/widgets/queue_list/model.rs:258
+#: src/app/components/widgets/queue_list/model.rs:353
 msgid "Clear the Queue?"
 msgstr "Καθαρισμός ουράς;"
 
 #. translators: Body of the dialog asking to confirm clearing the play queue.
-#: src/app/components/widgets/queue_list/model.rs:260
+#: src/app/components/widgets/queue_list/model.rs:355
 msgid "All tracks added to the queue will be removed."
 msgstr "Όλα τα τραγούδια στην ουρά θα αφαιρεθούν."
 
 #. translators: Button of the dialog asking to confirm clearing the play queue: clears it.
 #. Translators: Label for the button that clears the cache
-#: src/app/components/widgets/queue_list/model.rs:265
-#: src/app/components/pages/settings/settings.blp:374
+#: src/app/components/widgets/queue_list/model.rs:360
+#: src/app/components/pages/settings/settings.blp:595
 msgid "Clear"
 msgstr "Καθαρισμός"
+
+#: src/app/components/widgets/selection/component.rs:61
+msgid "Tracks saved!"
+msgstr "Τα τραγούδια αποθηκεύτηκαν!"
+
+#. translators: Header shown above the tracks of disc {} in a
+#. multi-disc album.
+#: src/app/components/widgets/track_list/track_list.rs:345
+msgid "Disc {}"
+msgstr ""
+
+#: src/app/components/widgets/track_list/track_row.rs:357
+msgid "Explicit Content is Disabled"
+msgstr "Ενήλικο περιεχόμενο είναι απενεργοποιημένο"
+
+#: src/app/components/widgets/track_list/track_row.rs:359
+msgid "Not Available in Your Region"
+msgstr "Μη διαθέσιμο στη χώρα σας"
+
+#. translators: Shown on Christmas Day in a short animation with a snowman and a Christmas tree, in place of the playing track's title.
+#: src/app/components/widgets/track_ticker/easter_eggs.rs:167
+msgid "Happy Christmas"
+msgstr ""
+
+#. translators: Shown on New Year's Day in a short animation with fireworks, in place of the playing track's title.
+#: src/app/components/widgets/track_ticker/easter_eggs.rs:196
+msgid "Happy New Year"
+msgstr ""
+
+#. translators: Shown on GNOME's birthday (August 15) in place of the playing track's title.
+#: src/app/components/widgets/track_ticker/easter_eggs.rs:219
+msgid "Happy Birthday GNOME"
+msgstr ""
 
 #. Translators: Sort option. Shows items in the order they were saved,
 #. with the most recently added items appearing first.
@@ -665,11 +910,6 @@ msgstr "Ημερομηνία κυκλοφορίας"
 msgid "Popularity"
 msgstr "Δημοτικότητα"
 
-#: src/app/models/card_enums.rs:173
-#: src/app/components/pages/shortcuts/shortcuts.blp:89
-msgid "Albums"
-msgstr "Δίσκοι"
-
 #: src/app/models/card_enums.rs:174
 msgid "Singles"
 msgstr "Singles"
@@ -682,43 +922,30 @@ msgstr "EPs"
 msgid "Compilations"
 msgstr "Συλλογές"
 
-#: src/connect/player.rs:64
-msgid "Connection to device lost!"
-msgstr "Η σύνδεση με τη συσκευή χάθηκε!"
-
-#. Translators: Reason shown to the session manager for keeping
-#. the device awake while music plays.
-#: src/inhibitor.rs:110
-msgid "Playing music"
-msgstr "Αναπαραγωγή μουσικής"
-
-#: src/main.rs:100
-msgid "Failed to open link!"
-msgstr "Αδυναμία άνοιγμα συνδέσμου!"
-
-#: src/player/mod.rs:139
+#: src/app/player_events.rs:29
 msgid "Playback is Temporarily Unavailable"
 msgstr "Η αναπαραγωγή είναι προσωρινά μη διαθέσιμη"
 
-#: crates/riff-api/src/defaults.rs:36
-msgid "Untitled Album"
-msgstr "Ανώνυμος δίσκος"
+#: src/app/player_events.rs:43
+msgid "Soloist stops working today, and an update couldn’t be downloaded"
+msgstr ""
 
-#: crates/riff-api/src/defaults.rs:40
-msgid "Untitled Playlist"
-msgstr "Ανώνυμη λίστα"
+#: src/app/player_events.rs:46
+msgid "Soloist stops working in {} day, and an update couldn’t be downloaded"
+msgid_plural ""
+"Soloist stops working in {} days, and an update couldn’t be downloaded"
+msgstr[0] ""
+msgstr[1] ""
 
-#: crates/riff-api/src/defaults.rs:44
-msgid "Untitled"
-msgstr "Ανώνυμο"
+#. Translators: Reason shown to the session manager for keeping
+#. the device awake while music plays.
+#: src/inhibitor.rs:67
+msgid "Playing music"
+msgstr "Αναπαραγωγή μουσικής"
 
-#: crates/riff-api/src/defaults.rs:48
-msgid "Unknown Artist"
-msgstr "Ανώνυμος καλλιτέχνης"
-
-#: crates/riff-api/src/defaults.rs:52
-msgid "Unknown User"
-msgstr "Ανώνυμος χρήστης"
+#: src/main.rs:88
+msgid "Failed to open link!"
+msgstr "Αδυναμία άνοιγμα συνδέσμου!"
 
 #. Translators: This refers to a music label
 #: src/app/components/pages/details_album/release_details.blp:34
@@ -730,59 +957,239 @@ msgstr "Δισκογραφική εταιρία"
 msgid "Released"
 msgstr "Κυκλοφόρησε"
 
-#. Translators: This refers to a number of tracks
-#: src/app/components/pages/details_album/release_details.blp:56
-#: src/app/components/pages/shortcuts/shortcuts.blp:99
-msgid "Tracks"
-msgstr "Τραγούδια"
-
 #: src/app/components/pages/details_album/release_details.blp:65
 msgid "Copyright"
 msgstr "Πνευματικά δικαιώματα"
 
-#: src/app/components/pages/login/login.blp:48
+#. Translators: Tooltip of the button that goes back to choosing how to log in
+#. Translators: Tooltip for the header bar button that navigates back.
+#: src/app/components/pages/login/login.blp:22
+#: src/app/components/shell/headerbar/headerbar.blp:57
+msgid "Back"
+msgstr "Πίσω"
+
+#. Translators: Tooltip of the button that opens the About dialog
+#: src/app/components/pages/login/login.blp:33 src/window.blp:302
+msgid "About Riff"
+msgstr "Περί του Riff"
+
+#. Translators: Read out while the app starts
+#: src/app/components/pages/login/login.blp:61
+msgid "Loading"
+msgstr ""
+
+#: src/app/components/pages/login/login.blp:93
 msgid "Welcome to Riff"
 msgstr "Καλωσήρθατε στο Riff"
 
-#. Translators: Login window subtitle
-#: src/app/components/pages/login/login.blp:55
-msgid "Log in with your Spotify Account"
-msgstr "Συνδεθείτε με λογαριασμό Spotify"
-
 #. Translators: Premium requirement notice shown on the login page.
-#: src/app/components/pages/login/login.blp:85
+#: src/app/components/pages/login/login.blp:113
 msgid "A Spotify Premium subscription is required."
 msgstr "Ο συνδρομητικός λογαριασμός Spotify Premium είναι απαραίτητος."
 
-#. Translators: This error is shown when a non-premium account is detected.
-#: src/app/components/pages/login/login.blp:107
-msgid "Your account does not have a Spotify Premium subscription."
+#. Translators: Log in button label. Soloist is the name of the service's own player that plays on this computer.
+#: src/app/components/pages/login/login.blp:125
+#, fuzzy
+#| msgid "Log in with Spotify…"
+msgid "Log In with Soloist"
+msgstr "Σύνδεση με Spotify…"
+
+#. Translators: Log in button label. Librespot is the name of the open-source player that plays on this computer.
+#: src/app/components/pages/login/login.blp:131
+#, fuzzy
+#| msgid "Log in with Spotify…"
+msgid "Log In with Librespot"
+msgstr "Σύνδεση με Spotify…"
+
+#. Translators: Button that opens the sign-in page in the browser
+#: src/app/components/pages/login/login.blp:185
+#: src/app/components/pages/login/login.blp:235
+#: src/app/components/pages/login/login.blp:288
+msgid "Continue"
+msgstr ""
+
+#. Translators: Title of the page that signs in through the browser
+#: src/app/components/pages/login/login.blp:207
+msgid "Authentication"
+msgstr ""
+
+#: src/app/components/pages/login/login.blp:213
+msgid "Click the button below and follow the steps in your browser"
+msgstr ""
+
+#. Translators: Tooltip of the button that opens the sign-in page
+#: src/app/components/pages/login/login.blp:226
+msgid "Opens in your browser"
+msgstr ""
+
+#: src/app/components/pages/login/login.blp:261
+msgid "Your API Key"
+msgstr ""
+
+#: src/app/components/pages/login/login.blp:283
+msgid "API key"
+msgstr ""
+
+#. Translators: Tab showing how it's done in the app on a computer
+#: src/app/components/pages/login/login.blp:356
+#: src/app/components/pages/login/login.rs:156
+msgid "Desktop"
+msgstr ""
+
+#. Translators: Tooltip of the button that shows the setup video larger
+#: src/app/components/pages/login/login.blp:373
+#: src/app/components/pages/login/login.blp:401
+msgid "Expand"
+msgstr ""
+
+#. Translators: Tab showing how it's done in the app on a phone
+#: src/app/components/pages/login/login.blp:384
+#: src/app/components/pages/login/login.rs:162
+msgid "Mobile"
+msgstr ""
+
+#. Translators: Opens a bug report on the project's tracker
+#: src/app/components/pages/login/login.blp:413
+#, fuzzy
+#| msgid "Report Issue"
+msgid "Report a Bug"
+msgstr "Αναφορά θέματος"
+
+#: src/app/components/pages/login/login.rs:298
+msgid ""
+"That doesn’t look like an API key. Copy it with the copy button next to the "
+"key"
+msgstr ""
+
+#. Translators: Shown when a non-premium account is detected.
+#: src/app/components/pages/login/login.rs:458
+#, fuzzy
+#| msgid "Your account does not have a Spotify Premium subscription."
+msgid "Your account does not have a Spotify Premium subscription"
 msgstr "Ο λογαριασμός σας δεν διαθέτει συνδρομή Spotify Premium."
 
-#. Translators: This error is shown when login fails. Browser extensions such as ad or privacy blockers can break the login page.
-#: src/app/components/pages/login/login.blp:129
+#. Translators: Shown when login fails. Browser extensions such
+#. as ad or privacy blockers can break the login page.
+#: src/app/components/pages/login/login.rs:463
+#, fuzzy
+#| msgid ""
+#| "Login failed. Please check your connection and browser extensions before "
+#| "trying again."
 msgid ""
 "Login failed. Please check your connection and browser extensions before "
-"trying again."
+"trying again"
 msgstr ""
 "Η σύνδεση απέτυχε. Παρακαλώ ελέγξτε τη σύνδεση και τις επεκτάσεις του "
 "προγράμματος περιήγησης σας πριν ξαναδοκιμάσετε."
 
-#. Translators: Log in button label
-#: src/app/components/pages/login/login.blp:140
-msgid "Log in with Spotify…"
-msgstr "Σύνδεση με Spotify…"
+#: src/app/components/pages/login/login.rs:526
+msgid ""
+"Soloist requires an API key from your account. <a href=\"{}\">Please create "
+"a key</a> and paste it below."
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:538
+msgid ""
+"That key didn’t work. Check that you copied the whole key, or create a new "
+"one"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:664
+msgid ""
+"Soloist is Spotify’s official player for Linux, and the recommended choice "
+"for Riff. Riff will download and manage Soloist for you."
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:667
+#, fuzzy
+#| msgid "Log in with your Spotify Account"
+msgid "Works with any Spotify Premium account"
+msgstr "Συνδεθείτε με λογαριασμό Spotify"
+
+#: src/app/components/pages/login/login.rs:668
+msgid "Lossless audio, up to 24-bit/44.1 kHz"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:669
+#: src/app/components/pages/login/login.rs:682
+msgid "Supports PipeWire {} or later"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:670
+msgid "Some settings can only be changed in the official app"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:676
+msgid ""
+"Librespot is an open-source Spotify player made by the community, and the "
+"legacy choice for Riff."
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:679
+msgid "Unsupported on most Spotify accounts"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:680
+msgid "No lossless audio"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:681
+msgid "Requires no additional binary or setup"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:687
+msgid "Spotify via {}"
+msgstr ""
+
+#. Translators: Shown while the player is downloaded. Soloist is
+#. its name and isn't translated.
+#: src/app/components/pages/login/login.rs:707
+msgid "Downloading Soloist"
+msgstr ""
+
+#. Translators: Shown while a newer player is downloaded for one
+#. that stopped working. Soloist is its name and isn't translated.
+#: src/app/components/pages/login/login.rs:717
+msgid "Updating Soloist"
+msgstr ""
+
+#. Translators: Shown while the player waits to be picked as a
+#. device in another app, which signs it in.
+#: src/app/components/pages/login/login.rs:731
+msgid "Setup Soloist"
+msgstr ""
+
+#: src/app/components/pages/login/login.rs:735
+msgid ""
+"In the official app on your phone or computer, choose “{}” as the device to "
+"play on"
+msgstr ""
+
+#. Translators: Soloist is the player's name and isn't translated
+#: src/app/components/pages/login/login.rs:742
+msgid "Soloist Isn’t Available"
+msgstr ""
+
+#. Translators: Soloist is the player's name and isn't translated
+#: src/app/components/pages/login/login.rs:754
+msgid "Soloist couldn’t be downloaded or set up on this computer."
+msgstr ""
+
+#. Translators: Soloist is the player's name and isn't translated
+#: src/app/components/pages/login/login.rs:759
+msgid "Soloist needs an update. Downloading it now…"
+msgstr ""
 
 #. Translators: Button label. Selects all visible songs.
 #. translators: Button label. Selects all visible songs.
 #. Translators: Button label. Selects all visible songs.
 #. translators: Button label. Selects all visible songs.
 #: src/app/components/pages/queue/queue_page.blp:34
-#: src/app/components/shell/headerbar/headerbar.blp:129
+#: src/app/components/shell/headerbar/headerbar.blp:139
 #: src/app/components/pages/queue/widget.rs:113
-#: src/app/components/shell/headerbar/widget.rs:666
-#: src/app/components/shell/utility_panel/utility_panel.blp:60
-#: src/app/components/shell/utility_panel/widget.rs:94
+#: src/app/components/shell/headerbar/widget.rs:729
+#: src/app/components/shell/utility_panel/utility_panel.blp:61
+#: src/app/components/shell/utility_panel/widget.rs:125
 msgid "Select All"
 msgstr "Επιλογή όλων"
 
@@ -877,6 +1284,23 @@ msgstr "8k"
 msgid "16k"
 msgstr "16k"
 
+#. Translators: Title for the preference of how large lyrics are
+#: src/app/components/pages/settings/lyrics_settings.blp:12
+msgid "Text Size"
+msgstr ""
+
+#. Translators: Title for the preference of how much space is between lines of lyrics
+#: src/app/components/pages/settings/lyrics_settings.blp:40
+msgid "Line Spacing"
+msgstr ""
+
+#. Translators: Title for the preference to center lyrics
+#: src/app/components/pages/settings/lyrics_settings.blp:68
+#, fuzzy
+#| msgid "Center"
+msgid "Center Lyrics"
+msgstr "Κέντρο"
+
 #: src/app/components/pages/settings/pan.blp:5
 msgid "Stereo Pan"
 msgstr "Stereo Pan"
@@ -927,273 +1351,418 @@ msgstr "0"
 msgid "+100"
 msgstr "+100"
 
-#. Translators: Header for a group of preference items regarding the application's appearance and behavior
+#. Translators: Header for a group of preference items regarding the application's behavior
 #: src/app/components/pages/settings/settings.blp:11
-#: src/app/components/pages/shortcuts/shortcuts.blp:110
-msgid "General"
-msgstr "Γενικό"
+msgid "Behavior"
+msgstr ""
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:16
-msgid "Theme"
-msgstr "Θέμα"
-
-#: src/app/components/pages/settings/settings.blp:19
-msgid "Light"
-msgstr "Φωτεινό"
-
-#: src/app/components/pages/settings/settings.blp:20
-msgid "Dark"
-msgstr "Σκοτεινό"
-
-#: src/app/components/pages/settings/settings.blp:21
-msgid "System"
-msgstr "Σύστημα"
-
-#. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:29
-msgid "Queue Side Panel"
-msgstr "Πλευρική στήλη ουράς"
-
-#. Translators: Description for the queue side panel preference
-#: src/app/components/pages/settings/settings.blp:33
-msgid "Show the queue in a panel at the side of the window"
-msgstr "Προβολή ουράς σε στήλη στην άκρη του παραθύρου"
-
-#. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:39
-msgid "Close Window Behavior"
+#, fuzzy
+#| msgid "Close Window Behavior"
+msgid "Close Window"
 msgstr "Συμπεριφορά κλείσιμου παραθύρου"
 
 #. Translators: Description for the close window behavior preference
-#: src/app/components/pages/settings/settings.blp:43
+#: src/app/components/pages/settings/settings.blp:20
 msgid "Riff's behavior when closing the main window"
 msgstr "Η συμπεριφορά του Riff κατά το κλείσιμο του κυρίως παραθύρου"
 
-#: src/app/components/pages/settings/settings.blp:46
+#: src/app/components/pages/settings/settings.blp:23
 msgid "Ask"
 msgstr "Να ρωτήσει"
 
 #. Translators: Title for the keep device awake toggle in preferences
-#: src/app/components/pages/settings/settings.blp:56
+#: src/app/components/pages/settings/settings.blp:33
 msgid "Keep Device Awake While Playing"
 msgstr "Να παραμείνει η συσκευή σε λειτουργία κατά την αναπαραγωγή"
 
 #. Translators: Description for the keep device awake toggle
-#: src/app/components/pages/settings/settings.blp:60
+#: src/app/components/pages/settings/settings.blp:37
 msgid "Prevent the system from automatically suspending while audio is playing"
-msgstr "Απενεργοποίηση αυτόματης αναστολής συστήματος κατά την αναπαραγωγή ήχου"
+msgstr ""
+"Απενεργοποίηση αυτόματης αναστολής συστήματος κατά την αναπαραγωγή ήχου"
 
 #. Translators: Title for the skip explicit tracks toggle in preferences
-#: src/app/components/pages/settings/settings.blp:66
+#: src/app/components/pages/settings/settings.blp:43
 msgid "Skip Explicit Tracks"
 msgstr "Παράλειψη τραγουδιών ενήλικού περιεχομένου"
 
 #. Translators: Description for the skip explicit tracks toggle
-#: src/app/components/pages/settings/settings.blp:70
+#: src/app/components/pages/settings/settings.blp:47
 msgid "Automatically skip tracks marked as explicit"
 msgstr "Αυτόματη παράλειψη τραγουδιών ενήλικου περιεχομένου"
 
-#. Translators: Title for the shuffle separation preference
+#. Translators: Header for a group of preference items regarding the application's appearance
+#: src/app/components/pages/settings/settings.blp:54
+msgid "Appearance"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:59
+msgid "Theme"
+msgstr "Θέμα"
+
+#: src/app/components/pages/settings/settings.blp:62
+msgid "Light"
+msgstr "Φωτεινό"
+
+#: src/app/components/pages/settings/settings.blp:63
+msgid "Dark"
+msgstr "Σκοτεινό"
+
+#: src/app/components/pages/settings/settings.blp:64
+msgid "System"
+msgstr "Σύστημα"
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:72
+msgid "Queue Side Panel"
+msgstr "Πλευρική στήλη ουράς"
+
+#. Translators: Description for the queue side panel preference
 #: src/app/components/pages/settings/settings.blp:76
-msgid "Shuffle Separation"
-msgstr "Διαχώριση ανακατανομής"
+msgid "Show the queue in a panel at the side of the window"
+msgstr "Προβολή ουράς σε στήλη στην άκρη του παραθύρου"
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:82
+msgid "Transparent Now Playing Controls"
+msgstr ""
+
+#. Translators: Title for the show album year toggle in preferences
+#: src/app/components/pages/settings/settings.blp:88
+msgid "Show Album Year"
+msgstr ""
+
+#. Translators: Description for the show album year toggle
+#: src/app/components/pages/settings/settings.blp:92
+msgid "Show the year when viewing an album"
+msgstr ""
+
+#. Translators: Header for a group of preference items regarding the background of the Now Playing page
+#: src/app/components/pages/settings/settings.blp:99
+#, fuzzy
+#| msgid "Run in Background"
+msgid "Now Playing Background"
+msgstr "Λειτουργία στο παρασκήνιο"
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:104
+msgid "Style"
+msgstr ""
+
+#. Translators: A kind of background for the Now Playing page: no colors
+#: src/app/components/pages/settings/settings.blp:108
+msgctxt "now playing background style"
+msgid "None"
+msgstr ""
+
+#. Translators: A kind of background for the Now Playing page: the album's colors, still
+#: src/app/components/pages/settings/settings.blp:110
+msgid "Static Gradient"
+msgstr ""
+
+#. Translators: A kind of background for the Now Playing page: the album's colors, moving
+#: src/app/components/pages/settings/settings.blp:112
+msgid "Animated"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:120
+msgid "Opacity"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:134
+msgid "Brightness Filter"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:149
+msgid "Texture"
+msgstr ""
+
+#. Translators: Title for a row in preferences that opens the settings of the now playing background's colors
+#: src/app/components/pages/settings/settings.blp:155
+msgid "Color Controls"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:160
+msgid "Colors"
+msgstr ""
+
+#. Translators: Description for the preference of how many album colors the now playing background uses
+#: src/app/components/pages/settings/settings.blp:164
+msgid "How many colors to take from the album cover"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:177
+msgid "Density"
+msgstr ""
+
+#. Translators: Description for the density preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:181
+msgid "How full the background looks"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:194
+msgid "Color Change Speed"
+msgstr ""
+
+#. Translators: Description for a speed preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:198
+msgid "How often the colors change"
+msgstr ""
+
+#. Translators: Title for a row in preferences that opens the settings of how the now playing background moves
+#: src/app/components/pages/settings/settings.blp:213
+msgid "Movement"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:218
+msgid "Type"
+msgstr ""
+
+#. Translators: A way the now playing background moves: it stays still
+#: src/app/components/pages/settings/settings.blp:222
+msgctxt "now playing background movement"
+msgid "None"
+msgstr ""
+
+#. Translators: A way the now playing background moves: along a slow path that never repeats
+#: src/app/components/pages/settings/settings.blp:224
+msgctxt "now playing background movement"
+msgid "Random"
+msgstr ""
+
+#. Translators: A way the now playing background moves: steadily in one direction
+#: src/app/components/pages/settings/settings.blp:226
+#, fuzzy
+#| msgid "Linear"
+msgctxt "now playing background movement"
+msgid "Linear"
+msgstr "Γραμμικό"
+
+#. Translators: A way the now playing background moves: back and forth, each layer a little behind the last
+#: src/app/components/pages/settings/settings.blp:228
+msgctxt "now playing background movement"
+msgid "Sway"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:236
+msgid "Direction"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:251
+msgid "Movement Speed"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:266
+msgid "Zoom"
+msgstr ""
+
+#. Translators: Description for a preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:270
+msgid "Gently zoom the background in and out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:276
+msgctxt "now playing background zoom"
+msgid "Speed"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:290
+#, fuzzy
+#| msgid "Pause"
+msgctxt "now playing background zoom"
+msgid "Pause"
+msgstr "Παύση"
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:304
+msgctxt "now playing background zoom"
+msgid "Amount"
+msgstr ""
+
+#. Translators: Description for how far the now playing background zooms
+#: src/app/components/pages/settings/settings.blp:308
+msgid "How far it zooms in and out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:323
+msgid "Fade"
+msgstr ""
+
+#. Translators: Description for a preference of the now playing background
+#: src/app/components/pages/settings/settings.blp:327
+msgid "Slowly fade parts of the background in and out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:333
+msgctxt "now playing background fade"
+msgid "Fade In"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:347
+msgctxt "now playing background fade"
+msgid "Shown For"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:361
+msgctxt "now playing background fade"
+msgid "Fade Out"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:375
+msgctxt "now playing background fade"
+msgid "Hidden For"
+msgstr ""
+
+#. Translators: Title for an item in preferences
+#: src/app/components/pages/settings/settings.blp:390
+msgid "Frame Rate"
+msgstr ""
+
+#. Translators: A frame rate: frames per second
+#: src/app/components/pages/settings/settings.blp:394
+msgid "30 FPS"
+msgstr ""
+
+#. Translators: A frame rate: frames per second
+#: src/app/components/pages/settings/settings.blp:396
+msgid "60 FPS"
+msgstr ""
 
 #. Translators: Header for a group of preference items regarding audio
-#: src/app/components/pages/settings/settings.blp:92
+#: src/app/components/pages/settings/settings.blp:408
 msgid "Audio"
 msgstr "Ήχος"
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:97
+#: src/app/components/pages/settings/settings.blp:413
 msgid "Audio Backend"
 msgstr "Backend ήχου"
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:109
+#: src/app/components/pages/settings/settings.blp:425
 msgid "ALSA Device"
 msgstr "Συσκευή ALSA"
 
 #. Translators: Description for the item (ALSA Device) in preferences
-#: src/app/components/pages/settings/settings.blp:113
+#: src/app/components/pages/settings/settings.blp:429
 msgid "Applied only if audio backend is ALSA"
 msgstr "Εφαρμόζεται μόνο μέσω ALSA ως backend ήχου"
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:123
+#: src/app/components/pages/settings/settings.blp:439
 msgid "Audio Quality"
 msgstr "Ποιότητα ήχου"
 
-#: src/app/components/pages/settings/settings.blp:124
+#: src/app/components/pages/settings/settings.blp:440
 msgid "Streaming bitrate from Spotify (higher uses more bandwidth)"
 msgstr ""
 "Bitrate αναπαραγωγής από το Spotify (ανώτερο χρησιμοποιεί περισσότερο "
 "bandwidth)"
 
-#: src/app/components/pages/settings/settings.blp:127
+#: src/app/components/pages/settings/settings.blp:443
 msgid "Normal"
 msgstr "Μεσαία"
 
-#: src/app/components/pages/settings/settings.blp:128
+#: src/app/components/pages/settings/settings.blp:444
 msgid "High"
 msgstr "Υψηλή"
 
-#: src/app/components/pages/settings/settings.blp:129
+#: src/app/components/pages/settings/settings.blp:445
 msgid "Very High"
 msgstr "Πολύ υψηλή"
 
-#: src/app/components/pages/settings/settings.blp:130
+#: src/app/components/pages/settings/settings.blp:446
 msgid "Lossless"
 msgstr "Lossless"
 
-#: src/app/components/pages/settings/settings.blp:136
+#: src/app/components/pages/settings/settings.blp:452
 msgid "Audio Format"
 msgstr "Φορμάτ ήχου"
 
-#: src/app/components/pages/settings/settings.blp:137
+#: src/app/components/pages/settings/settings.blp:453
 msgid "Sample bit depth for audio output"
 msgstr "Sample bit depth για εξαγωγή ήχου"
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:153
+#: src/app/components/pages/settings/settings.blp:469
 msgid "Gapless Playback"
 msgstr "Gapless playback"
 
-#: src/app/components/pages/settings/settings.blp:154
+#: src/app/components/pages/settings/settings.blp:470
 msgid "Eliminates silence between consecutive tracks"
 msgstr "Εξάλειψη σιωπής μεταξύ συνεχόμενων τραγουδιών"
 
-#: src/app/components/pages/settings/settings.blp:158
+#: src/app/components/pages/settings/settings.blp:474
 msgid "Volume Curve"
 msgstr "Καμπύλη έντασης"
 
-#: src/app/components/pages/settings/settings.blp:159
+#: src/app/components/pages/settings/settings.blp:475
 msgid "Controls how the volume slider responds"
 msgstr "Ελέγχει τη συμπεριφορά του slider έντασης"
 
-#: src/app/components/pages/settings/settings.blp:162
+#: src/app/components/pages/settings/settings.blp:478
 msgid "Logarithmic"
 msgstr "Λογαριθμικό"
 
-#: src/app/components/pages/settings/settings.blp:163
+#: src/app/components/pages/settings/settings.blp:479
 msgid "Linear"
 msgstr "Γραμμικό"
 
-#: src/app/components/pages/settings/settings.blp:164
+#: src/app/components/pages/settings/settings.blp:480
 msgid "Cubic"
 msgstr "Κυβικό"
 
-#: src/app/components/pages/settings/settings.blp:170
+#: src/app/components/pages/settings/settings.blp:486
 msgid "Mono Audio"
 msgstr "Ήχος mono"
 
-#: src/app/components/pages/settings/settings.blp:171
+#: src/app/components/pages/settings/settings.blp:487
 msgid ""
 "Mix left and right channels together so both speakers play the same audio"
 msgstr ""
 "Ανάμειξη αριστερού και δεξιού καναλιού για παραγωγή όμοιου ήχου και στα δυό "
 "ηχεία"
 
-#: src/app/components/pages/settings/settings.blp:177
-msgid "Normalisation"
-msgstr "Εξομάλυνση"
-
-#: src/app/components/pages/settings/settings.blp:178
-msgid "Adjust volume levels between tracks for consistent loudness"
-msgstr "Προσαρμογή επιπέδων έντασης μεταξύ τραγουδιών για σταθερή ένταση"
-
-#: src/app/components/pages/settings/settings.blp:181
+#: src/app/components/pages/settings/settings.blp:491
 msgid "Enable Normalisation"
 msgstr "Ενεργοποίηση εξομάλυνσης"
 
-#: src/app/components/pages/settings/settings.blp:182
+#: src/app/components/pages/settings/settings.blp:492
 msgid "Automatically adjust volume between tracks"
 msgstr "Αυτόματη προσαρμογή έντασης μεταξύ τραγουδιών"
 
-#: src/app/components/pages/settings/settings.blp:186
-msgid "Normalisation Type"
-msgstr "Τύπος εξομάλυνσης"
-
-#: src/app/components/pages/settings/settings.blp:187
-msgid "How gain values are selected"
-msgstr "Μέσω προεπιλογής έντασης"
-
-#: src/app/components/pages/settings/settings.blp:191
-msgid "Auto"
-msgstr "Αυτόματα"
-
-#: src/app/components/pages/settings/settings.blp:192
-msgid "Track"
-msgstr "Τραγούδι"
-
-#: src/app/components/pages/settings/settings.blp:199
-msgid "Normalisation Method"
-msgstr "Μέθοδος εξομάλυνσης"
-
-#: src/app/components/pages/settings/settings.blp:200
-msgid "Basic clips peaks, Dynamic uses a limiter"
-msgstr "Η Βασική επιτρέπει κλιπάρισμα, η Δυναμική χρησιμοποιεί limiter"
-
-#: src/app/components/pages/settings/settings.blp:204
-msgid "Dynamic"
-msgstr "Δυναμική"
-
-#: src/app/components/pages/settings/settings.blp:205
-msgid "Basic"
-msgstr "Βασική"
-
-#: src/app/components/pages/settings/settings.blp:211
-msgid "Pre-gain (dB)"
-msgstr "Προ-ένταση (dB)"
-
-#: src/app/components/pages/settings/settings.blp:212
-msgid "Additional gain applied before normalisation"
-msgstr "Επιπλέον ένταση πριν την εξομάλυνση"
-
-#: src/app/components/pages/settings/settings.blp:224
-msgid "Threshold (dBFS)"
-msgstr "Όριο (dBFS)"
-
-#: src/app/components/pages/settings/settings.blp:225
-msgid "Ceiling for dynamic normalisation"
-msgstr "Ταβάνι για δυναμική εξομάλυνση"
-
-#: src/app/components/pages/settings/settings.blp:237
-msgid "Attack (ms)"
-msgstr "Attack (ms)"
-
-#: src/app/components/pages/settings/settings.blp:238
-msgid "How quickly the limiter reacts to peaks"
-msgstr "Η ταχύτητα συμπεριφοράς του limiter στο κλιπάρισμα"
-
-#: src/app/components/pages/settings/settings.blp:250
-msgid "Release (ms)"
-msgstr "Release (ms)"
-
-#: src/app/components/pages/settings/settings.blp:251
-msgid "How quickly the limiter recovers after peaks"
-msgstr "Η συμπεριφορά επαναφοράς του limiter μετά το κλιπάρισμα"
-
-#: src/app/components/pages/settings/settings.blp:263
-msgid "Knee (dB)"
-msgstr "Knee (dB)"
-
-#: src/app/components/pages/settings/settings.blp:264
-msgid "Width of the soft knee for the limiter"
-msgstr "Το πλάτος του μαλακού knee για το limiter"
-
 #. Translators: Header for a group of preference items regarding network
-#: src/app/components/pages/settings/settings.blp:285
+#: src/app/components/pages/settings/settings.blp:506
 msgid "Network"
 msgstr "Δίκτυο"
 
 #. Translators: Title for an item in preferences
-#: src/app/components/pages/settings/settings.blp:290
+#: src/app/components/pages/settings/settings.blp:511
 msgid "Access Point Port"
 msgstr "Θύρα Access Point"
 
 #. Translators: Longer description for an item (Access Point Port) in preferences
-#: src/app/components/pages/settings/settings.blp:294
+#: src/app/components/pages/settings/settings.blp:515
 msgid ""
 "Port used for connections to Spotify’s Access Point. Set to 0 if any port is "
 "fine."
@@ -1202,55 +1771,55 @@ msgstr ""
 "0 για οποιαδήποτε θύρα."
 
 #. Translators: Header for a group of preference items regarding data caching
-#: src/app/components/pages/settings/settings.blp:305
+#: src/app/components/pages/settings/settings.blp:526
 msgid "Caching"
 msgstr "Φύλαξη cache"
 
 #. Translators: Description under the Caching preferences header
-#: src/app/components/pages/settings/settings.blp:309
+#: src/app/components/pages/settings/settings.blp:530
 msgid "Control how Riff caches data locally."
 msgstr "Έλεγχος της τοπικής φύλαξης cache του Riff."
 
 #. Translators: Title for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:314
+#: src/app/components/pages/settings/settings.blp:535
 msgid "Memory Cache Size (MB)"
 msgstr "Μέξεθος cache μνήμης (MB)"
 
 #. Translators: Description for the in-memory cache size preference
-#: src/app/components/pages/settings/settings.blp:318
+#: src/app/components/pages/settings/settings.blp:539
 msgid "Maximum memory allocated for caching data while Riff is running."
 msgstr ""
 "Μέγιστη επιτρεπόμενη μνήμη για φύλαξη δεδομένων cache κατά τη λειτουργία του "
 "Riff."
 
 #. Translators: Title for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:331
+#: src/app/components/pages/settings/settings.blp:552
 msgid "Disk Cache Size (MB)"
 msgstr "Μέγεθος cache δίσκου (MB)"
 
 #. Translators: Description for the on-disk image cache size preference
-#: src/app/components/pages/settings/settings.blp:335
+#: src/app/components/pages/settings/settings.blp:556
 msgid "Maximum disk space allocated for caching data between sessions."
 msgstr ""
 "Μέγιστος επιτρεπόμενος δίσκος για φύλαξη δεδομένων cache μεταξύ λειτουργειών."
 
 #. Translators: Title for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:348
+#: src/app/components/pages/settings/settings.blp:569
 msgid "Audio Cache Size (MB)"
 msgstr "Μέγεθος cache ήχου (ΜΒ)"
 
 #. Translators: Description for the disk audio cache size preference
-#: src/app/components/pages/settings/settings.blp:352
+#: src/app/components/pages/settings/settings.blp:573
 msgid "Maximum disk space allocated for caching downloaded audio."
 msgstr "Μέγιστος επιτρεπόμενος χώρος δίσκου για φύλαξη cache ληφθέντων ήχου."
 
 #. Translators: Title for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:365
+#: src/app/components/pages/settings/settings.blp:586
 msgid "Clear Cache"
 msgstr "Καθαρισμός μνήμης cache"
 
 #. Translators: Description for the clear cache action row
-#: src/app/components/pages/settings/settings.blp:369
+#: src/app/components/pages/settings/settings.blp:590
 msgid "Remove all cached data and images stored on disk"
 msgstr "Διαγραφή όλων των δεδομένων και εικόνων cache αποθηκευμένα στον δίσκο"
 
@@ -1286,12 +1855,7 @@ msgstr "Ένταση κάτω"
 msgid "Volume Up"
 msgstr "Ένταση πάνω"
 
-#: src/app/components/pages/shortcuts/shortcuts.blp:45
-msgid "Mute"
-msgstr "Σίγαση"
-
 #: src/app/components/pages/shortcuts/shortcuts.blp:55
-#: src/app/components/shell/playback/playback_controls.blp:67
 msgid "Repeat"
 msgstr "Επανάληψη"
 
@@ -1309,56 +1873,57 @@ msgstr "Προς τα μπρός"
 
 #. Translators: Tooltip for the button that shows/hides the navigation panel.
 #: src/app/components/pages/shortcuts/shortcuts.blp:104
-#: src/app/components/shell/headerbar/headerbar.blp:34
+#: src/app/components/shell/headerbar/headerbar.blp:39
 msgid "Toggle Sidebar"
 msgstr "Εναλλαγή πλευρικής στήλης"
+
+#: src/app/components/pages/shortcuts/shortcuts.blp:110
+msgid "General"
+msgstr "Γενικό"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:113 src/window.blp:190
 msgid "Main Menu"
 msgstr "Κυρίως μενού"
 
-#: src/app/components/pages/shortcuts/shortcuts.blp:118 src/window.blp:274
+#: src/app/components/pages/shortcuts/shortcuts.blp:118 src/window.blp:287
 msgid "Preferences"
 msgstr "Προτιμήσεις"
 
-#: src/app/components/pages/shortcuts/shortcuts.blp:123 src/window.blp:279
+#: src/app/components/pages/shortcuts/shortcuts.blp:123 src/window.blp:292
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πλήκτρολογίου"
 
-#: src/app/components/shell/device_selector/device_selector.blp:15
-msgid "Playing On"
-msgstr "Αναπαραγωγή σε"
+#. Translators: Heading above the device music is playing on.
+#: src/app/components/shell/device_selector/device_selector.blp:32
+msgid "Listening On"
+msgstr ""
 
-#: src/app/components/shell/device_selector/device_selector.blp:24
-msgid "Refresh Devices"
-msgstr "Φρεσκάρισμα συσκευών"
+#. Translators: Heading above the devices music can be moved to.
+#: src/app/components/shell/device_selector/device_selector.blp:93
+msgid "Select Another Device"
+msgstr ""
 
-#. Translators: Tooltip for the header bar button that navigates back.
-#: src/app/components/shell/headerbar/headerbar.blp:52
-msgid "Back"
-msgstr "Πίσω"
+#: src/app/components/shell/device_selector/device_selector.blp:115
+msgid "No other devices found"
+msgstr ""
 
 #. Translators: Tooltip for the header bar button that navigates forward.
-#: src/app/components/shell/headerbar/headerbar.blp:72
+#: src/app/components/shell/headerbar/headerbar.blp:77
 msgid "Forward"
 msgstr "Μπροστά"
 
-#: src/app/components/shell/playback/playback_controls.blp:30
+#: src/app/components/shell/playback/playback_controls.blp:31
 msgid "Previous"
 msgstr "Προηγούμενο"
 
-#: src/app/components/shell/playback/playback_controls.blp:56
+#: src/app/components/shell/playback/playback_controls.blp:57
 msgid "Next"
 msgstr "Επόμενο"
-
-#: src/app/components/shell/playback/playback_widget.blp:206
-msgid "Volume"
-msgstr "Ένταση"
 
 #. Translators: tooltip of the button picking the cover image of a new playlist
 #. translators: Title of the dialog picking a playlist's cover.
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:30
-#: src/app/components/widgets/playlist_dialog/widget.rs:238
+#: src/app/components/widgets/playlist_dialog/widget.rs:256
 msgid "Choose Cover"
 msgstr "Επιλογή εικόνας"
 
@@ -1425,70 +1990,102 @@ msgstr "Περισσότερες επιλογές"
 msgid "Remove"
 msgstr "Αφαίρεση"
 
-#: src/window.blp:284
+#. Translators: Shown in place of lyrics when none were found for the track.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:12
+msgid "No Lyrics Available"
+msgstr ""
+
+#. Translators: Shown in place of lyrics for a track without vocals.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:22
+msgid "No Lyrics"
+msgstr ""
+
+#. Translators: Shown under "No Lyrics", explaining that the track has no vocals.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:24
+msgid "This track is instrumental"
+msgstr ""
+
+#. Translators: Shown in place of lyrics when they could not be fetched.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:34
+msgid "Couldn’t Load Lyrics"
+msgstr ""
+
+#. Translators: Button over the lyrics, shown after scrolling away from the line being sung. It scrolls back to that line.
+#: src/app/components/widgets/lyrics_view/lyrics_view.blp:68
+msgid "Sync"
+msgstr ""
+
+#: src/window.blp:297
 msgid "Report Issue"
 msgstr "Αναφορά θέματος"
 
-#: src/window.blp:289
-msgid "About Riff"
-msgstr "Περί του Riff"
-
-#: src/window.blp:296
-msgid "Log Out"
-msgstr "Αποσύνδεση"
-
-#: src/app/components/pages/details_album/widget.rs:34
+#: src/app/components/pages/details_album/widget.rs:35
 msgid "Details"
 msgstr "Λεπτομέρειες"
 
 #. translators: Button label. Deselects all songs, once they are all selected.
 #: src/app/components/pages/queue/widget.rs:110
-#: src/app/components/shell/headerbar/widget.rs:663
-#: src/app/components/shell/utility_panel/widget.rs:91
+#: src/app/components/shell/headerbar/widget.rs:726
+#: src/app/components/shell/utility_panel/widget.rs:122
 msgid "Deselect All"
 msgstr "Αποεπιλογή όλων"
 
 #. Translators: Toast shown after the user clears the cache in settings.
-#: src/app/components/pages/settings/settings_model.rs:42
+#: src/app/components/pages/settings/settings_model.rs:54
 msgid "Cache cleared"
 msgstr "Η μνήμη cache καθαρίστηκε"
 
 #. translators: Title of the dialog asking to confirm deleting a playlist.
-#: src/app/components/utils.rs:253
+#: src/app/components/utils.rs:271
 msgid "Delete Playlist?"
 msgstr "Διαγραφή λίστας;"
 
 #. translators: Body of the dialog asking to confirm deleting a playlist.
-#: src/app/components/utils.rs:255
+#: src/app/components/utils.rs:273
 msgid "The playlist will be removed from your library."
 msgstr "Η λίστα θα αφαιρεθεί από τη συλλογή χρήστη."
 
 #. translators: Button of the dialog asking to confirm deleting a playlist: deletes it.
-#: src/app/components/utils.rs:257
+#: src/app/components/utils.rs:275
 msgid "Delete"
 msgstr "Διαγραφή"
 
 #. translators: Title of the dialog editing the details of a playlist.
-#: src/app/components/widgets/playlist_dialog/widget.rs:152
+#: src/app/components/widgets/playlist_dialog/widget.rs:170
 msgid "Edit Playlist Details"
 msgstr "Επεξεργασία λεπτομερειών λίστας"
 
 #. translators: Button of the dialog editing the details of a playlist: saves them.
-#: src/app/components/widgets/playlist_dialog/widget.rs:154
+#: src/app/components/widgets/playlist_dialog/widget.rs:172
 msgid "Save"
 msgstr "Αποθήκευση"
 
 #. translators: Shown in the dialog editing the details of a playlist when saving them failed.
-#: src/app/components/widgets/playlist_dialog/widget.rs:157
+#: src/app/components/widgets/playlist_dialog/widget.rs:175
 msgid "The playlist could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση της λίστας."
 
 #. translators: Name of the file filter of the dialog picking a playlist's cover.
-#: src/app/components/widgets/playlist_dialog/widget.rs:230
+#: src/app/components/widgets/playlist_dialog/widget.rs:248
 msgid "Images"
 msgstr "Εικόνες"
 
-#: src/app/state/app_state.rs:332
-msgid "Queueing isn't available when playing on another device"
+#. translators: Shown when a playback control can't reach the account's other devices.
+#: src/app/state/app_state.rs:197
+msgid "Not connected to your other devices"
 msgstr ""
-"Η δημιουργία ουράς δεν είναι διαθέσιμη κατά την αναπαραγωγή σε άλλη συσκευή"
+
+#. translators: Shown when the device playing didn't respond to a playback control.
+#: src/app/state/app_state.rs:199
+msgid "The device didn't respond"
+msgstr ""
+
+#. translators: Shown when the device playing turned down a playback control, e.g. skipping where it can't.
+#: src/app/state/app_state.rs:201
+msgid "The device can't do that right now"
+msgstr ""
+
+#. translators: Shown when playback can't move to this app yet, as other devices can't see it.
+#: src/app/state/app_state.rs:203
+msgid "This device isn't ready to play yet"
+msgstr ""
