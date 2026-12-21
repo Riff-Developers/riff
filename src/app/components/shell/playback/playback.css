@@ -33,6 +33,10 @@
   opacity: 1;
 }
 
+scale.volume-slider.horizontal {
+  padding-left: 0;
+}
+
 .playback-button {
   min-width: 40px;
   min-height: 40px;

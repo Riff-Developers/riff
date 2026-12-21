@@ -3,18 +3,20 @@ mod shell_box;
 pub use shell_box::expose_widgets;
 
 use gettextrs::gettext;
-use gio::prelude::SettingsExt;
 use gtk::prelude::*;
 use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use crate::app::components::EventListener;
-use crate::app::state::LoginEvent;
-use crate::app::{AppEvent, AppModel};
+use crate::app::components::{labels, EventListener};
+use crate::app::state::{ErrorKind, Event, SessionStatus};
+use crate::app::{AppAction, AppEvent, AppModel, Dispatcher};
 use crate::settings::{CloseWindowBehavior, WindowGeometry};
 
-use riff_config::settings::SETTINGS;
+use riff_audio_engine::pipewire_support::{self, PipewireSupport};
+use riff_audio_engine::pulse_support;
+use riff_config::SettingsStore;
+use riff_playback::player::Engine;
 
 thread_local! {
     static WINDOW_GEOMETRY: RefCell<WindowGeometry> = const { RefCell::new(WindowGeometry {
@@ -26,15 +28,20 @@ pub struct MainWindow {
     initial_window_geometry: WindowGeometry,
     window: libadwaita::ApplicationWindow,
     logged_in: Cell<bool>,
+    dispatcher: Dispatcher,
 }
 
 impl MainWindow {
     pub fn new(
         initial_window_geometry: WindowGeometry,
         app_model: Rc<AppModel>,
+        dispatcher: Dispatcher,
         window: libadwaita::ApplicationWindow,
     ) -> Self {
+        let settings = SettingsStore::new();
         window.connect_close_request(clone!(
+            #[strong]
+            settings,
             #[weak]
             app_model,
             #[upgrade_or]
@@ -45,10 +52,7 @@ impl MainWindow {
                     return glib::Propagation::Proceed;
                 }
 
-                let settings = gio::Settings::new(SETTINGS);
-                let behavior = CloseWindowBehavior::from_gsettings_enum(
-                    settings.enum_("close-window-behavior"),
-                );
+                let behavior = settings.close_window_behavior();
 
                 match behavior {
                     CloseWindowBehavior::MinimizeToBackground => {
@@ -68,15 +72,20 @@ impl MainWindow {
         window.connect_default_width_notify(Self::save_window_geometry);
         window.connect_maximized_notify(Self::save_window_geometry);
 
-        window.connect_unrealize(|_| {
+        window.connect_unrealize(move |_| {
             debug!("saving geometry");
-            WINDOW_GEOMETRY.with(|g| g.borrow().save());
+            WINDOW_GEOMETRY.with(|g| {
+                if let Err(e) = settings.set_window_geometry(&g.borrow()) {
+                    error!("Failed to save the window geometry: {e}");
+                }
+            });
         });
 
         Self {
             initial_window_geometry,
             window,
             logged_in: Cell::new(false),
+            dispatcher,
         }
     }
 
@@ -95,6 +104,77 @@ impl MainWindow {
         dialog.set_close_response("close");
         dialog.set_prefer_wide_layout(true);
 
+        dialog.present(Some(&self.window));
+    }
+
+    fn check_audio(&self) {
+        let dispatcher = self.dispatcher.clone();
+        let engine = Engine::chosen();
+        let spawned = std::thread::Builder::new()
+            .name("audio-check".to_string())
+            .spawn(move || {
+                let support = engine.audio_support();
+                if support != PipewireSupport::Supported {
+                    warn!("Audio isn't supported here: {support:?}");
+                    dispatcher.dispatch(AppAction::ShowAudioUnsupported(support));
+                }
+            });
+        if let Err(e) = spawned {
+            warn!("Couldn't check the audio server: {e}");
+        }
+    }
+
+    fn show_audio_unsupported_dialog(&self, support: &PipewireSupport) {
+        let (heading, body) = match (Engine::chosen(), support) {
+            (_, PipewireSupport::Supported) => return,
+            (Engine::Soloist, PipewireSupport::TooOld { version }) => (
+                gettext("Unsupported PipeWire Version"),
+                labels::fill(
+                    gettext(
+                        "Riff doesn’t support PipeWire {}. Soloist needs PipeWire {} or later to play audio.",
+                    ),
+                    &[version, &pipewire_support::min_version()],
+                ),
+            ),
+            (Engine::Soloist, PipewireSupport::Missing) => (
+                gettext("PipeWire Not Found"),
+                labels::fill(
+                    gettext(
+                        "Riff couldn’t connect to PipeWire. Soloist needs PipeWire {} or later to play audio.",
+                    ),
+                    &[&pipewire_support::min_version()],
+                ),
+            ),
+            (Engine::Soloist, PipewireSupport::NoAudioOutput) => (
+                gettext("No Audio Output Available"),
+                gettext(
+                    "Riff couldn’t find an audio output in PipeWire. Soloist needs PipeWire to be the system sound server to play audio.",
+                ),
+            ),
+            (Engine::Librespot, PipewireSupport::TooOld { version }) => (
+                gettext("Unsupported PipeWire Version"),
+                labels::fill(
+                    gettext(
+                        "Riff doesn’t support PipeWire {}. Librespot needs PipeWire {} or later to play audio.",
+                    ),
+                    &[version, &pulse_support::min_version()],
+                ),
+            ),
+            (Engine::Librespot, PipewireSupport::Missing | PipewireSupport::NoAudioOutput) => (
+                gettext("PipeWire Not Found"),
+                labels::fill(
+                    gettext(
+                        "Riff couldn’t connect to PipeWire. Librespot needs PipeWire {} or later to play audio.",
+                    ),
+                    &[&pulse_support::min_version()],
+                ),
+            ),
+        };
+        let dialog = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
+        dialog.add_response("close", &gettext("Dismiss"));
+        dialog.set_default_response(Some("close"));
+        dialog.set_close_response("close");
+        dialog.set_prefer_wide_layout(true);
         dialog.present(Some(&self.window));
     }
 
@@ -117,6 +197,7 @@ impl MainWindow {
     fn show(&self) {
         self.logged_in.set(true);
         self.window.present();
+        self.check_audio();
     }
 
     fn hide(&self) {
@@ -143,10 +224,20 @@ impl EventListener for MainWindow {
         match event {
             AppEvent::Started => self.start(),
             AppEvent::Raised => self.raise(),
-            AppEvent::DrmBlockedDialogShown => self.show_drm_blocked_dialog(),
-            AppEvent::LoginEvent(LoginEvent::LoginCompleted) => self.show(),
-            AppEvent::LoginEvent(LoginEvent::LogoutCompleted) => self.hide(),
+            AppEvent::Core(Event::Error(ErrorKind::DrmBlocked)) => self.show_drm_blocked_dialog(),
+            AppEvent::AudioUnsupportedShown(support) if self.logged_in.get() => {
+                self.show_audio_unsupported_dialog(support)
+            }
             _ => {}
+        }
+        if let Some(session) = event.session() {
+            let ready = session.status == SessionStatus::LoggedIn
+                && crate::app::components::engine_setup::playback_ready(session);
+            if ready && !self.logged_in.get() {
+                self.show();
+            } else if session.became(&SessionStatus::LoggedOut) {
+                self.hide();
+            }
         }
     }
 }

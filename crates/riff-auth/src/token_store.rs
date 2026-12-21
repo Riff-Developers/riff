@@ -33,6 +33,12 @@ struct InnerTokenStore {
 #[derive(Clone)]
 pub struct TokenStore(Arc<InnerTokenStore>);
 
+impl Default for TokenStore {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl TokenStore {
     pub fn new() -> Self {
         Self::filed_under(ATTRS, "Spotify Credentials")
@@ -50,7 +56,7 @@ impl TokenStore {
         }))
     }
 
-    async fn keyring() -> Result<Keyring> {
+    pub(crate) async fn keyring() -> Result<Keyring> {
         let mut total_delay = Duration::ZERO;
         let mut last_err = None;
         for attempt in 0..MAX_KEYRING_RETRIES {
@@ -95,7 +101,7 @@ impl TokenStore {
         self.get_cached_blocking()
     }
 
-    async fn retrieve(&self) -> Result<Credentials> {
+    async fn retrieve(&self) -> Result<Option<Credentials>> {
         let keyring = Self::keyring().await?;
         if matches!(keyring, Keyring::File(_)) {
             // migrate keys if inside flatpak
@@ -116,39 +122,43 @@ impl TokenStore {
         let mut last_err = None;
         for attempt in 0..MAX_KEYRING_RETRIES {
             match self.try_retrieve(&keyring).await {
-                Ok(creds) => return Ok(creds),
+                Ok(Some(creds)) => return Ok(Some(creds)),
+                Ok(None) => {
+                    debug!("No credentials in the keyring on attempt {}", attempt + 1);
+                    last_err = None;
+                }
                 Err(e) => {
                     warn!(
                         "Failed to retrieve credentials on attempt {}: {e}",
                         attempt + 1
                     );
                     last_err = Some(e);
-                    if attempt < MAX_KEYRING_RETRIES - 1 {
-                        total_delay = Self::backoff_sleep(attempt, total_delay).await;
-                    }
                 }
+            }
+            if attempt < MAX_KEYRING_RETRIES - 1 {
+                total_delay = Self::backoff_sleep(attempt, total_delay).await;
             }
         }
 
-        Err(last_err.unwrap_or_else(|| anyhow::anyhow!("Failed to retrieve credentials")))
+        last_err.map_or(Ok(None), Err)
     }
 
     // Perform a single credential lookup against the keyring.
-    async fn try_retrieve(&self, keyring: &Keyring) -> Result<Credentials> {
+    async fn try_retrieve(&self, keyring: &Keyring) -> Result<Option<Credentials>> {
         let items = keyring.search_items(&self.0.attrs).await?;
-        let item = items
-            .first()
-            .ok_or_else(|| anyhow::anyhow!("Empty keyring"))?;
+        let Some(item) = items.first() else {
+            return Ok(None);
+        };
         let item_json = item.secret().await?;
         let creds = serde_json::from_slice(item_json.as_bytes())?;
-        Ok(creds)
+        Ok(Some(creds))
     }
 
     // Try to clear the credentials
     async fn logout(&self) -> Result<()> {
         let result = Self::keyring().await?.search_items(&self.0.attrs).await?;
         let Some(item) = result.first() else {
-            warn!("Logout attempted, but keyring is empty");
+            debug!("Logout attempted, but keyring is empty");
             return Ok(());
         };
         item.delete().await?;
@@ -174,10 +184,11 @@ impl TokenStore {
         }
 
         match self.retrieve().await {
-            Ok(token) => {
+            Ok(Some(token)) => {
                 self.0.storage.write().unwrap().replace(token.clone());
                 Some(token)
             }
+            Ok(None) => None,
             Err(e) => {
                 error!("Couldnt get token from secrets service: {e}");
                 None
@@ -218,24 +229,16 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    async fn retrieve_fails_with_empty_keyring_after_retries() {
+    async fn retrieve_finds_nothing_in_an_empty_keyring() {
         // Use a unique attribute so we never collide with real credentials
         let store = TokenStore::new();
         let result = store.retrieve().await;
-        // If no Riff credentials are stored, this should fail with "Empty keyring"
-        // after exhausting all retries. If credentials ARE stored (dev machine),
-        // it should succeed — either outcome is valid.
         match result {
-            Ok(creds) => {
+            Ok(Some(creds)) => {
                 assert!(!creds.access_token.is_empty());
             }
-            Err(e) => {
-                assert!(
-                    e.to_string().contains("Empty keyring"),
-                    "Unexpected error: {}",
-                    e
-                );
-            }
+            Ok(None) => {}
+            Err(e) => panic!("Unexpected error: {e}"),
         }
     }
 

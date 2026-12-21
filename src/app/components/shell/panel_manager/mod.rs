@@ -3,11 +3,13 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use crate::app::components::{
-    AppHeaderBar, BottomSheet, Component, EventListener, QueuePage, QueuePageWidget, UtilityPanel,
+    AppHeaderBar, BottomSheet, Component, EventListener, LyricsPage, QueuePage, QueuePageWidget,
+    UtilityPanel,
 };
-use crate::app::state::PlaybackEvent;
+use crate::app::state::PlaybackFields;
+use crate::app::state::{Action, BrowserAction, Details};
 use crate::app::{AppAction, AppEvent, AppModel, Dispatcher};
-use crate::settings::{QUEUE_SIDE_PANEL, SETTINGS};
+use riff_config::{Setting, SettingsStore};
 
 const TOGGLE_ACTION: &str = "utility-panel";
 
@@ -18,8 +20,8 @@ enum Placement {
 }
 
 impl Placement {
-    fn from_settings(settings: &gio::Settings) -> Self {
-        if settings.boolean(QUEUE_SIDE_PANEL) {
+    fn from_settings(settings: &SettingsStore) -> Self {
+        if settings.bool(Setting::QueueSidePanel) {
             Self::Side
         } else {
             Self::Sheet
@@ -28,6 +30,7 @@ impl Placement {
 }
 
 struct Panels {
+    lyrics: gtk::Widget,
     queue: gtk::Widget,
     panel: UtilityPanel,
     sheet: BottomSheet,
@@ -53,6 +56,11 @@ impl Panels {
         }
     }
 
+    fn shown_details(&self) -> Option<Details> {
+        let side = self.placement.get() == Some(Placement::Side);
+        (side && self.panel.is_open()).then(|| self.panel.details())
+    }
+
     fn sync_header(&self) {
         let side = self.placement.get() == Some(Placement::Side);
         self.app_header
@@ -67,7 +75,7 @@ impl Panels {
         match self.placement.get() {
             Some(Placement::Side) => {
                 self.panel.set_selection(None, false);
-                self.panel.set_content(None, "")
+                self.panel.set_content(None, None)
             }
             Some(Placement::Sheet) => {
                 self.sheet.set_selecting(false);
@@ -82,7 +90,7 @@ impl Panels {
         match placement {
             Placement::Side => self
                 .panel
-                .set_content(Some(&self.queue), &QueuePage::title()),
+                .set_content(Some(&self.lyrics), Some(&self.queue)),
             Placement::Sheet => self.sheet.set_page(self.queue.downcast_ref()),
         }
         self.sync_header();
@@ -90,10 +98,14 @@ impl Panels {
 }
 
 pub struct PanelManager {
+    lyrics: LyricsPage,
     queue: QueuePage,
     panels: Rc<Panels>,
     app_model: Rc<AppModel>,
-    _settings: gio::Settings,
+    dispatcher: Dispatcher,
+    settings: SettingsStore,
+    on_now_playing: bool,
+    reopen: bool,
 }
 
 impl PanelManager {
@@ -105,6 +117,7 @@ impl PanelManager {
         app_model: Rc<AppModel>,
         dispatcher: Dispatcher,
     ) -> Self {
+        let lyrics = LyricsPage::new(app_model.clone(), dispatcher.clone());
         let queue = QueuePage::new(app_model.clone(), dispatcher.clone());
         panel.connect_selection_cancel(clone!(
             #[weak(rename_to = model)]
@@ -117,6 +130,7 @@ impl PanelManager {
             move || model.toggle_select_all()
         ));
         let panels = Rc::new(Panels {
+            lyrics: lyrics.widget().clone().upcast(),
             queue: queue.widget().clone().upcast(),
             panel,
             sheet,
@@ -124,22 +138,18 @@ impl PanelManager {
             action: gio::SimpleAction::new_stateful(TOGGLE_ACTION, None, &false.to_variant()),
             placement: Cell::new(None),
         });
-        let settings = gio::Settings::new(SETTINGS);
+        let settings = SettingsStore::new();
         panels.place(Placement::from_settings(&settings));
-        settings.connect_changed(
-            Some(QUEUE_SIDE_PANEL),
-            clone!(
-                #[weak]
-                panels,
-                move |settings, _| panels.place(Placement::from_settings(settings))
-            ),
-        );
 
         let manager = Self {
+            lyrics,
             queue,
             panels,
             app_model,
-            _settings: settings,
+            dispatcher: dispatcher.clone(),
+            settings,
+            on_now_playing: false,
+            reopen: false,
         };
         manager.wire_toggle(window, dispatcher);
         manager
@@ -164,10 +174,19 @@ impl PanelManager {
             action.set_state(&panels.is_open().to_variant());
             panels.sync_header();
             if !panels.is_open() && app_model.get_state().selection.is_selecting_in(true) {
-                dispatcher.dispatch(AppAction::CancelSelection);
+                dispatcher.dispatch(AppAction::Core(Action::CancelSelection));
+            }
+            if !app_model.get_state().browser.is_on_now_playing() {
+                dispatcher.dispatch(BrowserAction::ShowDetails(panels.shown_details()).into());
             }
         });
+        open_changed();
         self.panels.panel.connect_open_notify(clone!(
+            #[strong]
+            open_changed,
+            move || open_changed()
+        ));
+        self.panels.panel.connect_details_notify(clone!(
             #[strong]
             open_changed,
             move || open_changed()
@@ -179,6 +198,25 @@ impl PanelManager {
 }
 
 impl PanelManager {
+    fn now_playing_shown(&mut self, shown: bool) {
+        if shown {
+            self.reopen = self.panels.shown_details().is_some();
+            if self.reopen {
+                self.panels.set_open(false);
+            }
+            return;
+        }
+        if std::mem::take(&mut self.reopen) {
+            let details = self.app_model.get_state().browser.details();
+            self.panels
+                .panel
+                .show_details(details.unwrap_or(Details::Queue));
+            self.panels.set_open(true);
+        }
+        self.dispatcher
+            .dispatch(BrowserAction::ShowDetails(self.panels.shown_details()).into());
+    }
+
     fn sync_selection(&self) {
         let (selected, all_selected) = self.queue.selection();
         match self.panels.placement.get() {
@@ -197,18 +235,27 @@ impl Component for PanelManager {
 
 impl EventListener for PanelManager {
     fn on_event(&mut self, event: &AppEvent) {
+        self.lyrics.on_event(event);
         self.queue.on_event(event);
-        if let AppEvent::SelectionEvent(_)
-        | AppEvent::PlaybackEvent(PlaybackEvent::PlaylistChanged) = event
+        if matches!(event, AppEvent::Started) || event.navigation().is_some() {
+            let on_now_playing = self.app_model.get_state().browser.is_on_now_playing();
+            self.panels.sheet.set_bar_hidden(on_now_playing);
+            if self.on_now_playing != on_now_playing {
+                self.on_now_playing = on_now_playing;
+                self.now_playing_shown(on_now_playing);
+            }
+        }
+        if event
+            .settings()
+            .is_some_and(|changed| changed.contains(Setting::QueueSidePanel))
         {
+            self.panels.place(Placement::from_settings(&self.settings));
+        }
+        if event.selection().is_some() || event.queue_changed() {
             self.sync_selection();
         }
-        if let AppEvent::PlaybackEvent(
-            PlaybackEvent::TrackChanged(_)
-            | PlaybackEvent::PlaybackStopped
-            | PlaybackEvent::PlaylistChanged
-            | PlaybackEvent::SourceChanged,
-        ) = event
+        if event.queue_changed()
+            || event.playback_changed(PlaybackFields::TRACK | PlaybackFields::CONTEXT)
         {
             self.panels
                 .sheet

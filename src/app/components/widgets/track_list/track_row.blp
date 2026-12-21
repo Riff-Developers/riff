@@ -17,8 +17,6 @@ template $TrackRow : Box {
     child: Grid {
       margin-start: 7;
       margin-end: 7;
-      margin-top: 7;
-      margin-bottom: 7;
       column-spacing: 6;
 
       styles [
@@ -54,7 +52,8 @@ template $TrackRow : Box {
         }
 
         [overlay]
-        Spinner song_icon {
+        Image song_icon {
+          pixel-size: 16;
           halign: center;
           valign: center;
 

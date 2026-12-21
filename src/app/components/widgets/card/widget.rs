@@ -7,13 +7,14 @@
 //! Cards are typically arranged in a `FlowBox` via `CardList` and bound to a
 //! `CardModel` from the app state.
 
-use crate::app::components::display_add_css_provider;
-use crate::app::components::utils::{decode_px, set_css_class, set_missing_art};
+use crate::app::components::utils::{decode_px, set_missing_art};
+use crate::app::components::{display_add_css_provider, PlaybackIndicator};
 use crate::app::models::{CardLayout, CardModel, CardSize};
 use riff_api::models::is_resource_url;
 use riff_api::ApiService;
 
-use crate::app::load;
+use riff_config::{Setting, SettingsStore};
+use riff_core::load;
 use std::sync::Arc;
 
 use gtk::prelude::*;
@@ -79,13 +80,16 @@ mod imp {
         pub subtitle_label: TemplateChild<gtk::Label>,
 
         #[template_child]
+        pub release_year_label: TemplateChild<gtk::Label>,
+
+        #[template_child]
         pub cover: TemplateChild<gtk::Overlay>,
 
         #[template_child]
         pub cover_image: TemplateChild<gtk::Picture>,
 
         #[template_child]
-        pub playing_indicator: TemplateChild<gtk::Spinner>,
+        pub playing_indicator: TemplateChild<gtk::Image>,
 
         /// Current pixel size of the card image.
         pub icon_size: Cell<i32>,
@@ -103,6 +107,7 @@ mod imp {
                 label_box: Default::default(),
                 title_label: Default::default(),
                 subtitle_label: Default::default(),
+                release_year_label: Default::default(),
                 cover: Default::default(),
                 cover_image: Default::default(),
                 playing_indicator: Default::default(),
@@ -335,8 +340,9 @@ impl CardWidget {
     }
 
     pub fn set_playing(&self, playing: Option<bool>) {
-        self.imp().playing_indicator.set_visible(playing.is_some());
-        set_css_class(self, "card--paused", playing == Some(false));
+        let indicator = &self.imp().playing_indicator;
+        indicator.set_visible(playing.is_some());
+        PlaybackIndicator::show(indicator, playing.is_some());
     }
 
     /// Update the layout orientation, adjusting label visibility and alignment.
@@ -357,11 +363,13 @@ impl CardWidget {
                 imp.label_box.set_visible(true);
                 imp.title_label.set_halign(gtk::Align::Start);
                 imp.subtitle_label.set_halign(gtk::Align::Start);
+                imp.release_year_label.set_halign(gtk::Align::Start);
             }
             _ => {
                 imp.label_box.set_visible(true);
                 imp.title_label.set_halign(gtk::Align::Fill);
                 imp.subtitle_label.set_halign(gtk::Align::Fill);
+                imp.release_year_label.set_halign(gtk::Align::Fill);
             }
         }
         self.queue_resize();
@@ -375,6 +383,12 @@ impl CardWidget {
     /// The Spotify ID of the item this card represents.
     pub fn card_id(&self) -> String {
         self.imp().card_id.borrow().clone()
+    }
+
+    pub fn set_show_release_year(&self, show: bool) {
+        let imp = self.imp();
+        imp.release_year_label
+            .set_visible(show && !imp.release_year_label.label().is_empty())
     }
 
     /// Bind this card to a model, loading artwork asynchronously.
@@ -391,6 +405,7 @@ impl CardWidget {
             let title = model.title();
             let subtitle = model.subtitle();
             let position = model.insertion_position();
+            let release_year_label = model.release_year();
             let is_visible = position <= VISIBLE_THRESHOLD as i64;
             // Captured now, since the off-screen branch defers to an idle
             // callback by which point the user may have navigated away.
@@ -409,6 +424,8 @@ impl CardWidget {
                     this.imp().title_label.set_label(&title);
                     this.imp().subtitle_label.set_label(&subtitle);
                     this.imp().subtitle_label.set_visible(!subtitle.is_empty());
+                    this.imp().release_year_label.set_label(&release_year_label);
+                    this.set_show_release_year(SettingsStore::new().bool(Setting::ShowAlbumYear));
                     this.set_tooltip_text(Some(&title));
                     this.set_loaded();
                 }

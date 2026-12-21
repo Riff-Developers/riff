@@ -1,0 +1,39 @@
+.waveform-seek-row__times {
+  opacity: 0;
+  transition: opacity 1s ease-in-out 1500ms;
+}
+
+.waveform-seek-row:not(.waveform-seek-row--times-hidden):hover .waveform-seek-row__times,
+.waveform-seek-row:not(.waveform-seek-row--times-hidden) waveformview:focus-visible ~ .waveform-seek-row__times {
+  opacity: 1;
+  transition: opacity 150ms ease;
+}
+
+.waveform-seek-row.waveform-seek-row--times-hidden .waveform-seek-row__times {
+  transition: opacity 1s ease-in-out;
+}
+
+.waveform-seek-row__time {
+  padding-top: 2px;
+}
+
+waveformview {
+  border-radius: 6px;
+  outline: 0 solid transparent;
+  outline-offset: 4px;
+  transition: outline-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    outline-width 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    outline-offset 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+waveformview:focus-visible {
+  outline-color: color-mix(in srgb, var(--accent-color) 50%, transparent);
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+  waveformview:focus-visible {
+    outline-color: color-mix(in srgb, var(--accent-color) 80%, transparent);
+  }
+}

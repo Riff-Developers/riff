@@ -67,8 +67,3 @@ overlay-split-view .card--round .card {
 .card--round.card--large .card__playing {
   margin: 17px;
 }
-
-.card--paused .card__playing {
-  animation: none;
-  -gtk-icon-source: -gtk-icontheme("playback-paused-symbolic");
-}

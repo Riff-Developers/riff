@@ -27,7 +27,7 @@ mod imp {
         pub shuffle: TemplateChild<gtk::ToggleButton>,
 
         #[template_child]
-        pub repeat: TemplateChild<gtk::Button>,
+        pub repeat: TemplateChild<gtk::ToggleButton>,
 
         pub shuffle_signal: RefCell<Option<glib::SignalHandlerId>>,
     }
@@ -78,17 +78,40 @@ impl PlaybackControlsWidget {
     }
 
     pub fn set_shuffled(&self, shuffled: bool) {
-        self.imp().shuffle.set_active(shuffled);
+        let shuffle = &*self.imp().shuffle;
+        shuffle.set_active(shuffled);
+        shuffle.set_tooltip_text(Some(&if shuffled {
+            // translators: Tooltip of the shuffle button while shuffle is on; clicking it turns shuffle off.
+            gettext("Shuffle Off")
+        } else {
+            // translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
+            gettext("Shuffle On")
+        }));
     }
 
     pub fn set_repeat_mode(&self, mode: RepeatMode) {
-        let repeat_mode_icon = match mode {
-            RepeatMode::Track => "media-playlist-repeat-song-symbolic",
-            RepeatMode::Context => "media-playlist-repeat-symbolic",
-            RepeatMode::Off => "media-playlist-consecutive-symbolic",
+        let (icon, tooltip) = match mode {
+            RepeatMode::Off => (
+                "media-playlist-repeat-symbolic",
+                // translators: Tooltip of the repeat button while repeat is off; clicking it repeats the whole album, playlist or queue.
+                gettext("Repeat All"),
+            ),
+            RepeatMode::Context => (
+                "media-playlist-repeat-symbolic",
+                // translators: Tooltip of the repeat button while repeating everything; clicking it repeats only the current track.
+                gettext("Repeat Current Track"),
+            ),
+            RepeatMode::Track => (
+                "media-playlist-repeat-song-symbolic",
+                // translators: Tooltip of the repeat button while repeating the current track; clicking it turns repeat off.
+                gettext("Repeat Off"),
+            ),
         };
 
-        self.imp().repeat.set_icon_name(repeat_mode_icon);
+        let repeat = &*self.imp().repeat;
+        repeat.set_icon_name(icon);
+        repeat.set_tooltip_text(Some(&tooltip));
+        repeat.set_active(mode != RepeatMode::Off);
     }
 
     pub fn connect_play_pause<F>(&self, f: F)

@@ -1,11 +1,12 @@
 {
   "app-id": "dev.diegovsky.Riff",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "50",
+  "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable",
-    "org.freedesktop.Sdk.Extension.openjdk25"
+    "org.freedesktop.Sdk.Extension.openjdk25",
+    "org.freedesktop.Sdk.Extension.llvm22"
   ],
   "command": "riff",
   "finish-args": [
@@ -14,14 +15,16 @@
     "--socket=fallback-x11",
     "--socket=wayland",
     "--socket=pulseaudio",
+    "--filesystem=xdg-run/pipewire-0",
     "--device=dri",
     "--talk-name=org.freedesktop.secrets"
   ],
   "separate-locales": false,
   "build-options": {
-    "append-path": "/usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/openjdk25/bin",
+    "append-path": "/usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/openjdk25/bin:/usr/lib/sdk/llvm22/bin",
     "env": {
       "CARGO_HOME": "/run/build/riff/cargo",
+      "LIBCLANG_PATH": "/usr/lib/sdk/llvm22/lib",
       "OPENAPI_GENERATOR_JAR": "/run/build/riff/openapi-generator-cli-7.12.0.jar",
       "RUST_BACKTRACE": "full",
       "RUST_LOG": "riff=debug"
@@ -30,6 +33,41 @@
     "no-debuginfo": false
   },
   "modules": [
+    {
+      "name": "pipewire",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dauto_features=disabled",
+        "-Dsession-managers=[]",
+        "-Dexamples=disabled",
+        "-Dtests=disabled",
+        "-Dpipewire-jack=disabled",
+        "-Dpipewire-v4l2=disabled",
+        "-Djack-devel=false",
+        "-Dvideoconvert=disabled",
+        "-Dvideotestsrc=disabled",
+        "-Daudiotestsrc=disabled",
+        "-Dbluez5-backend-hsp-native=disabled",
+        "-Dbluez5-backend-hfp-native=disabled",
+        "-Dbluez5-backend-ofono=disabled",
+        "-Dbluez5-backend-hsphfpd=disabled",
+        "-Dflatpak=disabled",
+        "-Drlimits-install=false"
+      ],
+      "cleanup": [
+        "/bin",
+        "/include",
+        "/lib/pkgconfig",
+        "/share/man"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
+          "sha256": "73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
+        }
+      ]
+    },
     {
       "name": "riff",
       "builddir": true,

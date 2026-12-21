@@ -201,10 +201,7 @@ impl RiffOauthClient {
             .await
             .map_err(|e| match e {
                 RequestTokenError::ServerResponse(res) => {
-                    error!(
-                        "An error occured while exchange a code: {}",
-                        res.to_string()
-                    );
+                    error!("An error occured while exchange a code: {}", res);
                     OAuthError::ExchangeCode { e: res.to_string() }
                 }
                 e => OAuthError::ExchangeCode { e: e.to_string() },
@@ -263,6 +260,12 @@ impl RiffOauthClient {
         } else {
             Ok(token)
         }
+    }
+
+    /// Renews the saved token now, as one was refused before it expired.
+    pub async fn refresh_now(&self) -> Result<Credentials, OAuthError> {
+        let token = self.token_store.get().await.ok_or(OAuthError::LoggedOut)?;
+        Self::refresh(&self.client, &self.token_store, token).await
     }
 
     /// Dev tools only: backdate the cached token so it looks expired, then run

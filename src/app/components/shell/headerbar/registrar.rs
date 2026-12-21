@@ -33,6 +33,10 @@ pub struct PageHeader {
 }
 
 impl PageHeader {
+    pub fn bar(&self) -> AppHeaderBar {
+        self.widget.clone()
+    }
+
     pub fn set_title(&self, title: &str) {
         self.widget
             .update_page(&self.name, |page| page.title = title.to_string());
@@ -60,6 +64,16 @@ impl PageHeader {
         let widget = widget.clone().upcast();
         self.widget
             .update_page(&self.name, |page| page.title_widget = Some(widget));
+    }
+
+    pub fn clear_title_widget(&self) {
+        self.widget
+            .update_page(&self.name, |page| page.title_widget = None);
+    }
+
+    pub fn set_controls_hidden(&self, hidden: bool) {
+        self.widget
+            .update_page(&self.name, |page| page.controls_hidden = hidden);
     }
 
     pub fn add_end(&self, widget: &impl IsA<gtk::Widget>) {

@@ -14,15 +14,20 @@ template $AppHeaderBar : Adw.Bin {
       hexpand: true;
 
       Adw.HeaderBar main_header {
-        show-end-title-buttons: true;
+        show-start-title-buttons: false;
+        show-end-title-buttons: false;
         show-back-button: false;
 
         styles [
           "flat",
         ]
 
+        [start]
+        WindowControls start_window_controls {
+          side: start;
+        }
+
         ToggleButton navigation_panel_toggle {
-          visible: bind navigation_panel_toggle.active inverted;
           halign: start;
           valign: center;
           icon-name: "sidebar-show-symbolic";
@@ -89,6 +94,11 @@ template $AppHeaderBar : Adw.Bin {
 
 
           $ClipBin custom_title {}
+        }
+
+        [end]
+        WindowControls end_window_controls {
+          side: end;
         }
 
         [end]

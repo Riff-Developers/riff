@@ -21,9 +21,10 @@ template $NavigationPanelRow : ListBoxRow {
       };
 
       [overlay]
-      Spinner {
+      Image playing_indicator {
+        icon-name: "playback-paused-symbolic";
+
         styles [
-          "playback-indicator",
           "now-playing__playing",
         ]
       }

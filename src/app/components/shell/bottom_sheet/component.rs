@@ -22,6 +22,7 @@ pub struct BottomSheet {
     queue_bar: QueueBarWidget,
     content: BottomSheetContent,
     has_track: Rc<Cell<bool>>,
+    bar_hidden: Rc<Cell<bool>>,
 }
 
 impl BottomSheet {
@@ -43,6 +44,7 @@ impl BottomSheet {
             queue_bar,
             content,
             has_track: Rc::new(Cell::new(has_track)),
+            bar_hidden: Rc::default(),
         };
         bottom_sheet.sync_bottom_bar();
         bottom_sheet
@@ -74,6 +76,15 @@ impl BottomSheet {
         self.sync_bottom_bar();
     }
 
+    pub fn set_bar_hidden(&self, hidden: bool) {
+        if self.bar_hidden.replace(hidden) != hidden {
+            if hidden {
+                self.sheet.set_open(false);
+            }
+            self.sync_bottom_bar();
+        }
+    }
+
     pub fn is_open(&self) -> bool {
         self.sheet.is_open()
     }
@@ -89,8 +100,9 @@ impl BottomSheet {
     fn sync_bottom_bar(&self) {
         let has_page = self.content.child().is_some();
         self.queue_bar.set_show_track(!has_page);
-        self.sheet.set_can_open(has_page);
-        let shown = has_page || self.has_track.get();
+        let hidden = self.bar_hidden.get();
+        self.sheet.set_can_open(has_page && !hidden);
+        let shown = !hidden && (has_page || self.has_track.get());
         self.sheet.set_bottom_bar(shown.then_some(&self.queue_bar));
     }
 }

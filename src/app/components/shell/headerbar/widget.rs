@@ -26,6 +26,10 @@ mod imp {
 
         #[template_child]
         pub main_header: TemplateChild<libadwaita::HeaderBar>,
+        #[template_child]
+        pub start_window_controls: TemplateChild<gtk::WindowControls>,
+        #[template_child]
+        pub end_window_controls: TemplateChild<gtk::WindowControls>,
 
         #[template_child]
         pub start_drawer: TemplateChild<Drawer>,
@@ -77,6 +81,9 @@ mod imp {
 
         #[template_child]
         pub page_buttons: TemplateChild<gtk::Box>,
+
+        pub controls_hidden: Cell<bool>,
+        pub utility_panel_beside: Cell<bool>,
 
         pub pages: RefCell<HashMap<String, PageState>>,
 
@@ -139,6 +146,14 @@ mod imp {
             ));
 
             let obj = self.obj();
+            for controls in [&*self.start_window_controls, &*self.end_window_controls] {
+                controls.connect_empty_notify(clone!(
+                    #[weak]
+                    obj,
+                    move |_| obj.sync_title_buttons()
+                ));
+            }
+            obj.sync_title_buttons();
             self.compact_breakpoint.connect_apply(clone!(
                 #[weak]
                 obj,
@@ -222,6 +237,7 @@ pub struct PageState {
     pub(super) subtitle: String,
     pub(super) title_revealed: bool,
     pub(super) title_widget: Option<gtk::Widget>,
+    pub(super) controls_hidden: bool,
     pub(super) end: Vec<gtk::Widget>,
 }
 
@@ -232,6 +248,7 @@ impl Default for PageState {
             subtitle: String::new(),
             title_revealed: true,
             title_widget: None,
+            controls_hidden: false,
             end: vec![],
         }
     }
@@ -323,6 +340,8 @@ impl AppHeaderBar {
             }
         }
 
+        self.set_controls_hidden(page.is_some_and(|page| page.controls_hidden));
+
         let end = page.map(|page| page.end.as_slice()).unwrap_or_default();
         let unchanged = imp
             .page_handlers
@@ -353,6 +372,49 @@ impl AppHeaderBar {
         self.sync_optional_buttons();
     }
 
+    pub fn navigation_panel_shown(&self) -> bool {
+        self.imp().navigation_panel_toggle.is_active()
+    }
+
+    pub fn connect_navigation_panel_shown<F: Fn(bool) + 'static>(&self, f: F) {
+        self.imp()
+            .navigation_panel_toggle
+            .connect_active_notify(move |toggle| f(toggle.is_active()));
+    }
+
+    pub fn controls(&self) -> Vec<gtk::Widget> {
+        let imp = self.imp();
+        vec![
+            imp.navigation_panel_toggle.get().upcast(),
+            imp.start_drawer.get().upcast(),
+            imp.page_buttons.get().upcast(),
+            imp.window_title.get().upcast(),
+            imp.start_window_controls.get().upcast(),
+            imp.end_window_controls.get().upcast(),
+        ]
+    }
+
+    fn set_controls_hidden(&self, hidden: bool) {
+        let imp = self.imp();
+        if imp.controls_hidden.replace(hidden) == hidden {
+            return;
+        }
+        imp.navigation_panel_toggle.set_visible(!hidden);
+        imp.start_drawer.set_visible(!hidden);
+        self.sync_title_buttons();
+        self.sync_optional_buttons();
+    }
+
+    fn sync_title_buttons(&self) {
+        let imp = self.imp();
+        let start = &imp.start_window_controls;
+        start.set_visible(!imp.controls_hidden.get() && !start.is_empty());
+        let end = &imp.end_window_controls;
+        end.set_visible(
+            !imp.utility_panel_beside.get() && !imp.controls_hidden.get() && !end.is_empty(),
+        );
+    }
+
     pub fn wide_width(&self) -> i32 {
         let imp = self.imp();
         if !imp.compact.get() {
@@ -377,8 +439,9 @@ impl AppHeaderBar {
         if imp.compact.replace(compact) == compact {
             return;
         }
-        imp.main_header
-            .set_decoration_layout(compact.then_some(":close"));
+        for controls in [&*imp.start_window_controls, &*imp.end_window_controls] {
+            controls.set_decoration_layout(compact.then_some(":close"));
+        }
         self.place_page_buttons(compact);
         self.sync_optional_buttons();
 
@@ -430,7 +493,8 @@ impl AppHeaderBar {
             .iter()
             .any(|(widget, _)| widget.get_visible())
             || !imp.leaving.borrow().is_empty();
-        imp.page_buttons.set_visible(any);
+        imp.page_buttons
+            .set_visible(any && !imp.controls_hidden.get());
         imp.start_drawer.set_collapsible(imp.compact.get());
     }
 
@@ -623,9 +687,8 @@ impl AppHeaderBar {
     // --- Fixed control state ---
 
     pub fn set_utility_panel_beside(&self, open_beside: bool) {
-        self.imp()
-            .main_header
-            .set_show_end_title_buttons(!open_beside);
+        self.imp().utility_panel_beside.set(open_beside);
+        self.sync_title_buttons();
     }
 
     pub fn set_can_go_back(&self, can_go_back: bool) {

@@ -1,0 +1,32 @@
+.lyrics-view--following > scrollbar.overlay-indicator:not(.hovering) {
+  opacity: 0;
+}
+
+.lyrics-view__line {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 1.75em;
+  font-weight: 800;
+}
+
+.lyrics-view__line > label.skeleton {
+  border-radius: 4px;
+}
+
+.lyrics-view__line--upcoming > label {
+  opacity: 0.60;
+}
+
+.lyrics-view__line--elapsed > label {
+  opacity: 0.20;
+}
+
+@media (prefers-contrast: more) {
+  .lyrics-view__line--upcoming > label {
+    opacity: 0.85;
+  }
+
+  .lyrics-view__line--elapsed > label {
+    opacity: 0.65;
+  }
+}

@@ -13,7 +13,8 @@ template $CardWidget : Widget {
     };
 
     [overlay]
-    Spinner playing_indicator {
+    Image playing_indicator {
+      pixel-size: 16;
       visible: false;
       can-target: false;
       halign: start;
@@ -56,6 +57,17 @@ template $CardWidget : Widget {
         "body",
       ]
     }
+
+    Label release_year_label {
+          label: "";
+          visible: false;
+          ellipsize: end;
+          width-chars: 1;
+
+          styles [
+            "body",
+          ]
+        }
   }
 
   styles [

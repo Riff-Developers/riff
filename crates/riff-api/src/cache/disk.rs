@@ -76,10 +76,15 @@ impl DiskCache {
     pub async fn read(&self, key: &str) -> Option<DiskEntry> {
         let file_uuid = key_to_uuid(key);
         let path = self.root.join(file_uuid.to_string());
-        let (data_result, expiry) = tokio::join!(fs::read(&path), self.read_expiry(&file_uuid));
+        let expiry_path = self.root.join(format!("{file_uuid}{EXPIRY_EXT}"));
+        let (data_result, expiry) = tokio::task::spawn_blocking(move || {
+            (std::fs::read(&path), std::fs::read(&expiry_path).ok())
+        })
+        .await
+        .ok()?;
         let data = data_result.ok()?;
         let data = data.into_boxed_slice();
-        let state = match expiry {
+        let state = match expiry.as_deref().and_then(decode_expiry) {
             Some((ts, _etag)) if !is_expired(ts) => EntryState::Fresh,
             Some((_, etag)) => EntryState::Stale { etag },
             None => EntryState::Stale { etag: None },
@@ -94,13 +99,21 @@ impl DiskCache {
         let expiry_content = Self::build_expiry_content(ttl, etag);
         let expiry_path = self.root.join(format!("{file_uuid}{EXPIRY_EXT}"));
 
-        let (data_res, expiry_res) = tokio::join!(
-            fs::write(&path, data),
-            fs::write(&expiry_path, &expiry_content)
-        );
+        let data = data.to_vec();
+        let written = tokio::task::spawn_blocking(move || {
+            let data_res = std::fs::write(&path, data);
+            let expiry_res = std::fs::write(&expiry_path, &expiry_content);
+            if data_res.is_err() {
+                let _ = std::fs::remove_file(&expiry_path);
+            }
+            (data_res, expiry_res)
+        })
+        .await;
+        let Ok((data_res, expiry_res)) = written else {
+            return;
+        };
         if let Err(e) = data_res {
             warn!("disk cache: failed to write {key} ({file_uuid}): {e}");
-            let _ = fs::remove_file(&expiry_path).await;
             return;
         }
         if let Err(e) = expiry_res {
@@ -133,12 +146,18 @@ impl DiskCache {
     pub async fn clear(&self) {
         let Ok(mut entries) = fs::read_dir(&self.root)
             .await
-            .inspect_err(|e| warn!("disk cache: cannot read {}: {e}", self.root.display()))
+            .inspect_err(|e| self.warn_unreadable(e))
         else {
             return;
         };
         while let Ok(Some(entry)) = entries.next_entry().await {
             let _ = fs::remove_file(entry.path()).await;
+        }
+    }
+
+    fn warn_unreadable(&self, e: &std::io::Error) {
+        if e.kind() != std::io::ErrorKind::NotFound {
+            warn!("disk cache: cannot read {}: {e}", self.root.display());
         }
     }
 
@@ -149,43 +168,45 @@ impl DiskCache {
     /// Evict oldest entries until total size is within budget.
     pub async fn evict_to_budget(&self) {
         let max_bytes = self.max_bytes.load(Ordering::Relaxed);
-        let mut entries: Vec<(String, usize, SystemTime)> = Vec::new();
-        let mut total_bytes = 0usize;
+        let root = self.root.clone();
+        let scanned = tokio::task::spawn_blocking(move || {
+            let mut entries: Vec<(String, usize, SystemTime)> = Vec::new();
+            let mut total_bytes = 0usize;
 
-        let Ok(mut dir) = fs::read_dir(&self.root)
-            .await
-            .inspect_err(|e| warn!("disk cache: cannot read {}: {e}", self.root.display()))
-        else {
-            return;
-        };
-        while let Ok(Some(entry)) = dir.next_entry().await {
-            let name = entry.file_name().to_string_lossy().to_string();
-            if name.ends_with(EXPIRY_EXT) {
-                continue;
+            for entry in std::fs::read_dir(&root)?.flatten() {
+                let name = entry.file_name().to_string_lossy().to_string();
+                if name.ends_with(EXPIRY_EXT) {
+                    continue;
+                }
+                let Ok(meta) = entry.metadata() else {
+                    continue;
+                };
+                let size = meta.len() as usize;
+                let mtime = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+                total_bytes += size;
+                entries.push((name, size, mtime));
             }
-            let Ok(meta) = entry.metadata().await else {
-                continue;
-            };
-            let size = meta.len() as usize;
-            let mtime = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
-            total_bytes += size;
-            entries.push((name, size, mtime));
-        }
 
-        if total_bytes <= max_bytes {
-            return;
-        }
-
-        // Sort oldest first for eviction
-        entries.sort_by_key(|(_, _, mtime)| *mtime);
-
-        for (key, size, _) in entries {
             if total_bytes <= max_bytes {
-                break;
+                return Ok(());
             }
-            let _ = fs::remove_file(self.root.join(&key)).await;
-            let _ = fs::remove_file(self.root.join(format!("{key}{EXPIRY_EXT}"))).await;
-            total_bytes = total_bytes.saturating_sub(size);
+
+            // Sort oldest first for eviction
+            entries.sort_by_key(|(_, _, mtime)| *mtime);
+
+            for (key, size, _) in entries {
+                if total_bytes <= max_bytes {
+                    break;
+                }
+                let _ = std::fs::remove_file(root.join(&key));
+                let _ = std::fs::remove_file(root.join(format!("{key}{EXPIRY_EXT}")));
+                total_bytes = total_bytes.saturating_sub(size);
+            }
+            Ok(())
+        })
+        .await;
+        if let Ok(Err(e)) = scanned {
+            self.warn_unreadable(&e);
         }
     }
 

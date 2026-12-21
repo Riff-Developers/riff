@@ -1,21 +1,22 @@
+use gettextrs::gettext;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, CompositeTemplate};
 
 use crate::app::components::display_add_css_provider;
-use crate::app::components::utils::{decode_px, format_duration, Clock, Debouncer};
+use crate::app::components::utils::{decode_px, format_duration, volume_icon, Clock, Debouncer};
 use crate::app::models::RepeatMode;
 
 use riff_api::models::is_resource_url;
 use riff_api::ApiService;
 
-use crate::app::load;
+use riff_core::load;
 use std::sync::Arc;
 
 use super::playback_controls::PlaybackControlsWidget;
 use super::playback_info::PlaybackInfoWidget;
+use crate::app::components::DeviceSelectorWidget;
 
-/// Matches the artwork size request in playback_info.blp.
 const ARTWORK_SIZE: i32 = 56;
 
 mod imp {
@@ -50,7 +51,19 @@ mod imp {
         pub volume_slider: TemplateChild<gtk::Scale>,
 
         #[template_child]
+        pub volume_box: TemplateChild<gtk::Box>,
+
+        #[template_child]
+        pub volume_mute: TemplateChild<gtk::Button>,
+
+        #[template_child]
+        pub volume_button: TemplateChild<gtk::MenuButton>,
+
+        #[template_child]
         pub queue_button: TemplateChild<gtk::ToggleButton>,
+
+        #[template_child]
+        pub device_selector: TemplateChild<DeviceSelectorWidget>,
 
         pub clock: Clock,
     }
@@ -100,6 +113,14 @@ mod imp {
                 }
             ));
             self.seek_overlay.add_controller(motion);
+
+            let widget = self.obj().downgrade();
+            self.volume_slider.connect_value_changed(move |slider| {
+                if let Some(widget) = widget.upgrade() {
+                    widget.update_volume_icons(slider.value());
+                }
+            });
+            self.obj().update_volume_icons(self.volume_slider.value());
         }
     }
 
@@ -113,6 +134,10 @@ glib::wrapper! {
 }
 
 impl PlaybackWidget {
+    pub fn device_selector(&self) -> DeviceSelectorWidget {
+        self.imp().device_selector.clone()
+    }
+
     pub fn set_title_and_artist(&self, title: &str, artist: &str) {
         let widget = self.imp();
         widget.now_playing.set_visible(true);
@@ -139,7 +164,6 @@ impl PlaybackWidget {
             return;
         }
         let weak_self = self.downgrade();
-        // Not part of any page, so it rides the current epoch.
         let tag = load::transport();
         let size = decode_px(ARTWORK_SIZE);
         glib::MainContext::default().spawn_local(async move {
@@ -263,6 +287,26 @@ impl PlaybackWidget {
         widget.volume_slider.set_value(value)
     }
 
+    fn update_volume_icons(&self, volume: f64) {
+        let widget = self.imp();
+        let icon = volume_icon(volume);
+        widget.volume_mute.set_icon_name(icon);
+        widget.volume_button.set_icon_name(icon);
+        widget.volume_mute.set_tooltip_text(Some(&if volume <= 0.0 {
+            // translators: Tooltip of the speaker button next to the volume slider while muted; clicking it restores the previous volume.
+            gettext("Unmute")
+        } else {
+            // translators: Tooltip of the speaker button next to the volume slider; clicking it mutes playback.
+            gettext("Mute")
+        }));
+    }
+
+    pub fn set_volume_enabled(&self, enabled: bool) {
+        let widget = self.imp();
+        widget.volume_box.set_sensitive(enabled);
+        widget.volume_button.set_sensitive(enabled);
+    }
+
     pub fn connect_play_pause<F>(&self, f: F)
     where
         F: Fn() + Clone + 'static,
@@ -310,11 +354,6 @@ impl PlaybackWidget {
         let debouncer = Debouncer::new();
         let widget = self.imp();
         widget.volume_slider.connect_value_changed(move |scale| {
-            // Debounce dispatch: a single mouse-wheel flick emits a burst of
-            // high-resolution scroll deltas, each firing `value_changed`.
-            // Without this, every delta would fan out to the mixer, the Web
-            // API, dconf and an MPRIS `PropertiesChanged` D-Bus signal, which
-            // can flood GNOME Shell's media controls and hang the session.
             let value = scale.value();
             let f = f.clone();
             debouncer.debounce(100, move || f(value));

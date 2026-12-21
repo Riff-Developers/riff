@@ -35,15 +35,17 @@
 
   <description>
     <p>Riff is a Spotify client that puts your music library front and center. It features a clean, minimal design that lets you listen distraction-free.</p>
-    <p><em>Note: Riff requires a Spotify Premium account. Some accounts may not work due to Spotify's new PlayPlay DRM, which is proprietary and cannot be implemented externally.</em></p>
+    <p><em>Note: Riff requires a Spotify Premium account.</em></p>
     <p>Features:</p>
     <ul>
       <li>Modern GTK4 and libadwaita interface with light/dark themes and a responsive layout</li>
       <li>Play, pause, skip, seek, shuffle, and repeat with gapless playback</li>
+      <li>Supports Soloist for lossless audio, or Librespot as an open-source alternative</li>
       <li>Like tracks and follow artists, albums, and playlists</li>
       <li>Browse your saved albums, playlists, liked tracks, and followed artists</li>
       <li>Create and edit your own playlists and add tracks to them</li>
       <li>Search for albums, artists, tracks, and playlists</li>
+      <li>Use Connect to play on your speakers, TV, or other Spotify devices</li>
       <li>Share and open Spotify links with your friends using automatic link detection</li>
       <li>Fine-tune your sound with a built-in DSP engine featuring a 10-band equalizer, stereo pan, and pitch shift</li>
       <li>Advanced desktop integration: media keys (MPRIS), inhibits session suspend while playing, and secure credential storage</li>
@@ -53,36 +55,64 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/albums-image-only-light.png</image>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/albums-image-only-light.png</image>
       <caption>Saved albums page</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/albums-image-only-dark.png</image>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/albums-image-only-dark.png</image>
       <caption>Saved albums page with a dark theme</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/artists-light.png</image>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/now-playing-light.png</image>
+      <caption>Now Playing with a dynamic background</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/lyric-side-sheet-light.png</image>
+      <caption>Synced lyrics while browsing</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/artists-light.png</image>
       <caption>Followed artists in your library</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/playlist-light.png</image>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/playlist-light.png</image>
       <caption>Playlist page</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/queue-bottom-sheet-light.png</image>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/queue-bottom-sheet-light.png</image>
       <caption>Play queue as a bottom sheet</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/queue-side-sheet-light.png</image>
-      <caption>Navigation and play queue beside the page</caption>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/queue-side-sheet-light.png</image>
+      <caption>Play queue as a side panel</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.10/data/appstream/mobile-now-playing-light.png</image>
-      <caption>Now Playing on a phone</caption>
+      <image>https://raw.githubusercontent.com/Diegovsky/riff/26.12/data/appstream/mobile-now-playing-light.png</image>
+      <caption>Album page on a phone</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+    <release version="26.12" date="2026-12-21">
+        <description>
+            <p>This release allows every Premium user to listen with Riff by adding Spotify Soloist, including accounts previously blocked by PlayPlay DRM. This release also brings lossless audio, Spotify Connect support, and a redesigned Now Playing page.</p>
+            <p>New features:</p>
+            <ul>
+                <li>Soloist playback support with lossless audio up to 24-bit/44.1 kHz</li>
+                <li>Device Connect for playing on your speakers, TV, or other devices</li>
+                <li>Redesigned Now Playing page with an animated background, waveform, and lyrics</li>
+                <li>Updated sign-in page</li>
+            </ul>
+            <p>Improvements:</p>
+            <ul>
+                <li>Shuffle and repeat buttons are highlighted when on, and their tooltips show the next mode</li>
+                <li>Volume icon changes with the volume level, and clicking it mutes or restores the volume</li>
+                <li>Albums can now show their release year by enabling "Show Album Year" in Preferences</li>
+                <li>Warning messages when PipeWire is missing, too old, or has no audio output</li>
+                <li>Translations are now managed on Weblate</li>
+            </ul>
+        </description>
+    </release>
     <release version="26.10" date="2026-10-24">
         <description>
             <p>This release adds a new play queue, playlist management and more, all while making Riff faster and lighter.</p>

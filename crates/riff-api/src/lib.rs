@@ -2,6 +2,7 @@
 extern crate log;
 
 pub mod models;
+pub mod remote;
 
 mod defaults;
 mod error;
@@ -13,18 +14,21 @@ mod image;
 pub(crate) mod providers;
 mod scheduler;
 pub(crate) mod service;
+mod services;
 
 #[cfg(debug_assertions)]
 pub(crate) mod dev;
 
 pub use error::DomainError;
 pub use providers::spotify::domain::{check_user_profile, UserProfileCheck};
-pub use providers::spotify::spotify_service;
+pub use providers::spotify::{parse_link, spotify_service};
+pub use remote::ContentUris;
 pub use scheduler::{Load, LoadPriority, BACKGROUND_EPOCH};
-pub use service::ApiService;
+pub use service::{ApiService, TrackLookup};
+pub use services::lrclib::set_client as set_lyrics_client;
 
 #[cfg(debug_assertions)]
 pub use dev::{is_simulate_offline, set_injected_error, set_simulate_offline};
 
-pub use models::{Device, DeviceKind, PlayerState, Queue, RepeatMode};
+pub use models::{AudioOutput, AudioOutputKind, Device, DeviceKind, RepeatMode};
 pub use token::TokenProvider;

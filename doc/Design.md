@@ -1,5 +1,8 @@
 # Data flow within Riff
 
+> [!WARNING]
+> This document is outdated and no longer matches the current codebase. I will be updating it in the near future. Until then, feel free to reach out to @JoshuadeJong for help with your contributions. 
+
 ## Overview
 
 **Single source of truth.** There is a single place that is considered the source of truth for anything that is related to the app state, and that is, well, the `AppState`. The app state aggregates the state of the UI, as well as the player state. This makes it easier to keep things in sync — when possible, anything state-related should be read from the app state over some local, possibly out-of-date state.
@@ -211,11 +214,9 @@ Finally, we need our component to listen to relevant events, and update our widg
 ```rust
 impl EventListener for PlaybackControl {
     fn on_event(&mut self, event: &AppEvent) {
-        match event {
-            AppEvent::PlaybackEvent(PlaybackEvent::PlaybackPaused)
-            | AppEvent::PlaybackEvent(PlaybackEvent::PlaybackResumed) => {
-                let is_playing = self.model.is_playing();
-                self.widget.set_playing(is_playing);
+        if let Some(playback) = event.playback() {
+            if playback.changed.contains(PlaybackFields::STATUS) {
+                self.widget.set_playing(playback.state.is_playing());
             }
             /**/
         }

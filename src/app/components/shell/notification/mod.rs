@@ -1,15 +1,18 @@
 use crate::app::components::EventListener;
-use crate::app::state::PlaybackEvent;
+use crate::app::state::{Event, SessionFields, SessionStatus};
 use crate::app::AppEvent;
 use gettextrs::*;
 use gtk::prelude::*;
 use libadwaita::prelude::*;
+use riff_playback::player::Engine;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
 const CONNECTION_LOST_KEY: &str = "connection-lost";
 const RESTART_REQUIRED_KEY: &str = "restart-required";
+const SOLOIST_ANNOUNCED_KEY: &str = "soloist-announced";
+const SOLOIST_ANNOUNCEMENT_DELAY_SECONDS: u32 = 5;
 
 type ActiveToasts = Rc<RefCell<HashMap<String, libadwaita::Toast>>>;
 
@@ -83,7 +86,6 @@ impl Notification {
             .title(content)
             .timeout(4)
             .build();
-        // Dedup identical messages by their text.
         self.add(content.to_string(), toast);
     }
 
@@ -96,6 +98,31 @@ impl Notification {
             .action_name("app.restart")
             .build();
         self.add(RESTART_REQUIRED_KEY.to_string(), toast);
+    }
+
+    fn show_soloist_announcement(&self) {
+        // translators: Shown once in a toast to people using the Librespot playback engine; after logging out they can pick Soloist when logging back in. "Spotify Soloist" is a name and should not be translated.
+        let label = gtk::Label::builder()
+            .label(gettext(
+                "Spotify Soloist is now available with lossless audio. Log out to enable it.",
+            ))
+            .wrap(true)
+            .build();
+        let toast = libadwaita::Toast::builder()
+            .custom_title(&label)
+            // translators: Button in the toast about the Soloist playback engine; it logs the user out.
+            .button_label(gettext("Log Out"))
+            .action_name("win.logout")
+            .timeout(0)
+            .build();
+        self.add(SOLOIST_ANNOUNCED_KEY.to_string(), toast);
+    }
+
+    fn show_soloist_announcement_later(&self) {
+        let notification = self.clone();
+        glib::timeout_add_seconds_local_once(SOLOIST_ANNOUNCEMENT_DELAY_SECONDS, move || {
+            notification.show_soloist_announcement()
+        });
     }
 
     fn set_connection_lost(&self, lost: bool) {
@@ -131,12 +158,19 @@ impl EventListener for Notification {
         match event {
             AppEvent::NotificationShown(content) => self.show(content),
             AppEvent::RestartRequiredShown => self.show_restart_required(),
-            AppEvent::ConnectionLostChanged(lost) => self.set_connection_lost(*lost),
-            AppEvent::PlaybackEvent(PlaybackEvent::NoPreviousTrack) => {
-                // translators: Shown in a toast when the user presses Previous but there is no earlier track to play.
-                self.show(&gettext("No previous track"))
+            AppEvent::Core(Event::Session(session))
+                if session.changed.contains(SessionFields::CONNECTION) =>
+            {
+                self.set_connection_lost(session.connection_lost)
             }
             _ => {}
+        }
+        if event
+            .session()
+            .is_some_and(|session| session.became(&SessionStatus::LoggedIn))
+            && Engine::announce_soloist()
+        {
+            self.show_soloist_announcement_later();
         }
     }
 }

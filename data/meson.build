@@ -3,10 +3,17 @@ install_data('dev.diegovsky.Riff.desktop',
 )
 
 # symbolic/actions is bundled into the gresource; installing it would put
-# generic (Adwaita-named) icons into the system-wide hicolor theme
+# generic (Adwaita-named) icons into the system-wide hicolor theme. texture
+# isn't icons at all, and goes where the app looks for it below.
 install_subdir('hicolor',
   install_dir: get_option('datadir') / 'icons',
-  exclude_directories: ['symbolic/actions']
+  exclude_directories: ['symbolic/actions', 'texture']
+)
+
+# The app offers whatever is in this folder, see widgets/background/textures.rs
+install_subdir('hicolor/texture',
+  install_dir: get_option('datadir') / meson.project_name() / 'now_playing_textures',
+  strip_directory: true
 )
 
 install_data('dev.diegovsky.Riff.metainfo.xml',
