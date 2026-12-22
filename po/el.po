@@ -3,14 +3,14 @@ msgstr ""
 "Project-Id-Version: Riff\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 14:03-0800\n"
-"PO-Revision-Date: 2026-12-01 19:51+0000\n"
+"PO-Revision-Date: 2026-12-22 16:51+0000\n"
 "Last-Translator: yiannis ioannides <git@yioannides.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/riff/riff/el/>\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 #: crates/riff-api/src/defaults.rs:36
@@ -88,10 +88,8 @@ msgstr "Τώρα παίζει"
 
 #. translators: Header above the rest of what plays, on the queue page, when where it comes from has no name.
 #: src/app/components/labels.rs:35
-#, fuzzy
-#| msgid "Next"
 msgid "Next Up"
-msgstr "Επόμενο"
+msgstr "Αμέσως μετά"
 
 #. translators: Tooltip of the button in the header of the queued tracks, on the queue page. It removes all queued tracks.
 #: src/app/components/labels.rs:38
@@ -231,7 +229,7 @@ msgstr "Συλλογή"
 #. translators: Read out by screen readers for the brightness range of the now playing background's colors; the first {} is the darkest as a percentage, the second {} the lightest.
 #: src/app/components/labels.rs:115
 msgid "{}% to {}%"
-msgstr ""
+msgstr "{}% μέχρι {}%"
 
 #. translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
 #: src/app/components/labels.rs:120
@@ -252,15 +250,13 @@ msgstr[1] "Προστέθηκαν στο {}, παράλειψη {} τραγου�
 
 #. translators: What screen readers call the waveform on the Now Playing page, which shows and changes how far the track has played.
 #: src/app/components/labels.rs:140
-#, fuzzy
-#| msgid "Compilation"
 msgid "Position"
-msgstr "Συλλογή"
+msgstr "Τοποθεσία"
 
 #. translators: What screen readers say the waveform on the Now Playing page is at; the first {} is how far the track has played, the second {} its length, e.g. "1:23 of 3:45".
 #: src/app/components/labels.rs:145
 msgid "{} of {}"
-msgstr ""
+msgstr "{} από {}"
 
 #. translators: This shows up when in selection mode. This text should be as short as possible.
 #: src/app/components/labels.rs:150
@@ -397,7 +393,7 @@ msgstr "Τραγούδι"
 #: src/app/components/pages/settings/lyrics_settings.blp:7
 #: src/app/components/shell/utility_panel/utility_panel.blp:72
 msgid "Lyrics"
-msgstr ""
+msgstr "Στοίχοι"
 
 #. Translators: A tab on the Now Playing page.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
@@ -410,10 +406,8 @@ msgstr "Ουρά"
 
 #. Translators: Shown in the Queue tab of the Now Playing page when no songs are coming up.
 #: src/app/components/pages/now_playing/now_playing.blp:192
-#, fuzzy
-#| msgid "Nothing Queued"
 msgid "No Songs Queued"
-msgstr "Δεν υπάρχει ουρά"
+msgstr "Δεν υπάρχουν τραγούδια στην ουρά"
 
 #. Translators: Shown on the Now Playing page when there is no track.
 #. translators: Short text displayed instead of a track title when nothing plays
@@ -468,7 +462,7 @@ msgstr "Όλα τα τραγούδια"
 
 #: src/app/components/pages/search/search.rs:261
 msgid "Show All"
-msgstr ""
+msgstr "Εμφάνιση όλων"
 
 #. translators: This is a navigation panel entry to browse to saved tracks.
 #. Translators: This refers to a number of tracks
@@ -506,24 +500,28 @@ msgstr "Λίστες"
 
 #: src/app/components/pages/settings/choice_row.rs:14
 msgid "Unsupported due to legal restrictions."
-msgstr ""
+msgstr "Μη υποστηριζόμενο λόγω νομικών ορίων."
 
 #: src/app/components/pages/settings/settings.rs:318
 msgid "{} s"
-msgstr ""
+msgstr "{} δευτ."
 
 #: src/app/components/pages/settings/settings.rs:695
 msgid "Experimental Features"
-msgstr ""
+msgstr "Πειραματικές λειτουργίες"
 
 #: src/app/components/pages/settings/settings.rs:697
 msgid ""
 "These features are still in development and may be unstable or incomplete."
 msgstr ""
+"Αυτές οι λειτουργίες είναι ακόμη σε πειραματικό στάδιο και ενδέχεται να μην "
+"λειτουργούν σωστά ή να είναι ημιτελείς."
 
 #: src/app/components/pages/settings/settings.rs:909
 msgid "Locked by a Family plan parental control and cannot be changed here."
 msgstr ""
+"Κλειδωμένο από γονικό έλεγχο του Family plan και δεν επιτρέπεται η αλλαγή "
+"του εδώ."
 
 #: src/app/components/shell/clipboard_import/mod.rs:83
 msgid "Open Spotify link?"
@@ -569,25 +567,23 @@ msgstr "Άνοιγμα"
 
 #: src/app/components/shell/device_selector/widget.rs:120
 msgid "Phone"
-msgstr ""
+msgstr "Τηλέφωνο"
 
 #: src/app/components/shell/device_selector/widget.rs:121
 msgid "Computer"
-msgstr ""
+msgstr "Υπολογιστής"
 
 #: src/app/components/shell/device_selector/widget.rs:122
 msgid "Speaker"
-msgstr ""
+msgstr "Ηχείο"
 
 #: src/app/components/shell/device_selector/widget.rs:123
 msgid "TV"
-msgstr ""
+msgstr "Τηλεόραση"
 
 #: src/app/components/shell/device_selector/widget.rs:124
-#, fuzzy
-#| msgid "This Device"
 msgid "Device"
-msgstr "Αυτή η συσκευή"
+msgstr "Συσκευή"
 
 #: src/app/components/shell/device_selector/widget.rs:130
 #: src/app/components/shell/device_selector/widget.rs:188
@@ -597,18 +593,14 @@ msgstr "Αυτή η συσκευή"
 
 #. translators: Tooltip of the device button while another device plays. {} is its name.
 #: src/app/components/shell/device_selector/widget.rs:206
-#, fuzzy
-#| msgid "Playing On"
 msgid "Playing on {}"
-msgstr "Αναπαραγωγή σε"
+msgstr "Αναπαραγωγή σε {}"
 
 #. Translators: Tooltip of the button that picks the device music plays on.
 #: src/app/components/shell/device_selector/widget.rs:210
 #: src/app/components/shell/device_selector/device_selector.blp:5
-#, fuzzy
-#| msgid "Connection to device lost!"
 msgid "Connect to a Device"
-msgstr "Η σύνδεση με τη συσκευή χάθηκε!"
+msgstr "Σύνδεση με συσκευή"
 
 #: src/app/components/shell/navigation_panel/model.rs:51
 msgid "Unnamed Playlist"
@@ -634,7 +626,7 @@ msgstr "Καρφιτσωμένο τραγούδι"
 #: src/app/components/shell/navigation_panel/navigation_panel.rs:203
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:7
 msgid "New Playlist"
-msgstr "Νέα Λίστα"
+msgstr "Νέα λίστα"
 
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:130
 msgid "All Playlists"
@@ -662,6 +654,8 @@ msgstr "Επανεκκίνηση"
 msgid ""
 "Spotify Soloist is now available with lossless audio. Log out to enable it."
 msgstr ""
+"Το Spotify Soloist είναι τώρα διαθέσιμο με lossless audio. Αποσυνδεθέιτε για "
+"να το ενεργοποιήσετε."
 
 #. translators: Button in the toast about the Soloist playback engine; it logs the user out.
 #: src/app/components/shell/notification/mod.rs:114 src/window.blp:309
@@ -679,10 +673,8 @@ msgstr "Παύση"
 
 #. translators: Tooltip of the shuffle button while shuffle is on; clicking it turns shuffle off.
 #: src/app/components/shell/playback/playback_controls.rs:85
-#, fuzzy
-#| msgid "Shuffle"
 msgid "Shuffle Off"
-msgstr "Ανακάτεμα"
+msgstr "Απενεργοποίηση ανακατέματος"
 
 #. translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
 #. Translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
@@ -697,27 +689,23 @@ msgstr "Ανακάτεμα"
 #. Translators: Tooltip of the repeat button while repeat is off; clicking it repeats the whole album, playlist or queue.
 #: src/app/components/shell/playback/playback_controls.rs:97
 #: src/app/components/shell/playback/playback_controls.blp:69
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Επανάληψη"
+msgstr "Επανάληψη όλων"
 
 #. translators: Tooltip of the repeat button while repeating everything; clicking it repeats only the current track.
 #: src/app/components/shell/playback/playback_controls.rs:102
 msgid "Repeat Current Track"
-msgstr ""
+msgstr "Επανάληψη τρεχούμενου τραγουδιού"
 
 #. translators: Tooltip of the repeat button while repeating the current track; clicking it turns repeat off.
 #: src/app/components/shell/playback/playback_controls.rs:107
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat Off"
-msgstr "Επανάληψη"
+msgstr "Απενεργοποίηση επανάληψης"
 
 #. translators: Tooltip of the speaker button next to the volume slider while muted; clicking it restores the previous volume.
 #: src/app/components/shell/playback/playback_widget.rs:297
 msgid "Unmute"
-msgstr ""
+msgstr "Απενεργοποίηση σίγασης"
 
 #. translators: Tooltip of the speaker button next to the volume slider; clicking it mutes playback.
 #: src/app/components/shell/playback/playback_widget.rs:300
@@ -780,46 +768,57 @@ msgstr "Απόρριψη"
 #: src/app/components/shell/window/mod.rs:131
 #: src/app/components/shell/window/mod.rs:155
 msgid "Unsupported PipeWire Version"
-msgstr ""
+msgstr "Μη υποστηριζόμενη εκδοχή Pipewire"
 
 #: src/app/components/shell/window/mod.rs:134
 msgid ""
 "Riff doesn’t support PipeWire {}. Soloist needs PipeWire {} or later to play "
 "audio."
 msgstr ""
+"Το Riff δεν υποστηρίζει Pipewire {}. Το Soloist χρειάζεται Pipewire {} ή πιο "
+"καινούργιο για να αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:140
 #: src/app/components/shell/window/mod.rs:164
 msgid "PipeWire Not Found"
-msgstr ""
+msgstr "Δεν βρέθηκε Pipewire"
 
 #: src/app/components/shell/window/mod.rs:143
 msgid ""
 "Riff couldn’t connect to PipeWire. Soloist needs PipeWire {} or later to "
 "play audio."
 msgstr ""
+"Το Riff δεν μπόρεσε να συνδεθεί με το Pipewire. Το Soloist χρειάζεται "
+"Pipewire {} ή πιο καινούργιο για να αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:149
 msgid "No Audio Output Available"
-msgstr ""
+msgstr "Δεν υπάρχει διαθέσιμη έξοδος ήχου"
 
 #: src/app/components/shell/window/mod.rs:151
 msgid ""
 "Riff couldn’t find an audio output in PipeWire. Soloist needs PipeWire to be "
 "the system sound server to play audio."
 msgstr ""
+"Το Riff δεν μπόρεσε να βρεί έξοδο ήχου στο Pipewire. Το Soloist χρειάζεται "
+"το Pipewire να είναι ο κυρίως διακομηστής ήχου του συστήματος για να "
+"αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:158
 msgid ""
 "Riff doesn’t support PipeWire {}. Librespot needs PipeWire {} or later to "
 "play audio."
 msgstr ""
+"Το Riff δεν υποστηρίζει Pipewire {}. Το Librespot χρειάζεται Pipewire {} ή "
+"πιο καινούργιο για να αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:167
 msgid ""
 "Riff couldn’t connect to PipeWire. Librespot needs PipeWire {} or later to "
 "play audio."
 msgstr ""
+"Το Riff δεν μπόρεσε να συνδεθεί με το Pipewire. Το Librespot χρειάζεται "
+"Pipewire {} ή πιο καινούργιο για να αναπαράγει ήχο."
 
 #: src/app/components/widgets/details_page/header.rs:390
 #: src/app/components/widgets/details_page/header.blp:166
@@ -828,7 +827,7 @@ msgstr "Πρόσθεση στη συλλογή χρήστη"
 
 #: src/app/components/widgets/details_page/model.rs:368
 msgid "Link copied to clipboard"
-msgstr ""
+msgstr "Ο σύνδεσμος αντεγράφη στο πρόχειρο"
 
 #. translators: Title of the dialog asking to confirm clearing the play queue, from its trash button.
 #: src/app/components/widgets/queue_list/model.rs:353
@@ -855,7 +854,7 @@ msgstr "Τα τραγούδια αποθηκεύτηκαν!"
 #. multi-disc album.
 #: src/app/components/widgets/track_list/track_list.rs:345
 msgid "Disc {}"
-msgstr ""
+msgstr "Δίσκος {}"
 
 #: src/app/components/widgets/track_list/track_row.rs:357
 msgid "Explicit Content is Disabled"
@@ -868,17 +867,17 @@ msgstr "Μη διαθέσιμο στη χώρα σας"
 #. translators: Shown on Christmas Day in a short animation with a snowman and a Christmas tree, in place of the playing track's title.
 #: src/app/components/widgets/track_ticker/easter_eggs.rs:167
 msgid "Happy Christmas"
-msgstr ""
+msgstr "Καλά Χριστούγεννα"
 
 #. translators: Shown on New Year's Day in a short animation with fireworks, in place of the playing track's title.
 #: src/app/components/widgets/track_ticker/easter_eggs.rs:196
 msgid "Happy New Year"
-msgstr ""
+msgstr "Καλή χρονιά"
 
 #. translators: Shown on GNOME's birthday (August 15) in place of the playing track's title.
 #: src/app/components/widgets/track_ticker/easter_eggs.rs:219
 msgid "Happy Birthday GNOME"
-msgstr ""
+msgstr "Χρόνια πολλά GNOME"
 
 #. Translators: Sort option. Shows items in the order they were saved,
 #. with the most recently added items appearing first.
@@ -929,13 +928,18 @@ msgstr "Η αναπαραγωγή είναι προσωρινά μη διαθέ�
 #: src/app/player_events.rs:43
 msgid "Soloist stops working today, and an update couldn’t be downloaded"
 msgstr ""
+"Το Soloist σταμάτησε να δουλεύει σήμερα και η ενημέρωση δεν μπόρεσε να ληφθεί"
 
 #: src/app/player_events.rs:46
 msgid "Soloist stops working in {} day, and an update couldn’t be downloaded"
 msgid_plural ""
 "Soloist stops working in {} days, and an update couldn’t be downloaded"
 msgstr[0] ""
+"Το Soloist σταμάτησε να δουλεύει σε {} ημέρα και η ενημέρωση δεν μπόρεσε να "
+"ληφθεί"
 msgstr[1] ""
+"Το Soloist σταμάτησε να δουλεύει σε {} ημέρες και η ενημέρωση δεν μπόρεσε να "
+"ληφθεί"
 
 #. Translators: Reason shown to the session manager for keeping
 #. the device awake while music plays.
@@ -976,7 +980,7 @@ msgstr "Περί του Riff"
 #. Translators: Read out while the app starts
 #: src/app/components/pages/login/login.blp:61
 msgid "Loading"
-msgstr ""
+msgstr "Φόρτωση"
 
 #: src/app/components/pages/login/login.blp:93
 msgid "Welcome to Riff"
@@ -989,110 +993,105 @@ msgstr "Ο συνδρομητικός λογαριασμός Spotify Premium ε�
 
 #. Translators: Log in button label. Soloist is the name of the service's own player that plays on this computer.
 #: src/app/components/pages/login/login.blp:125
-#, fuzzy
-#| msgid "Log in with Spotify…"
 msgid "Log In with Soloist"
-msgstr "Σύνδεση με Spotify…"
+msgstr "Σύνδεση με Soloist"
 
 #. Translators: Log in button label. Librespot is the name of the open-source player that plays on this computer.
 #: src/app/components/pages/login/login.blp:131
-#, fuzzy
-#| msgid "Log in with Spotify…"
 msgid "Log In with Librespot"
-msgstr "Σύνδεση με Spotify…"
+msgstr "Σύνδεση με Librespot"
 
 #. Translators: Button that opens the sign-in page in the browser
 #: src/app/components/pages/login/login.blp:185
 #: src/app/components/pages/login/login.blp:235
 #: src/app/components/pages/login/login.blp:288
 msgid "Continue"
-msgstr ""
+msgstr "Συνέχεια"
 
 #. Translators: Title of the page that signs in through the browser
 #: src/app/components/pages/login/login.blp:207
 msgid "Authentication"
-msgstr ""
+msgstr "Αυθεντικοποίηση"
 
 #: src/app/components/pages/login/login.blp:213
 msgid "Click the button below and follow the steps in your browser"
 msgstr ""
+"Πιέστε το παρακάτω κουμπί και ακολουθείστε τα βήματα στο πρόγραμμα περιήγησης"
 
 #. Translators: Tooltip of the button that opens the sign-in page
 #: src/app/components/pages/login/login.blp:226
 msgid "Opens in your browser"
-msgstr ""
+msgstr "Ανοίγει στο πρόγραμμα περιήγησης σας"
 
 #: src/app/components/pages/login/login.blp:261
 msgid "Your API Key"
-msgstr ""
+msgstr "Ο κλειδάριθμος API σας"
 
 #: src/app/components/pages/login/login.blp:283
 msgid "API key"
-msgstr ""
+msgstr "Κλειδάριθμος API"
 
 #. Translators: Tab showing how it's done in the app on a computer
 #: src/app/components/pages/login/login.blp:356
 #: src/app/components/pages/login/login.rs:156
 msgid "Desktop"
-msgstr ""
+msgstr "Επιφάνεια εργασίας"
 
 #. Translators: Tooltip of the button that shows the setup video larger
 #: src/app/components/pages/login/login.blp:373
 #: src/app/components/pages/login/login.blp:401
 msgid "Expand"
-msgstr ""
+msgstr "Επέκταση"
 
 #. Translators: Tab showing how it's done in the app on a phone
 #: src/app/components/pages/login/login.blp:384
 #: src/app/components/pages/login/login.rs:162
 msgid "Mobile"
-msgstr ""
+msgstr "Κινητό"
 
 #. Translators: Opens a bug report on the project's tracker
 #: src/app/components/pages/login/login.blp:413
-#, fuzzy
-#| msgid "Report Issue"
 msgid "Report a Bug"
-msgstr "Αναφορά θέματος"
+msgstr "Αναφορά σφάλματος"
 
 #: src/app/components/pages/login/login.rs:298
 msgid ""
 "That doesn’t look like an API key. Copy it with the copy button next to the "
 "key"
 msgstr ""
+"Ανέγκυρος κλειδάριθμος API. Αντιγράψτε τον με το κουμπι αντιγραφής δίπλα από "
+"το κλειδί"
 
 #. Translators: Shown when a non-premium account is detected.
 #: src/app/components/pages/login/login.rs:458
-#, fuzzy
-#| msgid "Your account does not have a Spotify Premium subscription."
 msgid "Your account does not have a Spotify Premium subscription"
-msgstr "Ο λογαριασμός σας δεν διαθέτει συνδρομή Spotify Premium."
+msgstr "Ο λογαριασμός σας δεν διαθέτει συνδρομή Spotify Premium"
 
 #. Translators: Shown when login fails. Browser extensions such
 #. as ad or privacy blockers can break the login page.
 #: src/app/components/pages/login/login.rs:463
-#, fuzzy
-#| msgid ""
-#| "Login failed. Please check your connection and browser extensions before "
-#| "trying again."
 msgid ""
 "Login failed. Please check your connection and browser extensions before "
 "trying again"
 msgstr ""
 "Η σύνδεση απέτυχε. Παρακαλώ ελέγξτε τη σύνδεση και τις επεκτάσεις του "
-"προγράμματος περιήγησης σας πριν ξαναδοκιμάσετε."
+"προγράμματος περιήγησης σας πριν ξαναδοκιμάσετε"
 
 #: src/app/components/pages/login/login.rs:526
 msgid ""
 "Soloist requires an API key from your account. <a href=\"{}\">Please create "
 "a key</a> and paste it below."
 msgstr ""
+"Το Soloist χρειάζεται τον κλειδάριθμο API από τον λογαριασμό σας. <a href=\""
+"{}\">Παρακαλώ δημιουργείστε έναν κλειδάριθμο</a> και επικολλήστε το παρακάτω."
 
 #: src/app/components/pages/login/login.rs:538
 msgid ""
 "That key didn’t work. Check that you copied the whole key, or create a new "
 "one"
 msgstr ""
+"Αυτός ο κλειδάριθμος δεν ήταν έγκυρος. Ελέγξτε ότι αντιγράψατε ολόκληρο τον "
+"κλειδάριθμο ή δημιουργείστε έναν καινούργιο"
 
 #: src/app/components/pages/login/login.rs:664
 msgid ""
