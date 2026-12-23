@@ -8,13 +8,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: POEditor.com\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"PO-Revision-Date: 2026-12-23 20:51+0000\n"
+"Last-Translator: Cat Core <arthurbambou@users.noreply.hosted.weblate.org>\n"
 
 #: crates/riff-api/src/defaults.rs:36
-#, fuzzy
 msgid "Untitled Album"
-msgstr "Voir l'album"
+msgstr "Album sans titre"
 
 #: crates/riff-api/src/defaults.rs:40
 #, fuzzy
@@ -23,16 +24,15 @@ msgstr "Liste de lecture sans titre"
 
 #: crates/riff-api/src/defaults.rs:44
 msgid "Untitled"
-msgstr ""
+msgstr "Sans titre"
 
 #: crates/riff-api/src/defaults.rs:48 crates/riff-api/src/models.rs:145
-#, fuzzy
 msgid "Unknown Artist"
-msgstr "Artistes"
+msgstr "Artiste inconnu(e)"
 
 #: crates/riff-api/src/defaults.rs:52
 msgid "Unknown User"
-msgstr ""
+msgstr "Utilisateur inconnu(e)"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry allows viewing the album containing a specific track.
 #: src/app/components/labels.rs:8
@@ -59,16 +59,14 @@ msgstr "Ajouter à..."
 
 #. translators: This is part of a contextual menu attached to a single track; this entry starts selecting tracks, with this one.
 #: src/app/components/labels.rs:20
-#, fuzzy
 msgid "Select Track"
-msgstr "Titres aimés"
+msgstr "Sélectionner le morceaux"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry removes the track from the playlist being viewed.
 #: src/app/components/labels.rs:23
 #: src/app/components/widgets/selection/selection_toolbar.blp:72
-#, fuzzy
 msgid "Remove from Playlist"
-msgstr "Retirer de la file d'attente"
+msgstr "Retirer de la liste de lecture"
 
 #. translators: Name of the user's saved tracks, as the source of what's playing (e.g. "Next from: Saved Tracks").
 #: src/app/components/labels.rs:26
@@ -78,7 +76,7 @@ msgstr "Titres aimés"
 #. translators: Header above the tracks the user added to the play queue, on the queue page.
 #: src/app/components/labels.rs:29
 msgid "Next in Queue"
-msgstr ""
+msgstr "Prochain dans la file d'attente"
 
 #. translators: Header of the current track, on the queue page (when shown in the list).
 #. translators: This is a navigation panel entry to browse to saved playlists.
@@ -91,21 +89,18 @@ msgstr "En cours de lecture"
 
 #. translators: Header above the rest of what plays, on the queue page, when where it comes from has no name.
 #: src/app/components/labels.rs:35
-#, fuzzy
-#| msgid "Next"
 msgid "Next Up"
-msgstr "Suivant"
+msgstr "À suivre"
 
 #. translators: Tooltip of the button in the header of the queued tracks, on the queue page. It removes all queued tracks.
 #: src/app/components/labels.rs:38
 msgid "Clear Queue"
-msgstr ""
+msgstr "Vider la file d'attente"
 
 #. translators: Notification shown after tracks were added to the play queue.
 #: src/app/components/labels.rs:41
-#, fuzzy
 msgid "Added to queue"
-msgstr "Ajouter à la file d'attente"
+msgstr "Ajouté(s) à la file d'attente"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry removes a track from the play queue.
 #: src/app/components/labels.rs:44
@@ -118,28 +113,31 @@ msgstr "Retirer de la file d'attente"
 #: src/app/components/widgets/selection/selection_toolbar.blp:83
 #, fuzzy
 msgid "Add to Saved Tracks"
-msgstr "Titres aimés"
+msgstr "Ajouter aux titres aimés"
 
 #. translators: This is part of a contextual menu attached to a single track; this entry removes the track from the user's saved tracks.
 #: src/app/components/labels.rs:50
 #, fuzzy
 msgid "Remove from Saved Tracks"
-msgstr "Titres aimés"
+msgstr "Retirer des titres aimés"
 
 #. translators: This is part of a contextual menu attached to a single track, and the tooltip of the pin button on a detail page; this entry pins the item to the sidebar.
 #: src/app/components/labels.rs:53
+#, fuzzy
 msgid "Pin to Sidebar"
-msgstr ""
+msgstr "Épingler à la barre latérale"
 
 #. translators: This is part of a contextual menu attached to a single track, and the tooltip of the pin button on a detail page; this entry removes the item from the sidebar.
 #: src/app/components/labels.rs:56
+#, fuzzy
 msgid "Unpin from Sidebar"
-msgstr ""
+msgstr "Détacher de la barre latérale"
 
 #. translators: This is the tooltip for the like/star button on an album's detail page; it saves the album to the user's saved albums.
 #: src/app/components/labels.rs:59
+#, fuzzy
 msgid "Add to Saved Albums"
-msgstr ""
+msgstr "Sauvegarder l'album"
 
 #. translators: This is the tooltip for the like/star button on an album's detail page; it removes the album from the user's saved albums.
 #: src/app/components/labels.rs:62
@@ -188,15 +186,13 @@ msgstr "Aléatoire"
 
 #. translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry deletes a playlist owned by the user.
 #: src/app/components/labels.rs:83
-#, fuzzy
 msgid "Delete Playlist"
-msgstr "Nouvelle liste de lecture"
+msgstr "Supprimer la liste de lecture"
 
 #. translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry unfollows a playlist the user does not own.
 #: src/app/components/labels.rs:86
-#, fuzzy
 msgid "Unfollow Playlist"
-msgstr "Toutes les listes de lecture"
+msgstr "Arrêter de suivre la liste de lecture"
 
 #. translators: This is part of the menu of a playlist's page; this entry opens a dialog to edit the name, description, cover and visibility of a playlist owned by the user.
 #: src/app/components/labels.rs:89
@@ -205,27 +201,24 @@ msgstr ""
 
 #. translators: This is the caption shown in the header of a playlist's detail page when anyone can open the playlist.
 #: src/app/components/labels.rs:92
-#, fuzzy
 msgid "Public Playlist"
-msgstr "Toutes les listes de lecture"
+msgstr "Liste de lecture publique"
 
 #. translators: This is the caption shown in the header of a playlist's detail page when nobody but its owner can open the playlist.
 #: src/app/components/labels.rs:95
-#, fuzzy
 msgid "Private Playlist"
-msgstr "Nouvelle liste de lecture"
+msgstr "Liste de lecture privée"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
 #: src/app/components/labels.rs:98 src/app/components/labels.rs:207
-#, fuzzy
 msgid "Album"
-msgstr "Albums"
+msgstr "Album"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a single.
 #: src/app/components/labels.rs:101
 msgid "Single"
-msgstr ""
+msgstr "Single"
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is an EP (extended play).
 #: src/app/components/labels.rs:104
@@ -241,25 +234,24 @@ msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a compilation.
 #: src/app/components/labels.rs:110
-#, fuzzy
 msgid "Compilation"
-msgstr "Normale"
+msgstr "Compilation"
 
 #. translators: Read out by screen readers for the brightness range of the now playing background's colors; the first {} is the darkest as a percentage, the second {} the lightest.
 #: src/app/components/labels.rs:115
 msgid "{}% to {}%"
-msgstr ""
+msgstr "De {}% à {}%"
 
 #. translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
 #: src/app/components/labels.rs:120
-#, fuzzy
 msgid "Added to {}"
-msgstr "Ajouter à {}"
+msgstr "Ajouté à {}"
 
 #. translators: This notification is shown when nothing was added to a playlist, as it already lists the tracks; {} is the name of the playlist.
 #: src/app/components/labels.rs:125
+#, fuzzy
 msgid "Already in {}"
-msgstr ""
+msgstr "Déjà dans {}"
 
 #. translators: This notification is shown when tracks were added to a playlist, except those it already lists; the first {} is the name of the playlist, the second {} is how many tracks were left out.
 #: src/app/components/labels.rs:131
@@ -281,7 +273,6 @@ msgstr ""
 
 #. translators: This shows up when in selection mode. This text should be as short as possible.
 #: src/app/components/labels.rs:150
-#, fuzzy
 msgid "{} track selected"
 msgid_plural "{} tracks selected"
 msgstr[0] "{} morceau sélectionné"
@@ -303,10 +294,13 @@ msgstr ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing next, the second its artist.
 #: src/app/components/labels.rs:184
+#, fuzzy
 msgid ""
 "<span size=\"small\" weight=\"light\">Up Next</span> <b>{}</b> <span "
 "size=\"small\" weight=\"light\">by</span> {}"
 msgstr ""
+"<span size=\"small\" weight=\"light\">À suivre</span> <b>{}</b> <span "
+"size=\"small\" weight=\"light\">par</span> {}"
 
 #. translators: Header above the rest of the album, playlist or artist being played, on the queue page. {} is its name.
 #: src/app/components/labels.rs:190
@@ -326,33 +320,31 @@ msgstr "{} de {}"
 
 #. translators: An artist in the back/forward history menu, while their name is loading.
 #: src/app/components/labels.rs:209
-#, fuzzy
 msgid "Artist"
-msgstr "Artistes"
+msgstr "Artiste"
 
 #. translators: A playlist in the back/forward history menu, while its name is loading.
 #: src/app/components/labels.rs:211
 #: src/app/components/pages/details_playlist/model.rs:149
-#, fuzzy
 msgid "Playlist"
-msgstr "Listes de lecture"
+msgstr "Liste de lecture"
 
 #. translators: A user's page in the back/forward history menu, while their name is loading.
 #: src/app/components/labels.rs:213
 msgid "User"
-msgstr ""
+msgstr "Utilisateur"
 
 #. translators: The search page in the back/forward history menu.
 #: src/app/components/labels.rs:215
 #: src/app/components/pages/shortcuts/shortcuts.blp:64 src/window.blp:177
-#, fuzzy
 msgid "Search"
-msgstr "Rechercher dans Spotify."
+msgstr "Rechercher"
 
 #. translators: This notification is shown when uploading the cover of a playlist failed.
 #: src/app/components/mod.rs:139
+#, fuzzy
 msgid "The playlist's cover could not be uploaded."
-msgstr ""
+msgstr "La couverture de la liste de lecture n'a pas pu être envoyée."
 
 #. translators: This notification is shown when Spotify throttles requests.
 #: src/app/components/mod.rs:204
@@ -376,25 +368,26 @@ msgstr "Discographie"
 
 #. translators: This notification is shown when the user emptied the description of a playlist, which cannot be removed once set.
 #: src/app/components/pages/details_playlist/model.rs:100
+#, fuzzy
 msgid "A playlist's description can't be removed, so it was kept."
 msgstr ""
+"La description d'une liste de lecture ne peut être supprimée, donc elle a "
+"été gardée."
 
 #: src/app/components/pages/details_playlist/model.rs:136
 #: src/app/components/pages/saved_tracks/model.rs:70
-#, fuzzy
 msgid "{} Track"
 msgid_plural "{} Tracks"
-msgstr[0] "Morceaux"
-msgstr[1] "Morceaux"
+msgstr[0] "{} morceau"
+msgstr[1] "{} morceaux"
 
 #: src/app/components/pages/details_user/model.rs:71
 msgid "Profile"
-msgstr ""
+msgstr "Profil"
 
 #: src/app/components/pages/details_user/widget.rs:34
-#, fuzzy
 msgid "Public Playlists"
-msgstr "Toutes les listes de lecture"
+msgstr "Listes de lecture publiques"
 
 #. Translators: Tooltip of the button on the Now Playing page that shows the volume slider.
 #: src/app/components/pages/now_playing/now_playing.blp:92
@@ -415,7 +408,7 @@ msgstr "Morceaux"
 #: src/app/components/pages/settings/lyrics_settings.blp:7
 #: src/app/components/shell/utility_panel/utility_panel.blp:72
 msgid "Lyrics"
-msgstr ""
+msgstr "Paroles"
 
 #. Translators: A tab on the Now Playing page.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
@@ -424,7 +417,7 @@ msgstr ""
 #: src/app/components/shell/playback/playback_widget.blp:139
 #: src/app/components/shell/utility_panel/utility_panel.blp:80
 msgid "Queue"
-msgstr ""
+msgstr "Liste d'attente"
 
 #. Translators: Shown in the Queue tab of the Now Playing page when no songs are coming up.
 #: src/app/components/pages/now_playing/now_playing.blp:192
