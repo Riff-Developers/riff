@@ -10,7 +10,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Weblate 2027.1.0.dev0\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"PO-Revision-Date: 2026-12-23 20:51+0000\n"
+"PO-Revision-Date: 2026-12-24 21:51+0000\n"
 "Last-Translator: Cat Core <arthurbambou@users.noreply.hosted.weblate.org>\n"
 
 #: crates/riff-api/src/defaults.rs:36
@@ -454,18 +454,17 @@ msgstr "Vos listes de lectures apparaîtrons ici."
 #: src/app/components/pages/saved_playlists/model.rs:83
 #: src/app/models/card_enums.rs:172
 msgid "All"
-msgstr ""
+msgstr "Toutes"
 
 #. translators: Filter of the saved playlists: shows only those the user created.
 #: src/app/components/pages/saved_playlists/model.rs:85
-#, fuzzy
 msgid "Created"
-msgstr "Créer"
+msgstr "Créées"
 
 #. translators: Filter of the saved playlists: shows only those made by others, which the user follows.
 #: src/app/components/pages/saved_playlists/model.rs:87
 msgid "Followed"
-msgstr ""
+msgstr "Suivies"
 
 #: src/app/components/pages/saved_playlists/model.rs:106
 msgid "You have no saved playlists."
@@ -476,13 +475,12 @@ msgid "Your playlists will be shown here."
 msgstr "Vos listes de lectures apparaîtrons ici."
 
 #: src/app/components/pages/saved_tracks/model.rs:65
-#, fuzzy
 msgid "All Tracks"
-msgstr "Morceaux"
+msgstr "Tous les morceaux"
 
 #: src/app/components/pages/search/search.rs:261
 msgid "Show All"
-msgstr ""
+msgstr "Tout montrer"
 
 #. translators: This is a navigation panel entry to browse to saved tracks.
 #. Translators: This refers to a number of tracks
@@ -540,8 +538,9 @@ msgid "Locked by a Family plan parental control and cannot be changed here."
 msgstr ""
 
 #: src/app/components/shell/clipboard_import/mod.rs:83
+#, fuzzy
 msgid "Open Spotify link?"
-msgstr ""
+msgstr "Ouvrir le lien Spotify ?"
 
 #: src/app/components/shell/clipboard_import/mod.rs:87
 msgid "There’s a Spotify album link in your clipboard. Open it in Riff?"
@@ -577,11 +576,11 @@ msgstr "Annuler"
 
 #: src/app/components/shell/clipboard_import/mod.rs:109
 msgid "Open"
-msgstr ""
+msgstr "Ouvrir"
 
 #: src/app/components/shell/device_selector/widget.rs:120
 msgid "Phone"
-msgstr ""
+msgstr "Téléphone"
 
 #: src/app/components/shell/device_selector/widget.rs:121
 msgid "Computer"
@@ -589,7 +588,7 @@ msgstr ""
 
 #: src/app/components/shell/device_selector/widget.rs:122
 msgid "Speaker"
-msgstr ""
+msgstr "Haut-parleur"
 
 #: src/app/components/shell/device_selector/widget.rs:123
 msgid "TV"
@@ -599,48 +598,44 @@ msgstr ""
 #, fuzzy
 #| msgid "ALSA Device"
 msgid "Device"
-msgstr "Appareil ALSA"
+msgstr "Appareil"
 
 #: src/app/components/shell/device_selector/widget.rs:130
 #: src/app/components/shell/device_selector/widget.rs:188
 #: src/app/components/shell/device_selector/device_selector.blp:58
 msgid "This Device"
-msgstr ""
+msgstr "Cet appareil"
 
 #. translators: Tooltip of the device button while another device plays. {} is its name.
 #: src/app/components/shell/device_selector/widget.rs:206
 msgid "Playing on {}"
-msgstr ""
+msgstr "Joue sur {}"
 
 #. Translators: Tooltip of the button that picks the device music plays on.
 #: src/app/components/shell/device_selector/widget.rs:210
 #: src/app/components/shell/device_selector/device_selector.blp:5
 msgid "Connect to a Device"
-msgstr ""
+msgstr "Connecter à un appareil"
 
 #: src/app/components/shell/navigation_panel/model.rs:51
 msgid "Unnamed Playlist"
 msgstr "Liste de lecture sans titre"
 
 #: src/app/components/shell/navigation_panel/model.rs:280
-#, fuzzy
 msgid "Pinned Playlist"
-msgstr "Liste de lecture sans titre"
+msgstr "Liste de lecture épinglée"
 
 #: src/app/components/shell/navigation_panel/model.rs:281
-#, fuzzy
 msgid "Pinned Album"
-msgstr "Voir l'album"
+msgstr "Album épinglé"
 
 #: src/app/components/shell/navigation_panel/model.rs:282
-#, fuzzy
 msgid "Pinned Artist"
-msgstr "Artistes"
+msgstr "Artiste épinglé"
 
 #: src/app/components/shell/navigation_panel/model.rs:283
-#, fuzzy
 msgid "Pinned Track"
-msgstr "Titres aimés"
+msgstr "Morceau épinglé"
 
 #. Translators: title of the dialog that creates a new playlist
 #: src/app/components/shell/navigation_panel/navigation_panel.rs:203
@@ -653,8 +648,9 @@ msgid "All Playlists"
 msgstr "Toutes les listes de lecture"
 
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:139
+#, fuzzy
 msgid "Pinned"
-msgstr ""
+msgstr "Épinglés"
 
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:148
 msgid "Library"
@@ -694,7 +690,7 @@ msgstr "Pause"
 #, fuzzy
 #| msgid "Shuffle"
 msgid "Shuffle Off"
-msgstr "Aléatoire"
+msgstr "Désactiver la lecture aléatoire"
 
 #. translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
 #. Translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
@@ -703,28 +699,24 @@ msgstr "Aléatoire"
 #, fuzzy
 #| msgid "Shuffle"
 msgid "Shuffle On"
-msgstr "Aléatoire"
+msgstr "Activer la lecture aléatoire"
 
 #. translators: Tooltip of the repeat button while repeat is off; clicking it repeats the whole album, playlist or queue.
 #. Translators: Tooltip of the repeat button while repeat is off; clicking it repeats the whole album, playlist or queue.
 #: src/app/components/shell/playback/playback_controls.rs:97
 #: src/app/components/shell/playback/playback_controls.blp:69
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Répéter"
+msgstr "Tout répéter"
 
 #. translators: Tooltip of the repeat button while repeating everything; clicking it repeats only the current track.
 #: src/app/components/shell/playback/playback_controls.rs:102
 msgid "Repeat Current Track"
-msgstr ""
+msgstr "Répéter le morceau en lecture"
 
 #. translators: Tooltip of the repeat button while repeating the current track; clicking it turns repeat off.
 #: src/app/components/shell/playback/playback_controls.rs:107
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat Off"
-msgstr "Répéter"
+msgstr "Désactiver la répétition"
 
 #. translators: Tooltip of the speaker button next to the volume slider while muted; clicking it restores the previous volume.
 #: src/app/components/shell/playback/playback_widget.rs:297
@@ -735,7 +727,7 @@ msgstr ""
 #: src/app/components/shell/playback/playback_widget.rs:300
 #: src/app/components/pages/shortcuts/shortcuts.blp:45
 msgid "Mute"
-msgstr ""
+msgstr "Réduire au silence"
 
 #: src/app/components/shell/window/close_dialog.rs:11
 msgid "Riff is Still Playing"
@@ -758,12 +750,13 @@ msgid "Quit"
 msgstr "Quitter"
 
 #: src/app/components/shell/window/close_dialog.rs:23
+#, fuzzy
 msgid "Remember my choice"
-msgstr ""
+msgstr "Enregistrer mon choix"
 
 #: src/app/components/shell/window/close_dialog.rs:67
 msgid "Close"
-msgstr ""
+msgstr "Fermer"
 
 #: src/app/components/shell/window/mod.rs:93
 msgid "Playback Not Available"
@@ -787,7 +780,7 @@ msgstr ""
 #: src/app/components/shell/window/mod.rs:131
 #: src/app/components/shell/window/mod.rs:155
 msgid "Unsupported PipeWire Version"
-msgstr ""
+msgstr "Version de PipeWire non supportée"
 
 #: src/app/components/shell/window/mod.rs:134
 msgid ""
@@ -797,8 +790,9 @@ msgstr ""
 
 #: src/app/components/shell/window/mod.rs:140
 #: src/app/components/shell/window/mod.rs:164
+#, fuzzy
 msgid "PipeWire Not Found"
-msgstr ""
+msgstr "Impossible de trouver PipeWire"
 
 #: src/app/components/shell/window/mod.rs:143
 msgid ""
@@ -808,13 +802,16 @@ msgstr ""
 
 #: src/app/components/shell/window/mod.rs:149
 msgid "No Audio Output Available"
-msgstr ""
+msgstr "Aucune sortie audio disponible"
 
 #: src/app/components/shell/window/mod.rs:151
+#, fuzzy
 msgid ""
 "Riff couldn’t find an audio output in PipeWire. Soloist needs PipeWire to be "
 "the system sound server to play audio."
 msgstr ""
+"Riff n'a pas pu trouver de sortie audio dans PipeWire. Soloist nécessite que "
+"Pipewire soit le serveur audio du système pour jouer de l'audio."
 
 #: src/app/components/shell/window/mod.rs:158
 msgid ""
@@ -830,30 +827,30 @@ msgstr ""
 
 #: src/app/components/widgets/details_page/header.rs:390
 #: src/app/components/widgets/details_page/header.blp:166
-#, fuzzy
 msgid "Add to Library"
 msgstr "Enregistrer dans la bibliothèque"
 
 #: src/app/components/widgets/details_page/model.rs:368
 msgid "Link copied to clipboard"
-msgstr ""
+msgstr "Lien copié depuis le presse-papier"
 
 #. translators: Title of the dialog asking to confirm clearing the play queue, from its trash button.
 #: src/app/components/widgets/queue_list/model.rs:353
 msgid "Clear the Queue?"
-msgstr ""
+msgstr "Vider la liste d'attente ?"
 
 #. translators: Body of the dialog asking to confirm clearing the play queue.
 #: src/app/components/widgets/queue_list/model.rs:355
+#, fuzzy
 msgid "All tracks added to the queue will be removed."
-msgstr ""
+msgstr "Tous les morceaux ajoutés à la liste d'attente en seront retirés."
 
 #. translators: Button of the dialog asking to confirm clearing the play queue: clears it.
 #. Translators: Label for the button that clears the cache
 #: src/app/components/widgets/queue_list/model.rs:360
 #: src/app/components/pages/settings/settings.blp:595
 msgid "Clear"
-msgstr ""
+msgstr "Vider"
 
 #: src/app/components/widgets/selection/component.rs:61
 msgid "Tracks saved!"
@@ -863,7 +860,7 @@ msgstr "Pistes enregistrées !"
 #. multi-disc album.
 #: src/app/components/widgets/track_list/track_list.rs:345
 msgid "Disc {}"
-msgstr ""
+msgstr "Disque {}"
 
 #: src/app/components/widgets/track_list/track_row.rs:357
 msgid "Explicit Content is Disabled"
@@ -871,46 +868,44 @@ msgstr ""
 
 #: src/app/components/widgets/track_list/track_row.rs:359
 msgid "Not Available in Your Region"
-msgstr ""
+msgstr "Pas disponible dans votre région"
 
 #. translators: Shown on Christmas Day in a short animation with a snowman and a Christmas tree, in place of the playing track's title.
 #: src/app/components/widgets/track_ticker/easter_eggs.rs:167
 msgid "Happy Christmas"
-msgstr ""
+msgstr "Joyeux Noël"
 
 #. translators: Shown on New Year's Day in a short animation with fireworks, in place of the playing track's title.
 #: src/app/components/widgets/track_ticker/easter_eggs.rs:196
 msgid "Happy New Year"
-msgstr ""
+msgstr "Bonne année"
 
 #. translators: Shown on GNOME's birthday (August 15) in place of the playing track's title.
 #: src/app/components/widgets/track_ticker/easter_eggs.rs:219
 msgid "Happy Birthday GNOME"
-msgstr ""
+msgstr "Bon anniversaire GNOME"
 
 #. Translators: Sort option. Shows items in the order they were saved,
 #. with the most recently added items appearing first.
 #: src/app/models/card_enums.rs:51
 msgid "Recently Added"
-msgstr ""
+msgstr "Ajouté récemment"
 
 #. Translators: Sort option. Orders items alphabetically by their title
 #. (A-Z, case-insensitive).
 #: src/app/models/card_enums.rs:54
 msgid "Alphabetic"
-msgstr ""
+msgstr "Alphabétique"
 
 #. Translators: Sort option. Groups items by their artist or creator name,
 #. sorted alphabetically.
 #: src/app/models/card_enums.rs:57
-#, fuzzy
 msgid "Creator"
-msgstr "Créer"
+msgstr "Créateur"
 
 #. Translators: Sort option. Orders items by their release date, with the
 #. newest releases appearing first.
 #: src/app/models/card_enums.rs:60
-#, fuzzy
 msgid "Date Released"
 msgstr "Date de publication"
 
@@ -918,11 +913,11 @@ msgstr "Date de publication"
 #. the most popular items appearing first.
 #: src/app/models/card_enums.rs:63
 msgid "Popularity"
-msgstr ""
+msgstr "Popularité"
 
 #: src/app/models/card_enums.rs:174
 msgid "Singles"
-msgstr ""
+msgstr "Singles"
 
 #: src/app/models/card_enums.rs:175
 msgid "EPs"
@@ -930,7 +925,7 @@ msgstr ""
 
 #: src/app/models/card_enums.rs:176
 msgid "Compilations"
-msgstr ""
+msgstr "Compilations"
 
 #: src/app/player_events.rs:29
 msgid "Playback is Temporarily Unavailable"
@@ -980,40 +975,39 @@ msgstr ""
 
 #. Translators: Tooltip of the button that opens the About dialog
 #: src/app/components/pages/login/login.blp:33 src/window.blp:302
-#, fuzzy
 msgid "About Riff"
-msgstr "À propos"
+msgstr "À propos de Riff"
 
 #. Translators: Read out while the app starts
 #: src/app/components/pages/login/login.blp:61
 msgid "Loading"
-msgstr ""
+msgstr "Chargement"
 
 #: src/app/components/pages/login/login.blp:93
 msgid "Welcome to Riff"
-msgstr ""
+msgstr "Bienvenu(e) sur Riff"
 
 #. Translators: Premium requirement notice shown on the login page.
 #: src/app/components/pages/login/login.blp:113
 msgid "A Spotify Premium subscription is required."
-msgstr ""
+msgstr "Un abonnement Spotify Premium est requis."
 
 #. Translators: Log in button label. Soloist is the name of the service's own player that plays on this computer.
 #: src/app/components/pages/login/login.blp:125
 msgid "Log In with Soloist"
-msgstr ""
+msgstr "Se connecter avec Soloist"
 
 #. Translators: Log in button label. Librespot is the name of the open-source player that plays on this computer.
 #: src/app/components/pages/login/login.blp:131
 msgid "Log In with Librespot"
-msgstr ""
+msgstr "Se connecter avec Librespot"
 
 #. Translators: Button that opens the sign-in page in the browser
 #: src/app/components/pages/login/login.blp:185
 #: src/app/components/pages/login/login.blp:235
 #: src/app/components/pages/login/login.blp:288
 msgid "Continue"
-msgstr ""
+msgstr "Continuer"
 
 #. Translators: Title of the page that signs in through the browser
 #: src/app/components/pages/login/login.blp:207
@@ -1023,6 +1017,7 @@ msgstr ""
 #: src/app/components/pages/login/login.blp:213
 msgid "Click the button below and follow the steps in your browser"
 msgstr ""
+"Cliquez sur le bouton ci-dessous et suivez les étapes dans votre navigateur"
 
 #. Translators: Tooltip of the button that opens the sign-in page
 #: src/app/components/pages/login/login.blp:226
@@ -1031,11 +1026,11 @@ msgstr ""
 
 #: src/app/components/pages/login/login.blp:261
 msgid "Your API Key"
-msgstr ""
+msgstr "Votre clé API"
 
 #: src/app/components/pages/login/login.blp:283
 msgid "API key"
-msgstr ""
+msgstr "Clé API"
 
 #. Translators: Tab showing how it's done in the app on a computer
 #: src/app/components/pages/login/login.blp:356
@@ -1047,7 +1042,7 @@ msgstr ""
 #: src/app/components/pages/login/login.blp:373
 #: src/app/components/pages/login/login.blp:401
 msgid "Expand"
-msgstr ""
+msgstr "Agrandir"
 
 #. Translators: Tab showing how it's done in the app on a phone
 #: src/app/components/pages/login/login.blp:384
@@ -1069,7 +1064,7 @@ msgstr ""
 #. Translators: Shown when a non-premium account is detected.
 #: src/app/components/pages/login/login.rs:458
 msgid "Your account does not have a Spotify Premium subscription"
-msgstr ""
+msgstr "Votre compte n'a pas d'abonnement Spotify Premium"
 
 #. Translators: Shown when login fails. Browser extensions such
 #. as ad or privacy blockers can break the login page.
