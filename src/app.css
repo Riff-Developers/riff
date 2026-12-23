@@ -189,3 +189,14 @@ bottom-sheet.bottom-sheet--padded > sheet {
   background-repeat: no-repeat;
   background-position: bottom;
 }
+
+.sidebar-cover {
+  border-radius: 6px;
+  background-color: alpha(@card_shade_color, 0.4);
+}
+
+.sidebar-row-visual {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-radius: 6px;
+}

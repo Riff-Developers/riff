@@ -1,9 +1,39 @@
 using Gtk 4.0;
 
 template $NavigationPanelRow : ListBoxRow {
-  Box {
+  Box content_box {
     visible: true;
     spacing: 12;
+
+    Overlay cover_overlay {
+      visible: false;
+      width-request: 40;
+      height-request: 40;
+      valign: center;
+      overflow: hidden;
+
+      styles [
+        "sidebar-cover",
+      ]
+
+      child: Image cover_placeholder {
+        icon-name: "playlist2-symbolic";
+        pixel-size: 20;
+        halign: center;
+        valign: center;
+
+        styles [
+          "dim-label",
+        ]
+      };
+
+      [overlay]
+      Picture cover_image {
+        content-fit: cover;
+        can-shrink: true;
+        visible: false;
+      }
+    }
 
     Image icon {
     }
@@ -30,10 +60,27 @@ template $NavigationPanelRow : ListBoxRow {
       }
     }
 
-    Label title {
+    Box text_box {
+      orientation: vertical;
+      valign: center;
       hexpand: true;
-      ellipsize: end;
-      xalign: 0;
+      spacing: 2;
+
+      Label title {
+        ellipsize: end;
+        xalign: 0;
+      }
+
+      Label subtitle {
+        ellipsize: end;
+        xalign: 0;
+        visible: false;
+
+        styles [
+          "dim-label",
+          "caption",
+        ]
+      }
     }
   }
 }

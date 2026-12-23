@@ -4,15 +4,21 @@ use crate::setting::Setting;
 pub enum FeatureFlag {
     PinnedObjects,
     SidebarOrder,
+    SidebarVisuals,
 }
 
 impl FeatureFlag {
-    pub const ALL: &[FeatureFlag] = &[FeatureFlag::PinnedObjects, FeatureFlag::SidebarOrder];
+    pub const ALL: &[FeatureFlag] = &[
+        FeatureFlag::PinnedObjects,
+        FeatureFlag::SidebarOrder,
+        FeatureFlag::SidebarVisuals,
+    ];
 
     pub fn setting(&self) -> Setting {
         match self {
             FeatureFlag::PinnedObjects => Setting::FeaturePinnedObjects,
             FeatureFlag::SidebarOrder => Setting::FeatureSidebarOrder,
+            FeatureFlag::SidebarVisuals => Setting::FeatureSidebarVisuals,
         }
     }
 
@@ -20,6 +26,7 @@ impl FeatureFlag {
         match self {
             FeatureFlag::PinnedObjects => "Pinned Items",
             FeatureFlag::SidebarOrder => "Custom Playlist Order",
+            FeatureFlag::SidebarVisuals => "Sidebar Cover Art & Subtitles",
         }
     }
 
@@ -30,6 +37,9 @@ impl FeatureFlag {
             }
             FeatureFlag::SidebarOrder => {
                 "Enable reordering playlists in the navigation panel via drag-and-drop and context menu."
+            }
+            FeatureFlag::SidebarVisuals => {
+                "Show playlist cover art, subtitles, and hover drag handles in the navigation panel."
             }
         }
     }

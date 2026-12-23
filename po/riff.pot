@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:08+0530\n"
+"POT-Creation-Date: 2026-12-26 13:33+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,7 +85,7 @@ msgstr ""
 #. translators: Header of the current track, on the queue page (when shown in the list).
 #. translators: This is a navigation panel entry to browse to saved playlists.
 #: src/app/components/labels.rs:32
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:80
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:81
 #: src/app/components/pages/shortcuts/shortcuts.blp:79
 #: src/app/components/shell/playback/playback_widget.blp:97
 msgid "Now Playing"
@@ -216,6 +216,7 @@ msgstr ""
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
 #: src/app/components/labels.rs:104 src/app/components/labels.rs:213
+#: src/app/components/shell/navigation_panel/model.rs:354
 msgid "Album"
 msgstr ""
 
@@ -330,12 +331,14 @@ msgstr ""
 
 #. translators: An artist in the back/forward history menu, while their name is loading.
 #: src/app/components/labels.rs:215
+#: src/app/components/shell/navigation_panel/model.rs:355
 msgid "Artist"
 msgstr ""
 
 #. translators: A playlist in the back/forward history menu, while its name is loading.
 #: src/app/components/labels.rs:217
 #: src/app/components/pages/details_playlist/model.rs:149
+#: src/app/components/shell/navigation_panel/model.rs:353
 msgid "Playlist"
 msgstr ""
 
@@ -402,6 +405,7 @@ msgstr ""
 
 #. Translators: A tab on the Now Playing page, which shows only the current track, without the other tabs' content.
 #: src/app/components/pages/now_playing/now_playing.blp:136
+#: src/app/components/shell/navigation_panel/model.rs:356
 msgid "Track"
 msgstr ""
 
@@ -486,7 +490,7 @@ msgstr ""
 #. translators: This is a navigation panel entry to browse to saved tracks.
 #. Translators: This refers to a number of tracks
 #: src/app/components/pages/search/search.rs:385
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:79
 #: src/app/components/pages/details_album/release_details.blp:56
 #: src/app/components/pages/shortcuts/shortcuts.blp:99
 msgid "Tracks"
@@ -495,7 +499,7 @@ msgstr ""
 #. translators: This is a navigation panel entry to browse to followed artists.
 #: src/app/components/pages/search/search.rs:421
 #: src/app/components/shell/navigation/factory.rs:88
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:84
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:85
 #: src/app/components/pages/shortcuts/shortcuts.blp:84
 msgid "Artists"
 msgstr ""
@@ -503,7 +507,7 @@ msgstr ""
 #. translators: This is a navigation panel entry to browse to saved albums.
 #: src/app/components/pages/search/search.rs:431
 #: src/app/components/shell/navigation/factory.rs:61
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:76
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:77
 #: src/app/models/card_enums.rs:173
 #: src/app/components/pages/shortcuts/shortcuts.blp:89
 msgid "Albums"
@@ -512,7 +516,7 @@ msgstr ""
 #. translators: This is a navigation panel entry that marks that the entries below are playlists.
 #: src/app/components/pages/search/search.rs:441
 #: src/app/components/shell/navigation/factory.rs:77
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:82
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:83
 #: src/app/components/pages/shortcuts/shortcuts.blp:94
 msgid "Playlists"
 msgstr ""
@@ -617,41 +621,42 @@ msgstr ""
 msgid "Connect to a Device"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:52
+#: src/app/components/shell/navigation_panel/model.rs:56
+#: src/app/components/shell/navigation_panel/model.rs:508
 msgid "Unnamed Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:305
+#: src/app/components/shell/navigation_panel/model.rs:309
 msgid "Pinned Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:306
+#: src/app/components/shell/navigation_panel/model.rs:310
 msgid "Pinned Album"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:307
+#: src/app/components/shell/navigation_panel/model.rs:311
 msgid "Pinned Artist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:308
+#: src/app/components/shell/navigation_panel/model.rs:312
 msgid "Pinned Track"
 msgstr ""
 
 #. Translators: title of the dialog that creates a new playlist
-#: src/app/components/shell/navigation_panel/navigation_panel.rs:326
+#: src/app/components/shell/navigation_panel/navigation_panel.rs:330
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:7
 msgid "New Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:130
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:131
 msgid "All Playlists"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:139
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:140
 msgid "Pinned"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:148
+#: src/app/components/shell/navigation_panel/navigation_panel_item.rs:149
 msgid "Library"
 msgstr ""
 

@@ -193,6 +193,10 @@
       <default>false</default>
       <summary>Enable custom playlist ordering in the sidebar</summary>
     </key>
+    <key name="feature-sidebar-visuals" type="b">
+      <default>false</default>
+      <summary>Show playlist cover art, subtitles, and hover drag handles in the sidebar</summary>
+    </key>
     <key name="pinned-objects-by-user" type="s">
       <default>'{}'</default>
       <summary>JSON map of Spotify user ID to pinned objects (playlists, albums, artists, tracks)</summary>

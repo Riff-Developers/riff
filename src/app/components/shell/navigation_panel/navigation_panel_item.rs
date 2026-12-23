@@ -18,6 +18,7 @@ const TRACK: &str = "track";
 pub const SAVED_PLAYLISTS_SECTION: &str = "saved_playlists_section";
 pub const PINNED_SECTION: &str = "pinned_section";
 pub const LIBRARY_SECTION: &str = "library_section";
+pub const SKELETON_ITEM: &str = "sidebar_skeleton";
 
 #[derive(Debug)]
 pub enum NavigationPanelDestination {
@@ -150,6 +151,16 @@ impl NavigationPanelItem {
             .build()
     }
 
+    pub fn skeleton_row() -> Self {
+        glib::Object::builder()
+            .property("id", SKELETON_ITEM)
+            .property("data", String::new())
+            .property("title", String::new())
+            .property("navigatable", false)
+            .property("skeleton", true)
+            .build()
+    }
+
     pub fn destination(&self) -> Option<NavigationPanelDestination> {
         let navigatable = self.property::<bool>("navigatable");
         if navigatable {
@@ -198,6 +209,14 @@ mod imp {
         pub navigatable: Cell<bool>,
         #[property(get, set)]
         pub reorderable: Cell<bool>,
+        #[property(get, set)]
+        pub image: RefCell<Option<String>>,
+        #[property(get, set)]
+        pub subtitle: RefCell<String>,
+        #[property(get, set)]
+        pub media_row: Cell<bool>,
+        #[property(get, set)]
+        pub skeleton: Cell<bool>,
     }
 
     #[glib::object_subclass]

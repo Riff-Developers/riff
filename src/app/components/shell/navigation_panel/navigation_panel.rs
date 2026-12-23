@@ -7,7 +7,7 @@ use std::rc::Rc;
 use super::{
     context_menu::build_context_menu, navigation_panel_row::NavigationPanelRow,
     NavigationPanelDestination, NavigationPanelItem, NavigationPanelModel, LIBRARY_SECTION,
-    PINNED_SECTION, SAVED_PLAYLISTS_SECTION,
+    PINNED_SECTION, SAVED_PLAYLISTS_SECTION, SKELETON_ITEM,
 };
 use crate::app::components::utils::set_css_class;
 use crate::app::components::{PlaybackIndicator, PlaylistDialog};
@@ -63,6 +63,7 @@ impl NavigationPanel {
                             PINNED_SECTION | LIBRARY_SECTION => {
                                 Self::make_section_label(item, None)
                             }
+                            SKELETON_ITEM => NavigationPanelRow::new(item.clone()).upcast(),
                             _ => unimplemented!(),
                         }
                     }
@@ -196,6 +197,9 @@ impl NavigationPanel {
     ) -> gtk::Widget {
         let row = NavigationPanelRow::new(item.clone());
         row.set_selectable(false);
+        if let Some(model) = model {
+            row.load_cover(model.api());
+        }
 
         if item.reorderable() {
             if let Some(model) = model {
@@ -238,15 +242,19 @@ impl NavigationPanel {
             #[strong]
             drag_hotspot,
             move |source, _| {
+                row.add_css_class("dragging");
                 let paintable = gtk::WidgetPaintable::new(Some(&row));
                 let (hx, hy) = drag_hotspot.get();
                 source.set_icon(Some(&paintable), hx, hy);
             }
         ));
         drag_source.connect_drag_end(clone!(
+            #[weak]
+            row,
             #[strong]
             active_drag_id,
             move |_, _, _| {
+                row.remove_css_class("dragging");
                 active_drag_id.borrow_mut().take();
             }
         ));
@@ -400,9 +408,10 @@ impl EventListener for NavigationPanel {
             self.model.prune_stale_layout();
         }
         if event.library_changed(LibraryFields::PLAYLISTS | LibraryFields::PINS)
-            || event
-                .settings()
-                .is_some_and(|s| s.changed.contains(Setting::FeatureSidebarOrder))
+            || event.settings().is_some_and(|s| {
+                s.changed.contains(Setting::FeatureSidebarOrder)
+                    || s.changed.contains(Setting::FeatureSidebarVisuals)
+            })
             || matches!(event, AppEvent::SidebarLayoutUpdated)
         {
             self.update_playlists_in_navigation_panel();

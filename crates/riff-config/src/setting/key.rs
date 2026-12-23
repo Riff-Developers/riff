@@ -85,6 +85,7 @@ settings! {
 
     FeaturePinnedObjects = "feature-pinned-objects",
     FeatureSidebarOrder = "feature-sidebar-order",
+    FeatureSidebarVisuals = "feature-sidebar-visuals",
 
     QueueSidePanel = "queue-side-panel",
     CardLayout = "card-layout",
