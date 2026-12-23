@@ -16,6 +16,7 @@ use crate::app::state::{playback_actions, PlayContext, Route};
 use crate::app::state::{ItemId, LibraryAction, NavigationAction, Pin};
 use crate::app::{AppAction, AppModel, Dispatcher, SongsSource};
 use riff_config::feature_flag::{is_enabled, FeatureFlag};
+use riff_config::sidebar_layout;
 use riff_core::library;
 
 pub struct NavigationPanelModel {
@@ -79,6 +80,30 @@ impl NavigationPanelModel {
             return false;
         };
         state.library.is_playlist_owned_by(id, user)
+    }
+
+    fn logged_user_id(&self) -> Option<String> {
+        self.app_model.get_state().session.user.clone()
+    }
+
+    pub(super) fn prune_stale_layout(&self) {
+        if !is_enabled(FeatureFlag::SidebarOrder) {
+            return;
+        }
+        let state = self.app_model.get_state();
+        if !state.library.playlists_loaded() {
+            return;
+        }
+        let Some(user_id) = state.session.user.as_deref() else {
+            return;
+        };
+        let saved_ids: Vec<String> = state
+            .library
+            .playlists()
+            .iter()
+            .map(|p| p.rri.id.clone())
+            .collect();
+        let _ = sidebar_layout::prune_order(user_id, &saved_ids);
     }
 
     pub(super) fn unfollow_playlist(&self, id: String) {
@@ -297,24 +322,136 @@ impl NavigationPanelModel {
         })
     }
 
+    fn ordered_playlist_items(
+        &self,
+        playlists: Vec<NavigationPanelDestination>,
+    ) -> Vec<NavigationPanelItem> {
+        let order_enabled = is_enabled(FeatureFlag::SidebarOrder);
+        let ordered = if order_enabled {
+            if let Some(user_id) = self.logged_user_id() {
+                let order = sidebar_layout::get_playlist_order(&user_id);
+                sidebar_layout::apply_order(playlists, &order, |dest| match dest {
+                    NavigationPanelDestination::Playlist(summary) => summary.id.as_str(),
+                    _ => "",
+                })
+            } else {
+                playlists
+            }
+        } else {
+            playlists
+        };
+
+        ordered
+            .into_iter()
+            .map(|dest| {
+                let item = NavigationPanelItem::from_destination(dest);
+                if order_enabled {
+                    item.set_reorderable(true);
+                }
+                item
+            })
+            .collect()
+    }
+
+    fn visible_unpinned_playlist_ids(&self) -> Vec<String> {
+        let state = self.app_model.get_state();
+        let library = &state.library;
+        let ids: Vec<String> = if is_enabled(FeatureFlag::PinnedObjects) {
+            library
+                .unpinned_playlists()
+                .map(|p| p.rri.id.clone())
+                .collect()
+        } else {
+            library
+                .playlists()
+                .iter()
+                .map(|p| p.rri.id.clone())
+                .collect()
+        };
+        if is_enabled(FeatureFlag::SidebarOrder) {
+            if let Some(user_id) = state.session.user.as_deref() {
+                let order = sidebar_layout::get_playlist_order(user_id);
+                return sidebar_layout::apply_order(ids, &order, String::as_str);
+            }
+        }
+        ids
+    }
+
+    pub(super) fn is_playlist_reorderable(&self, id: &str) -> bool {
+        is_enabled(FeatureFlag::SidebarOrder)
+            && self.visible_unpinned_playlist_ids().iter().any(|x| x == id)
+    }
+
+    pub(super) fn can_move_playlist(&self, id: &str, delta: isize) -> bool {
+        if !is_enabled(FeatureFlag::SidebarOrder) {
+            return false;
+        }
+        let ids = self.visible_unpinned_playlist_ids();
+        let Some(idx) = ids.iter().position(|x| x == id) else {
+            return false;
+        };
+        let target = idx as isize + delta;
+        target >= 0 && target < ids.len() as isize
+    }
+
+    pub(super) fn move_playlist(
+        &self,
+        dragged_id: &str,
+        target_id: &str,
+        insert_after: bool,
+    ) -> bool {
+        if !is_enabled(FeatureFlag::SidebarOrder) || dragged_id == target_id {
+            return false;
+        }
+        let Some(user_id) = self.logged_user_id() else {
+            return false;
+        };
+        let visible = self.visible_unpinned_playlist_ids();
+        if sidebar_layout::move_playlist(&user_id, dragged_id, target_id, insert_after, &visible) {
+            self.dispatcher.dispatch(AppAction::SidebarLayoutUpdated);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(super) fn move_playlist_step(&self, id: &str, delta: isize) -> bool {
+        if !is_enabled(FeatureFlag::SidebarOrder) {
+            return false;
+        }
+        let Some(user_id) = self.logged_user_id() else {
+            return false;
+        };
+        let visible = self.visible_unpinned_playlist_ids();
+        if sidebar_layout::move_playlist_step(&user_id, id, delta, &visible) {
+            self.dispatcher.dispatch(AppAction::SidebarLayoutUpdated);
+            true
+        } else {
+            false
+        }
+    }
+
     /// Build the pinned rows (with their section header) and the playlist rows.
     fn build_navigation_panel_items(&self) -> (Vec<NavigationPanelItem>, Vec<NavigationPanelItem>) {
         let state = self.app_model.get_state();
         let library = &state.library;
         if !is_enabled(FeatureFlag::PinnedObjects) {
-            let playlists = library.playlists().iter();
-            return (vec![], playlists.map(Self::to_item).collect());
+            let playlists = library
+                .playlists()
+                .iter()
+                .map(Self::map_to_destination)
+                .collect();
+            return (vec![], self.ordered_playlist_items(playlists));
         }
         let mut pinned = vec![];
         if !library.pins().is_empty() {
             pinned.push(NavigationPanelItem::pinned_section());
             pinned.extend(library.pins().iter().map(|pin| self.to_pinned_item(pin)));
         }
-        let playlists = library.unpinned_playlists().map(Self::to_item).collect();
-        (pinned, playlists)
-    }
-
-    fn to_item(playlist: &Playlist) -> NavigationPanelItem {
-        NavigationPanelItem::from_destination(Self::map_to_destination(playlist))
+        let playlists = library
+            .unpinned_playlists()
+            .map(Self::map_to_destination)
+            .collect();
+        (pinned, self.ordered_playlist_items(playlists))
     }
 }

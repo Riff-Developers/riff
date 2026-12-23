@@ -84,6 +84,7 @@ settings! {
     EqBand9 = "eq-band-9" (player),
 
     FeaturePinnedObjects = "feature-pinned-objects",
+    FeatureSidebarOrder = "feature-sidebar-order",
 
     QueueSidePanel = "queue-side-panel",
     CardLayout = "card-layout",

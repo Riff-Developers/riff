@@ -189,6 +189,10 @@
       <default>false</default>
       <summary>Show the queue in the utility panel at the window's end, instead of the bottom sheet</summary>
     </key>
+    <key name="feature-sidebar-order" type="b">
+      <default>false</default>
+      <summary>Enable custom playlist ordering in the sidebar</summary>
+    </key>
     <key name="pinned-objects-by-user" type="s">
       <default>'{}'</default>
       <summary>JSON map of Spotify user ID to pinned objects (playlists, albums, artists, tracks)</summary>
