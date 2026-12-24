@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>dev.diegovsky.Riff</id>
-  <url type="homepage">https://github.com/Diegovsky/riff</url>
-  <url type="bugtracker">https://github.com/Diegovsky/riff/issues</url>
-  <url type="vcs-browser">https://github.com/Diegovsky/riff/</url>
+    
+  <url type="homepage">https://github.com/Riff-Developers/riff</url>
+  <url type="translate">https://hosted.weblate.org/projects/riff/</url>
+  <url type="contribute">https://github.com/Riff-Developers/riff/blob/development/CONTRIBUTING.md</url>
+  <url type="bugtracker">https://github.com/Riff-Developers/riff/issues</url>
+  <url type="vcs-browser">https://github.com/Riff-Developers/riff</url>
 
   <name>Riff</name>
   <developer id="diegovsky@fosstodon.org">
