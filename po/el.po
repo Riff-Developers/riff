@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Riff\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 14:03-0800\n"
-"PO-Revision-Date: 2026-12-22 16:51+0000\n"
+"PO-Revision-Date: 2026-12-24 21:51+0000\n"
 "Last-Translator: yiannis ioannides <git@yioannides.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/riff/riff/el/>\n"
 "Language: el\n"
@@ -393,7 +393,7 @@ msgstr "Τραγούδι"
 #: src/app/components/pages/settings/lyrics_settings.blp:7
 #: src/app/components/shell/utility_panel/utility_panel.blp:72
 msgid "Lyrics"
-msgstr "Στοίχοι"
+msgstr "Στίχοι"
 
 #. Translators: A tab on the Now Playing page.
 #. Translators: Tooltip of the playback bar button that shows or hides the queue.
@@ -680,8 +680,6 @@ msgstr "Απενεργοποίηση ανακατέματος"
 #. Translators: Tooltip of the shuffle button while shuffle is off; clicking it turns shuffle on.
 #: src/app/components/shell/playback/playback_controls.rs:88
 #: src/app/components/shell/playback/playback_controls.blp:16
-#, fuzzy
-#| msgid "Shuffle"
 msgid "Shuffle On"
 msgstr "Ανακάτεμα"
 
@@ -775,8 +773,8 @@ msgid ""
 "Riff doesn’t support PipeWire {}. Soloist needs PipeWire {} or later to play "
 "audio."
 msgstr ""
-"Το Riff δεν υποστηρίζει Pipewire {}. Το Soloist χρειάζεται Pipewire {} ή πιο "
-"καινούργιο για να αναπαράγει ήχο."
+"Το Riff δεν υποστηρίζει Pipewire {}. Το Soloist χρειάζεται Pipewire {} ή "
+"νεότερη για να αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:140
 #: src/app/components/shell/window/mod.rs:164
@@ -789,7 +787,7 @@ msgid ""
 "play audio."
 msgstr ""
 "Το Riff δεν μπόρεσε να συνδεθεί με το Pipewire. Το Soloist χρειάζεται "
-"Pipewire {} ή πιο καινούργιο για να αναπαράγει ήχο."
+"Pipewire {} ή νεότερη για να αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:149
 msgid "No Audio Output Available"
@@ -810,7 +808,7 @@ msgid ""
 "play audio."
 msgstr ""
 "Το Riff δεν υποστηρίζει Pipewire {}. Το Librespot χρειάζεται Pipewire {} ή "
-"πιο καινούργιο για να αναπαράγει ήχο."
+"νεότερη για να αναπαράγει ήχο."
 
 #: src/app/components/shell/window/mod.rs:167
 msgid ""
@@ -818,7 +816,7 @@ msgid ""
 "play audio."
 msgstr ""
 "Το Riff δεν μπόρεσε να συνδεθεί με το Pipewire. Το Librespot χρειάζεται "
-"Pipewire {} ή πιο καινούργιο για να αναπαράγει ήχο."
+"Pipewire {} ή νεότερη για να αναπαράγει ήχο."
 
 #: src/app/components/widgets/details_page/header.rs:390
 #: src/app/components/widgets/details_page/header.blp:166
@@ -1098,86 +1096,91 @@ msgid ""
 "Soloist is Spotify’s official player for Linux, and the recommended choice "
 "for Riff. Riff will download and manage Soloist for you."
 msgstr ""
+"Το Soloist είναι ο επίσημος πελάτης του Spotify για τα Linux και η "
+"προτεινόμενη επιλογή για το Riff. Το Riff θα λάβει και θα διαχειριστεί το "
+"Soloist για εσάς."
 
 #: src/app/components/pages/login/login.rs:667
-#, fuzzy
-#| msgid "Log in with your Spotify Account"
 msgid "Works with any Spotify Premium account"
-msgstr "Συνδεθείτε με λογαριασμό Spotify"
+msgstr "Λειτουργεί με οποιοδήποτε λογαριασμό Spotify Premium"
 
 #: src/app/components/pages/login/login.rs:668
 msgid "Lossless audio, up to 24-bit/44.1 kHz"
-msgstr ""
+msgstr "Lossless audio, εως και 24-bit/44.1 kHz"
 
 #: src/app/components/pages/login/login.rs:669
 #: src/app/components/pages/login/login.rs:682
 msgid "Supports PipeWire {} or later"
-msgstr ""
+msgstr "Υποστηρίζει Pipewire {} ή νεότερη"
 
 #: src/app/components/pages/login/login.rs:670
 msgid "Some settings can only be changed in the official app"
-msgstr ""
+msgstr "Κάποιες ρυθμίσεις μπορούν να διαμορφοθούν μόνο στην επίσημη εφαρμογή"
 
 #: src/app/components/pages/login/login.rs:676
 msgid ""
 "Librespot is an open-source Spotify player made by the community, and the "
 "legacy choice for Riff."
 msgstr ""
+"Το Librespot είναι ένας κοινοτικός πελάτης ανοιχτού κώδικα του Spotify και η "
+"παλαιότερη επιλογή για το Riff."
 
 #: src/app/components/pages/login/login.rs:679
 msgid "Unsupported on most Spotify accounts"
-msgstr ""
+msgstr "Μη υποστηριζόμενο από τους περισσότερους λογαριασμούς Spotify"
 
 #: src/app/components/pages/login/login.rs:680
 msgid "No lossless audio"
-msgstr ""
+msgstr "Χωρίς lossless audio"
 
 #: src/app/components/pages/login/login.rs:681
 msgid "Requires no additional binary or setup"
-msgstr ""
+msgstr "Δεν απαιτεί περαιτέρω προγράμματα ή ρυθμίσεις"
 
 #: src/app/components/pages/login/login.rs:687
 msgid "Spotify via {}"
-msgstr ""
+msgstr "Spotify μέσω {}"
 
 #. Translators: Shown while the player is downloaded. Soloist is
 #. its name and isn't translated.
 #: src/app/components/pages/login/login.rs:707
 msgid "Downloading Soloist"
-msgstr ""
+msgstr "Λήψη του Soloist"
 
 #. Translators: Shown while a newer player is downloaded for one
 #. that stopped working. Soloist is its name and isn't translated.
 #: src/app/components/pages/login/login.rs:717
 msgid "Updating Soloist"
-msgstr ""
+msgstr "Ανανέωση του Soloist"
 
 #. Translators: Shown while the player waits to be picked as a
 #. device in another app, which signs it in.
 #: src/app/components/pages/login/login.rs:731
 msgid "Setup Soloist"
-msgstr ""
+msgstr "Ρύθμιση του Soloist"
 
 #: src/app/components/pages/login/login.rs:735
 msgid ""
 "In the official app on your phone or computer, choose “{}” as the device to "
 "play on"
 msgstr ""
+"Στην επίσημη εφαρμογή στο κινητό ή υπολογιστή σας, επιλέξτε \"{}\" ως "
+"συσκευή αναπαραγωγής"
 
 #. Translators: Soloist is the player's name and isn't translated
 #: src/app/components/pages/login/login.rs:742
 msgid "Soloist Isn’t Available"
-msgstr ""
+msgstr "Το Soloist δεν είναι διαθέσιμο"
 
 #. Translators: Soloist is the player's name and isn't translated
 #: src/app/components/pages/login/login.rs:754
 msgid "Soloist couldn’t be downloaded or set up on this computer."
-msgstr ""
+msgstr "To Soloist δεν μπόρεσε να ληφθεί ή ρυθμιστεί σε αυτόν τον υπολογιστή."
 
 #. Translators: Soloist is the player's name and isn't translated
 #: src/app/components/pages/login/login.rs:759
 msgid "Soloist needs an update. Downloading it now…"
-msgstr ""
+msgstr "Το Soloist χρειάζεται ανανέωση. Λήψη τώρα…"
 
 #. Translators: Button label. Selects all visible songs.
 #. translators: Button label. Selects all visible songs.
@@ -1286,19 +1289,17 @@ msgstr "16k"
 #. Translators: Title for the preference of how large lyrics are
 #: src/app/components/pages/settings/lyrics_settings.blp:12
 msgid "Text Size"
-msgstr ""
+msgstr "Μέγεθος κειμένου"
 
 #. Translators: Title for the preference of how much space is between lines of lyrics
 #: src/app/components/pages/settings/lyrics_settings.blp:40
 msgid "Line Spacing"
-msgstr ""
+msgstr "Διάταξη κειμένου"
 
 #. Translators: Title for the preference to center lyrics
 #: src/app/components/pages/settings/lyrics_settings.blp:68
-#, fuzzy
-#| msgid "Center"
 msgid "Center Lyrics"
-msgstr "Κέντρο"
+msgstr "Στοίχηση στίχων"
 
 #: src/app/components/pages/settings/pan.blp:5
 msgid "Stereo Pan"
@@ -1353,14 +1354,12 @@ msgstr "+100"
 #. Translators: Header for a group of preference items regarding the application's behavior
 #: src/app/components/pages/settings/settings.blp:11
 msgid "Behavior"
-msgstr ""
+msgstr "Συμπεριφορά"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:16
-#, fuzzy
-#| msgid "Close Window Behavior"
 msgid "Close Window"
-msgstr "Συμπεριφορά κλείσιμου παραθύρου"
+msgstr "Κλείσιμο παραθύρου"
 
 #. Translators: Description for the close window behavior preference
 #: src/app/components/pages/settings/settings.blp:20
@@ -1395,7 +1394,7 @@ msgstr "Αυτόματη παράλειψη τραγουδιών ενήλικο�
 #. Translators: Header for a group of preference items regarding the application's appearance
 #: src/app/components/pages/settings/settings.blp:54
 msgid "Appearance"
-msgstr ""
+msgstr "Εμφάνιση"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:59
@@ -1427,122 +1426,118 @@ msgstr "Προβολή ουράς σε στήλη στην άκρη του πα�
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:82
 msgid "Transparent Now Playing Controls"
-msgstr ""
+msgstr "Διαφανής πίνακας ελέγχου του Τώρα παίζει"
 
 #. Translators: Title for the show album year toggle in preferences
 #: src/app/components/pages/settings/settings.blp:88
 msgid "Show Album Year"
-msgstr ""
+msgstr "Εμφάνιση χρονιάς δίσκου"
 
 #. Translators: Description for the show album year toggle
 #: src/app/components/pages/settings/settings.blp:92
 msgid "Show the year when viewing an album"
-msgstr ""
+msgstr "Εμφάνιση της χρονιάς κατά την προβολή δίσκου"
 
 #. Translators: Header for a group of preference items regarding the background of the Now Playing page
 #: src/app/components/pages/settings/settings.blp:99
-#, fuzzy
-#| msgid "Run in Background"
 msgid "Now Playing Background"
-msgstr "Λειτουργία στο παρασκήνιο"
+msgstr "Φόντο του Τώρα παίζει"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:104
 msgid "Style"
-msgstr ""
+msgstr "Στυλ"
 
 #. Translators: A kind of background for the Now Playing page: no colors
 #: src/app/components/pages/settings/settings.blp:108
 msgctxt "now playing background style"
 msgid "None"
-msgstr ""
+msgstr "Χωρίς"
 
 #. Translators: A kind of background for the Now Playing page: the album's colors, still
 #: src/app/components/pages/settings/settings.blp:110
 msgid "Static Gradient"
-msgstr ""
+msgstr "Στατική διαβάθμιση"
 
 #. Translators: A kind of background for the Now Playing page: the album's colors, moving
 #: src/app/components/pages/settings/settings.blp:112
 msgid "Animated"
-msgstr ""
+msgstr "Κινούμενο"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:120
 msgid "Opacity"
-msgstr ""
+msgstr "Αδιαφάνεια"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:134
 msgid "Brightness Filter"
-msgstr ""
+msgstr "Φίλτρο φωτεινότητας"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:149
 msgid "Texture"
-msgstr ""
+msgstr "Υφή"
 
 #. Translators: Title for a row in preferences that opens the settings of the now playing background's colors
 #: src/app/components/pages/settings/settings.blp:155
 msgid "Color Controls"
-msgstr ""
+msgstr "Έλεγχος χρώματος"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:160
 msgid "Colors"
-msgstr ""
+msgstr "Χρώματα"
 
 #. Translators: Description for the preference of how many album colors the now playing background uses
 #: src/app/components/pages/settings/settings.blp:164
 msgid "How many colors to take from the album cover"
-msgstr ""
+msgstr "Αριθμός χρωμάτων αναφοράς από την εικόνα δίσκου"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:177
 msgid "Density"
-msgstr ""
+msgstr "Πυκνότητα"
 
 #. Translators: Description for the density preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:181
 msgid "How full the background looks"
-msgstr ""
+msgstr "Πυκνότητα του φόντου"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:194
 msgid "Color Change Speed"
-msgstr ""
+msgstr "Ταχύτητα εναλλαγής χρωμάτων"
 
 #. Translators: Description for a speed preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:198
 msgid "How often the colors change"
-msgstr ""
+msgstr "Διαμόρφωση της συχνότητας εναλλαγής χρωμάτων"
 
 #. Translators: Title for a row in preferences that opens the settings of how the now playing background moves
 #: src/app/components/pages/settings/settings.blp:213
 msgid "Movement"
-msgstr ""
+msgstr "Κίνηση"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:218
 msgid "Type"
-msgstr ""
+msgstr "Τύπος"
 
 #. Translators: A way the now playing background moves: it stays still
 #: src/app/components/pages/settings/settings.blp:222
 msgctxt "now playing background movement"
 msgid "None"
-msgstr ""
+msgstr "Χωρίς"
 
 #. Translators: A way the now playing background moves: along a slow path that never repeats
 #: src/app/components/pages/settings/settings.blp:224
 msgctxt "now playing background movement"
 msgid "Random"
-msgstr ""
+msgstr "Τυχαία"
 
 #. Translators: A way the now playing background moves: steadily in one direction
 #: src/app/components/pages/settings/settings.blp:226
-#, fuzzy
-#| msgid "Linear"
 msgctxt "now playing background movement"
 msgid "Linear"
 msgstr "Γραμμικό"
@@ -1551,38 +1546,36 @@ msgstr "Γραμμικό"
 #: src/app/components/pages/settings/settings.blp:228
 msgctxt "now playing background movement"
 msgid "Sway"
-msgstr ""
+msgstr "Ταλάντευση"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:236
 msgid "Direction"
-msgstr ""
+msgstr "Φορά"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:251
 msgid "Movement Speed"
-msgstr ""
+msgstr "Ταχύτητα κίνησης"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:266
 msgid "Zoom"
-msgstr ""
+msgstr "Μεγέθυνση"
 
 #. Translators: Description for a preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:270
 msgid "Gently zoom the background in and out"
-msgstr ""
+msgstr "Απαλή μεγέθυνση του φόντου μπρος και πίσω"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:276
 msgctxt "now playing background zoom"
 msgid "Speed"
-msgstr ""
+msgstr "Ταχύτητα"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:290
-#, fuzzy
-#| msgid "Pause"
 msgctxt "now playing background zoom"
 msgid "Pause"
 msgstr "Παύση"
@@ -1591,61 +1584,61 @@ msgstr "Παύση"
 #: src/app/components/pages/settings/settings.blp:304
 msgctxt "now playing background zoom"
 msgid "Amount"
-msgstr ""
+msgstr "Ποσότητα"
 
 #. Translators: Description for how far the now playing background zooms
 #: src/app/components/pages/settings/settings.blp:308
 msgid "How far it zooms in and out"
-msgstr ""
+msgstr "Βάθος μεγέθυνσης μπρος και πίσω"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:323
 msgid "Fade"
-msgstr ""
+msgstr "Ξεθώριασμα"
 
 #. Translators: Description for a preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:327
 msgid "Slowly fade parts of the background in and out"
-msgstr ""
+msgstr "Ήπιο ξεθώριασμα σημείων του φόντου μέσα και έξω"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:333
 msgctxt "now playing background fade"
 msgid "Fade In"
-msgstr ""
+msgstr "Ξεθώριασμα εντός"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:347
 msgctxt "now playing background fade"
 msgid "Shown For"
-msgstr ""
+msgstr "Εμφάνιση για"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:361
 msgctxt "now playing background fade"
 msgid "Fade Out"
-msgstr ""
+msgstr "Ξεθώριασμα εκτός"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:375
 msgctxt "now playing background fade"
 msgid "Hidden For"
-msgstr ""
+msgstr "Απόκρυψη για"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:390
 msgid "Frame Rate"
-msgstr ""
+msgstr "Ρυθμός ανανέωσης καρέ"
 
 #. Translators: A frame rate: frames per second
 #: src/app/components/pages/settings/settings.blp:394
 msgid "30 FPS"
-msgstr ""
+msgstr "30 FPS"
 
 #. Translators: A frame rate: frames per second
 #: src/app/components/pages/settings/settings.blp:396
 msgid "60 FPS"
-msgstr ""
+msgstr "60 FPS"
 
 #. Translators: Header for a group of preference items regarding audio
 #: src/app/components/pages/settings/settings.blp:408
@@ -1895,16 +1888,16 @@ msgstr "Συντομεύσεις πλήκτρολογίου"
 #. Translators: Heading above the device music is playing on.
 #: src/app/components/shell/device_selector/device_selector.blp:32
 msgid "Listening On"
-msgstr ""
+msgstr "Ακρόαση σε"
 
 #. Translators: Heading above the devices music can be moved to.
 #: src/app/components/shell/device_selector/device_selector.blp:93
 msgid "Select Another Device"
-msgstr ""
+msgstr "Επιλέξτε άλλη συσκευή"
 
 #: src/app/components/shell/device_selector/device_selector.blp:115
 msgid "No other devices found"
-msgstr ""
+msgstr "Δεν βρέθηκαν άλλες συσκευές"
 
 #. Translators: Tooltip for the header bar button that navigates forward.
 #: src/app/components/shell/headerbar/headerbar.blp:77
@@ -1992,27 +1985,27 @@ msgstr "Αφαίρεση"
 #. Translators: Shown in place of lyrics when none were found for the track.
 #: src/app/components/widgets/lyrics_view/lyrics_view.blp:12
 msgid "No Lyrics Available"
-msgstr ""
+msgstr "Μη διαθέσιμοι στίχοι"
 
 #. Translators: Shown in place of lyrics for a track without vocals.
 #: src/app/components/widgets/lyrics_view/lyrics_view.blp:22
 msgid "No Lyrics"
-msgstr ""
+msgstr "Δίχως στίχους"
 
 #. Translators: Shown under "No Lyrics", explaining that the track has no vocals.
 #: src/app/components/widgets/lyrics_view/lyrics_view.blp:24
 msgid "This track is instrumental"
-msgstr ""
+msgstr "Αυτό το τραγούδι είναι ορχηστρικό"
 
 #. Translators: Shown in place of lyrics when they could not be fetched.
 #: src/app/components/widgets/lyrics_view/lyrics_view.blp:34
 msgid "Couldn’t Load Lyrics"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η φόρτωση στίχων"
 
 #. Translators: Button over the lyrics, shown after scrolling away from the line being sung. It scrolls back to that line.
 #: src/app/components/widgets/lyrics_view/lyrics_view.blp:68
 msgid "Sync"
-msgstr ""
+msgstr "Συγχρονισμός"
 
 #: src/window.blp:297
 msgid "Report Issue"
@@ -2072,19 +2065,19 @@ msgstr "Εικόνες"
 #. translators: Shown when a playback control can't reach the account's other devices.
 #: src/app/state/app_state.rs:197
 msgid "Not connected to your other devices"
-msgstr ""
+msgstr "Μη συνδεδεμένο με άλλες συσκευές"
 
 #. translators: Shown when the device playing didn't respond to a playback control.
 #: src/app/state/app_state.rs:199
 msgid "The device didn't respond"
-msgstr ""
+msgstr "Η συσκευή δεν ανταποκρίθηκε"
 
 #. translators: Shown when the device playing turned down a playback control, e.g. skipping where it can't.
 #: src/app/state/app_state.rs:201
 msgid "The device can't do that right now"
-msgstr ""
+msgstr "Η συσκευή δεν ανταποκρίνεται αυτή την στιγμή"
 
 #. translators: Shown when playback can't move to this app yet, as other devices can't see it.
 #: src/app/state/app_state.rs:203
 msgid "This device isn't ready to play yet"
-msgstr ""
+msgstr "Αυτή η συσκευή δεν είναι έτοιμη για αναπαραγωγή ήχου"
