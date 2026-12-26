@@ -196,6 +196,8 @@ mod imp {
         pub title: RefCell<String>,
         #[property(get, set)]
         pub navigatable: Cell<bool>,
+        #[property(get, set)]
+        pub reorderable: Cell<bool>,
     }
 
     #[glib::object_subclass]

@@ -85,6 +85,12 @@ lazy_static! {
     // translators: This is part of a contextual menu attached to a playlist in the sidebar; this entry unfollows a playlist the user does not own.
     pub static ref UNFOLLOW_PLAYLIST: String = gettext("Unfollow Playlist");
 
+    // translators: This is part of a contextual menu attached to a playlist in the navigation panel; this entry moves the playlist one position up.
+    pub static ref MOVE_UP: String = gettext("Move Up");
+
+    // translators: This is part of a contextual menu attached to a playlist in the navigation panel; this entry moves the playlist one position down.
+    pub static ref MOVE_DOWN: String = gettext("Move Down");
+
     // translators: This is part of the menu of a playlist's page; this entry opens a dialog to edit the name, description, cover and visibility of a playlist owned by the user.
     pub static ref EDIT_PLAYLIST_DETAILS: String = gettext("Edit Details");
 

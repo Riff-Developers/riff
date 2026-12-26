@@ -134,6 +134,10 @@ impl Library {
         self.pins.retain_kind(PinKind::Playlist, saved)
     }
 
+    pub fn playlists_loaded(&self) -> bool {
+        self.playlists.is_some()
+    }
+
     pub fn playlists(&self) -> &[Playlist] {
         self.playlists.as_deref().unwrap_or_default()
     }

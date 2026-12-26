@@ -175,3 +175,17 @@ bottom-sheet.bottom-sheet--padded > sheet {
 .queue-page__selection-bar {
   padding-bottom: 11px;
 }
+
+.navigation-sidebar > row.drop-before {
+  background-image: linear-gradient(to bottom, @accent_bg_color, @accent_bg_color);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: top;
+}
+
+.navigation-sidebar > row.drop-after {
+  background-image: linear-gradient(to bottom, @accent_bg_color, @accent_bg_color);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: bottom;
+}

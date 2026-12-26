@@ -29,6 +29,7 @@ pub enum AppAction {
     ChangeSortOrder(String, SortOrder),
     PlaySong(String),
     PageLoaded(Route, PageFields),
+    SidebarLayoutUpdated,
 }
 
 impl AppAction {
@@ -81,6 +82,7 @@ pub enum AppEvent {
     NotificationShown(String),
     RestartRequiredShown,
     AudioUnsupportedShown(PipewireSupport),
+    SidebarLayoutUpdated,
 }
 
 macro_rules! impl_from_core_event {
@@ -226,6 +228,7 @@ pub fn ui_events(action: AppAction, started: &mut bool) -> Vec<AppEvent> {
         }
         AppAction::PlaySong(id) => vec![AppEvent::SongPlaybackRequested(id)],
         AppAction::PageLoaded(route, changed) => vec![PageLoaded { route, changed }.into()],
+        AppAction::SidebarLayoutUpdated => vec![AppEvent::SidebarLayoutUpdated],
     }
 }
 

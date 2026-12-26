@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:03-0800\n"
+"POT-Creation-Date: 2026-12-24 21:08+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -188,69 +188,79 @@ msgstr ""
 msgid "Unfollow Playlist"
 msgstr ""
 
-#. translators: This is part of the menu of a playlist's page; this entry opens a dialog to edit the name, description, cover and visibility of a playlist owned by the user.
+#. translators: This is part of a contextual menu attached to a playlist in the navigation panel; this entry moves the playlist one position up.
 #: src/app/components/labels.rs:89
+msgid "Move Up"
+msgstr ""
+
+#. translators: This is part of a contextual menu attached to a playlist in the navigation panel; this entry moves the playlist one position down.
+#: src/app/components/labels.rs:92
+msgid "Move Down"
+msgstr ""
+
+#. translators: This is part of the menu of a playlist's page; this entry opens a dialog to edit the name, description, cover and visibility of a playlist owned by the user.
+#: src/app/components/labels.rs:95
 msgid "Edit Details"
 msgstr ""
 
 #. translators: This is the caption shown in the header of a playlist's detail page when anyone can open the playlist.
-#: src/app/components/labels.rs:92
+#: src/app/components/labels.rs:98
 msgid "Public Playlist"
 msgstr ""
 
 #. translators: This is the caption shown in the header of a playlist's detail page when nobody but its owner can open the playlist.
-#: src/app/components/labels.rs:95
+#: src/app/components/labels.rs:101
 msgid "Private Playlist"
 msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:98 src/app/components/labels.rs:207
+#: src/app/components/labels.rs:104 src/app/components/labels.rs:213
 msgid "Album"
 msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a single.
-#: src/app/components/labels.rs:101
+#: src/app/components/labels.rs:107
 msgid "Single"
 msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is an EP (extended play).
-#: src/app/components/labels.rs:104
+#: src/app/components/labels.rs:110
 msgid "EP"
 msgstr ""
 
 #. translators: Shown in place of a card list when the selected filter (e.g. "EPs") matches nothing.
 #. Translators: Shown in place of a card list when the selected filter (e.g. "EPs") matches nothing.
-#: src/app/components/labels.rs:107
+#: src/app/components/labels.rs:113
 #: src/app/components/widgets/details_page/details_section.blp:39
 msgid "No items found for this filter"
 msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a compilation.
-#: src/app/components/labels.rs:110
+#: src/app/components/labels.rs:116
 msgid "Compilation"
 msgstr ""
 
 #. translators: Read out by screen readers for the brightness range of the now playing background's colors; the first {} is the darkest as a percentage, the second {} the lightest.
-#: src/app/components/labels.rs:115
+#: src/app/components/labels.rs:121
 #, rust-format
 msgid "{}% to {}%"
 msgstr ""
 
 #. translators: This notification is shown when a track was added to a playlist; {} is the name of the playlist.
-#: src/app/components/labels.rs:120
+#: src/app/components/labels.rs:126
 #, rust-format
 msgid "Added to {}"
 msgstr ""
 
 #. translators: This notification is shown when nothing was added to a playlist, as it already lists the tracks; {} is the name of the playlist.
-#: src/app/components/labels.rs:125
+#: src/app/components/labels.rs:131
 #, rust-format
 msgid "Already in {}"
 msgstr ""
 
 #. translators: This notification is shown when tracks were added to a playlist, except those it already lists; the first {} is the name of the playlist, the second {} is how many tracks were left out.
-#: src/app/components/labels.rs:131
+#: src/app/components/labels.rs:137
 #, rust-format
 msgid "Added to {}, skipping {} track already in it"
 msgid_plural "Added to {}, skipping {} tracks already in it"
@@ -258,18 +268,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: What screen readers call the waveform on the Now Playing page, which shows and changes how far the track has played.
-#: src/app/components/labels.rs:140
+#: src/app/components/labels.rs:146
 msgid "Position"
 msgstr ""
 
 #. translators: What screen readers say the waveform on the Now Playing page is at; the first {} is how far the track has played, the second {} its length, e.g. "1:23 of 3:45".
-#: src/app/components/labels.rs:145
+#: src/app/components/labels.rs:151
 #, rust-format
 msgid "{} of {}"
 msgstr ""
 
 #. translators: This shows up when in selection mode. This text should be as short as possible.
-#: src/app/components/labels.rs:150
+#: src/app/components/labels.rs:156
 #, rust-format
 msgid "{} track selected"
 msgid_plural "{} tracks selected"
@@ -277,7 +287,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing, the second its artist.
-#: src/app/components/labels.rs:172
+#: src/app/components/labels.rs:178
 #, rust-format
 msgid ""
 "<span size=\"small\" weight=\"light\">Now Playing</span> <b>{}</b> <span "
@@ -285,7 +295,7 @@ msgid ""
 msgstr ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue, while playback is paused. It's Pango markup: keep the tags, around the same words. The first {} is the title of the current track, the second its artist.
-#: src/app/components/labels.rs:178
+#: src/app/components/labels.rs:184
 #, rust-format
 msgid ""
 "<span size=\"small\" weight=\"light\">Current Track</span> <b>{}</b> <span "
@@ -293,7 +303,7 @@ msgid ""
 msgstr ""
 
 #. translators: Shown from time to time in the bar at the bottom of the window that opens the queue. It's Pango markup: keep the tags, around the same words. The first {} is the title of the track playing next, the second its artist.
-#: src/app/components/labels.rs:184
+#: src/app/components/labels.rs:190
 #, rust-format
 msgid ""
 "<span size=\"small\" weight=\"light\">Up Next</span> <b>{}</b> <span "
@@ -301,41 +311,41 @@ msgid ""
 msgstr ""
 
 #. translators: Header above the rest of the album, playlist or artist being played, on the queue page. {} is its name.
-#: src/app/components/labels.rs:190
+#: src/app/components/labels.rs:196
 #, rust-format
 msgid "Next from: {}"
 msgstr ""
 
 #. translators: This is part of a contextual menu attached to a single track; the full text is "More from <artist>".
-#: src/app/components/labels.rs:195
+#: src/app/components/labels.rs:201
 #, rust-format
 msgid "More from {}"
 msgstr ""
 
 #. translators: This is part of a larger label that reads "<Album> by <Artist>"
-#: src/app/components/labels.rs:200
+#: src/app/components/labels.rs:206
 #, rust-format
 msgid "{} by {}"
 msgstr ""
 
 #. translators: An artist in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:209
+#: src/app/components/labels.rs:215
 msgid "Artist"
 msgstr ""
 
 #. translators: A playlist in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:211
+#: src/app/components/labels.rs:217
 #: src/app/components/pages/details_playlist/model.rs:149
 msgid "Playlist"
 msgstr ""
 
 #. translators: A user's page in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:213
+#: src/app/components/labels.rs:219
 msgid "User"
 msgstr ""
 
 #. translators: The search page in the back/forward history menu.
-#: src/app/components/labels.rs:215
+#: src/app/components/labels.rs:221
 #: src/app/components/pages/shortcuts/shortcuts.blp:64 src/window.blp:177
 msgid "Search"
 msgstr ""
@@ -607,28 +617,28 @@ msgstr ""
 msgid "Connect to a Device"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:51
+#: src/app/components/shell/navigation_panel/model.rs:52
 msgid "Unnamed Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:280
+#: src/app/components/shell/navigation_panel/model.rs:305
 msgid "Pinned Playlist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:281
+#: src/app/components/shell/navigation_panel/model.rs:306
 msgid "Pinned Album"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:282
+#: src/app/components/shell/navigation_panel/model.rs:307
 msgid "Pinned Artist"
 msgstr ""
 
-#: src/app/components/shell/navigation_panel/model.rs:283
+#: src/app/components/shell/navigation_panel/model.rs:308
 msgid "Pinned Track"
 msgstr ""
 
 #. Translators: title of the dialog that creates a new playlist
-#: src/app/components/shell/navigation_panel/navigation_panel.rs:203
+#: src/app/components/shell/navigation_panel/navigation_panel.rs:326
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:7
 msgid "New Playlist"
 msgstr ""
@@ -2026,21 +2036,21 @@ msgid "Images"
 msgstr ""
 
 #. translators: Shown when a playback control can't reach the account's other devices.
-#: src/app/state/app_state.rs:197
+#: src/app/state/app_state.rs:199
 msgid "Not connected to your other devices"
 msgstr ""
 
 #. translators: Shown when the device playing didn't respond to a playback control.
-#: src/app/state/app_state.rs:199
+#: src/app/state/app_state.rs:201
 msgid "The device didn't respond"
 msgstr ""
 
 #. translators: Shown when the device playing turned down a playback control, e.g. skipping where it can't.
-#: src/app/state/app_state.rs:201
+#: src/app/state/app_state.rs:203
 msgid "The device can't do that right now"
 msgstr ""
 
 #. translators: Shown when playback can't move to this app yet, as other devices can't see it.
-#: src/app/state/app_state.rs:203
+#: src/app/state/app_state.rs:205
 msgid "This device isn't ready to play yet"
 msgstr ""
