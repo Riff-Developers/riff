@@ -16,6 +16,7 @@ use crate::app::state::{playback_actions, PlayContext, Route};
 use crate::app::state::{ItemId, LibraryAction, NavigationAction, Pin};
 use crate::app::{AppAction, AppModel, Dispatcher, SongsSource};
 use riff_config::feature_flag::{is_enabled, FeatureFlag};
+use riff_config::sidebar_layout;
 use riff_core::library;
 
 pub struct NavigationPanelModel {
@@ -33,6 +34,10 @@ impl NavigationPanelModel {
 
     pub fn is_playing(&self) -> bool {
         self.app_model.get_state().playback.is_playing()
+    }
+
+    pub(super) fn api(&self) -> std::sync::Arc<riff_api::ApiService> {
+        self.app_model.api()
     }
 
     fn get_playlists(&self) -> Vec<NavigationPanelDestination> {
@@ -79,6 +84,30 @@ impl NavigationPanelModel {
             return false;
         };
         state.library.is_playlist_owned_by(id, user)
+    }
+
+    fn logged_user_id(&self) -> Option<String> {
+        self.app_model.get_state().session.user.clone()
+    }
+
+    pub(super) fn prune_stale_layout(&self) {
+        if !is_enabled(FeatureFlag::SidebarOrder) {
+            return;
+        }
+        let state = self.app_model.get_state();
+        if !state.library.playlists_loaded() {
+            return;
+        }
+        let Some(user_id) = state.session.user.as_deref() else {
+            return;
+        };
+        let saved_ids: Vec<String> = state
+            .library
+            .playlists()
+            .iter()
+            .map(|p| p.rri.id.clone())
+            .collect();
+        let _ = sidebar_layout::prune_order(user_id, &saved_ids);
     }
 
     pub(super) fn unfollow_playlist(&self, id: String) {
@@ -284,37 +313,223 @@ impl NavigationPanelModel {
         })
     }
 
+    fn playlist_media(playlist: &Playlist) -> (Option<String>, String) {
+        let image = playlist.art.best_for_width(80).map(str::to_owned);
+        let subtitle = playlist
+            .owner
+            .as_ref()
+            .map(|o| o.display_name.clone())
+            .unwrap_or_default();
+        (image, subtitle)
+    }
+
+    fn apply_playlist_visuals(&self, item: &NavigationPanelItem, playlist: &Playlist) {
+        if is_enabled(FeatureFlag::SidebarVisuals) {
+            let (image, subtitle) = Self::playlist_media(playlist);
+            item.set_property("image", &image);
+            item.set_subtitle(subtitle);
+            item.set_media_row(true);
+        }
+    }
+
     fn to_pinned_item(&self, pin: &Pin) -> NavigationPanelItem {
         let title = self.pinned_title(pin);
         let id = pin.id.clone();
-        NavigationPanelItem::from_destination(match pin.kind {
+        let item = NavigationPanelItem::from_destination(match pin.kind {
             PinKind::Playlist => {
                 NavigationPanelDestination::Playlist(PlaylistSummary { id, title })
             }
             PinKind::Album => NavigationPanelDestination::Album { id, title },
             PinKind::Artist => NavigationPanelDestination::Artist { id, title },
             PinKind::Track => NavigationPanelDestination::Track { id, title },
-        })
+        });
+        if is_enabled(FeatureFlag::SidebarVisuals) {
+            let state = self.app_model.get_state();
+            let (image, subtitle) = match pin.kind {
+                PinKind::Playlist => state
+                    .library
+                    .playlist(&pin.id)
+                    .map(Self::playlist_media)
+                    .unwrap_or_else(|| (None, gettext("Playlist"))),
+                PinKind::Album => (None, gettext("Album")),
+                PinKind::Artist => (None, gettext("Artist")),
+                PinKind::Track => (None, gettext("Track")),
+            };
+            item.set_property("image", &image);
+            item.set_subtitle(subtitle);
+            item.set_media_row(true);
+        }
+        item
+    }
+
+    fn ordered_playlist_items(&self, playlists: Vec<&Playlist>) -> Vec<NavigationPanelItem> {
+        let order_enabled = is_enabled(FeatureFlag::SidebarOrder);
+        let ordered = if order_enabled {
+            if let Some(user_id) = self.logged_user_id() {
+                let order = sidebar_layout::get_playlist_order(&user_id);
+                sidebar_layout::apply_order(playlists, &order, |p| p.rri.id.as_str())
+            } else {
+                playlists
+            }
+        } else {
+            playlists
+        };
+
+        ordered
+            .into_iter()
+            .map(|playlist| {
+                let item =
+                    NavigationPanelItem::from_destination(Self::map_to_destination(playlist));
+                if order_enabled {
+                    item.set_reorderable(true);
+                }
+                self.apply_playlist_visuals(&item, playlist);
+                item
+            })
+            .collect()
+    }
+
+    fn visible_unpinned_playlist_ids(&self) -> Vec<String> {
+        let state = self.app_model.get_state();
+        let library = &state.library;
+        let ids: Vec<String> = if is_enabled(FeatureFlag::PinnedObjects) {
+            library
+                .unpinned_playlists()
+                .map(|p| p.rri.id.clone())
+                .collect()
+        } else {
+            library
+                .playlists()
+                .iter()
+                .map(|p| p.rri.id.clone())
+                .collect()
+        };
+        if is_enabled(FeatureFlag::SidebarOrder) {
+            if let Some(user_id) = state.session.user.as_deref() {
+                let order = sidebar_layout::get_playlist_order(user_id);
+                return sidebar_layout::apply_order(ids, &order, String::as_str);
+            }
+        }
+        ids
+    }
+
+    pub(super) fn is_playlist_reorderable(&self, id: &str) -> bool {
+        is_enabled(FeatureFlag::SidebarOrder)
+            && self.visible_unpinned_playlist_ids().iter().any(|x| x == id)
+    }
+
+    pub(super) fn can_move_playlist(&self, id: &str, delta: isize) -> bool {
+        if !is_enabled(FeatureFlag::SidebarOrder) {
+            return false;
+        }
+        let ids = self.visible_unpinned_playlist_ids();
+        let Some(idx) = ids.iter().position(|x| x == id) else {
+            return false;
+        };
+        let target = idx as isize + delta;
+        target >= 0 && target < ids.len() as isize
+    }
+
+    pub(super) fn move_playlist(
+        &self,
+        dragged_id: &str,
+        target_id: &str,
+        insert_after: bool,
+    ) -> bool {
+        if !is_enabled(FeatureFlag::SidebarOrder) || dragged_id == target_id {
+            return false;
+        }
+        let Some(user_id) = self.logged_user_id() else {
+            return false;
+        };
+        let visible = self.visible_unpinned_playlist_ids();
+        if sidebar_layout::move_playlist(&user_id, dragged_id, target_id, insert_after, &visible) {
+            self.dispatcher.dispatch(AppAction::SidebarLayoutUpdated);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(super) fn move_playlist_step(&self, id: &str, delta: isize) -> bool {
+        if !is_enabled(FeatureFlag::SidebarOrder) {
+            return false;
+        }
+        let Some(user_id) = self.logged_user_id() else {
+            return false;
+        };
+        let visible = self.visible_unpinned_playlist_ids();
+        if sidebar_layout::move_playlist_step(&user_id, id, delta, &visible) {
+            self.dispatcher.dispatch(AppAction::SidebarLayoutUpdated);
+            true
+        } else {
+            false
+        }
     }
 
     /// Build the pinned rows (with their section header) and the playlist rows.
     fn build_navigation_panel_items(&self) -> (Vec<NavigationPanelItem>, Vec<NavigationPanelItem>) {
         let state = self.app_model.get_state();
         let library = &state.library;
-        if !is_enabled(FeatureFlag::PinnedObjects) {
-            let playlists = library.playlists().iter();
-            return (vec![], playlists.map(Self::to_item).collect());
-        }
+        let visuals_enabled = is_enabled(FeatureFlag::SidebarVisuals);
+        let mut items = if !is_enabled(FeatureFlag::PinnedObjects) {
+            let playlists: Vec<&Playlist> = library.playlists().iter().collect();
+            self.ordered_playlist_items(playlists)
+        } else {
+            let playlists: Vec<&Playlist> = library.unpinned_playlists().collect();
+            self.ordered_playlist_items(playlists)
+        };
+
         let mut pinned = vec![];
-        if !library.pins().is_empty() {
+        if is_enabled(FeatureFlag::PinnedObjects) && !library.pins().is_empty() {
             pinned.push(NavigationPanelItem::pinned_section());
             pinned.extend(library.pins().iter().map(|pin| self.to_pinned_item(pin)));
         }
-        let playlists = library.unpinned_playlists().map(Self::to_item).collect();
-        (pinned, playlists)
+
+        if items.is_empty() && visuals_enabled && !library.playlists_loaded() {
+            items = (0..4)
+                .map(|_| NavigationPanelItem::skeleton_row())
+                .collect();
+        }
+
+        (pinned, items)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::models::make_playlist;
+
+    #[test]
+    fn map_to_destination_uses_unnamed_fallback() {
+        let playlist = make_playlist("p1", "");
+        let dest = NavigationPanelModel::map_to_destination(&playlist);
+        assert_eq!(dest.title(), gettext("Unnamed Playlist"));
     }
 
-    fn to_item(playlist: &Playlist) -> NavigationPanelItem {
-        NavigationPanelItem::from_destination(Self::map_to_destination(playlist))
+    #[test]
+    fn navigation_panel_item_stores_media_properties_and_skeleton() {
+        let item = NavigationPanelItem::from_destination(NavigationPanelDestination::Playlist(
+            PlaylistSummary {
+                id: "p1".into(),
+                title: "Roadtrip".into(),
+            },
+        ));
+        item.set_property("image", "https://example.com/cover.jpg");
+        item.set_subtitle("Alex".to_string());
+        item.set_media_row(true);
+
+        assert_eq!(
+            item.image().as_deref(),
+            Some("https://example.com/cover.jpg")
+        );
+        assert_eq!(item.subtitle(), "Alex");
+        assert!(item.media_row());
+        assert!(!item.skeleton());
+
+        let skel = NavigationPanelItem::skeleton_row();
+        assert!(skel.skeleton());
+        assert!(!skel.navigatable());
     }
 }

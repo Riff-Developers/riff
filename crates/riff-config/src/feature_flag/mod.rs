@@ -3,20 +3,30 @@ use crate::setting::Setting;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FeatureFlag {
     PinnedObjects,
+    SidebarOrder,
+    SidebarVisuals,
 }
 
 impl FeatureFlag {
-    pub const ALL: &[FeatureFlag] = &[FeatureFlag::PinnedObjects];
+    pub const ALL: &[FeatureFlag] = &[
+        FeatureFlag::PinnedObjects,
+        FeatureFlag::SidebarOrder,
+        FeatureFlag::SidebarVisuals,
+    ];
 
     pub fn setting(&self) -> Setting {
         match self {
             FeatureFlag::PinnedObjects => Setting::FeaturePinnedObjects,
+            FeatureFlag::SidebarOrder => Setting::FeatureSidebarOrder,
+            FeatureFlag::SidebarVisuals => Setting::FeatureSidebarVisuals,
         }
     }
 
     pub fn title(&self) -> &'static str {
         match self {
             FeatureFlag::PinnedObjects => "Pinned Items",
+            FeatureFlag::SidebarOrder => "Custom Playlist Order",
+            FeatureFlag::SidebarVisuals => "Sidebar Cover Art & Subtitles",
         }
     }
 
@@ -24,6 +34,12 @@ impl FeatureFlag {
         match self {
             FeatureFlag::PinnedObjects => {
                 "Enable pinning saved playlists, albums, artists, and tracks to the navigation panel."
+            }
+            FeatureFlag::SidebarOrder => {
+                "Enable reordering playlists in the navigation panel via drag-and-drop and context menu."
+            }
+            FeatureFlag::SidebarVisuals => {
+                "Show playlist cover art, subtitles, and hover drag handles in the navigation panel."
             }
         }
     }

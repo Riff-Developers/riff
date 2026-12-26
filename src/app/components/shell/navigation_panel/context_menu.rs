@@ -97,6 +97,21 @@ fn make_toggle_pin_action(id: &str, model: &Rc<NavigationPanelModel>) -> gio::Si
     action
 }
 
+fn make_move_action(id: &str, delta: isize, model: &Rc<NavigationPanelModel>) -> gio::SimpleAction {
+    let name = if delta < 0 { "move_up" } else { "move_down" };
+    let action = gio::SimpleAction::new(name, None);
+    action.set_enabled(model.can_move_playlist(id, delta));
+    let id = id.to_owned();
+    action.connect_activate(clone!(
+        #[weak]
+        model,
+        move |_, _| {
+            model.move_playlist_step(&id, delta);
+        }
+    ));
+    action
+}
+
 pub fn build_playlist_actions(id: &str, model: &Rc<NavigationPanelModel>) -> SimpleActionGroup {
     let group = SimpleActionGroup::new();
     group.add_action(&make_play_action(id, model));
@@ -107,12 +122,16 @@ pub fn build_playlist_actions(id: &str, model: &Rc<NavigationPanelModel>) -> Sim
     if is_enabled(FeatureFlag::PinnedObjects) {
         group.add_action(&make_toggle_pin_action(id, model));
     }
+    if model.is_playlist_reorderable(id) {
+        group.add_action(&make_move_action(id, -1, model));
+        group.add_action(&make_move_action(id, 1, model));
+    }
     group
 }
 
 /// Laid out like the track list's menu: the library, pin and queue entries
 /// share a section, in that order, and the link comes last.
-pub fn build_playlist_menu(is_owned: bool, is_pinned: bool) -> gio::Menu {
+pub fn build_playlist_menu(is_owned: bool, is_pinned: bool, reorderable: bool) -> gio::Menu {
     let playback_section = gio::Menu::new();
     playback_section.append(Some(&*labels::PLAY), Some("playlist.play"));
     playback_section.append(Some(&*labels::SHUFFLE), Some("playlist.shuffle"));
@@ -134,12 +153,21 @@ pub fn build_playlist_menu(is_owned: bool, is_pinned: bool) -> gio::Menu {
     }
     playlist_section.append(Some(&*labels::ADD_TO_QUEUE), Some("playlist.queue"));
 
+    let order_section = gio::Menu::new();
+    if reorderable {
+        order_section.append(Some(&*labels::MOVE_UP), Some("playlist.move_up"));
+        order_section.append(Some(&*labels::MOVE_DOWN), Some("playlist.move_down"));
+    }
+
     let link_section = gio::Menu::new();
     link_section.append(Some(&*labels::COPY_LINK), Some("playlist.copy_link"));
 
     let menu = gio::Menu::new();
     menu.append_section(None, &playback_section);
     menu.append_section(None, &playlist_section);
+    if reorderable {
+        menu.append_section(None, &order_section);
+    }
     menu.append_section(None, &link_section);
     menu
 }
@@ -154,7 +182,12 @@ pub fn build_context_menu(
         NavigationPanelDestination::Playlist(PlaylistSummary { id, .. }) => {
             let actions = build_playlist_actions(id, model);
             let is_owned = model.is_playlist_owned(id);
-            let menu = build_playlist_menu(is_owned, model.is_pinned(PinKind::Playlist, id));
+            let reorderable = model.is_playlist_reorderable(id);
+            let menu = build_playlist_menu(
+                is_owned,
+                model.is_pinned(PinKind::Playlist, id),
+                reorderable,
+            );
             return Some(("playlist", actions, menu));
         }
         NavigationPanelDestination::Album { id, .. } => (PinKind::Album, id),

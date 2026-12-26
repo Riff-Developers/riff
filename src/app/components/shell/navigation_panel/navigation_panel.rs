@@ -7,11 +7,13 @@ use std::rc::Rc;
 use super::{
     context_menu::build_context_menu, navigation_panel_row::NavigationPanelRow,
     NavigationPanelDestination, NavigationPanelItem, NavigationPanelModel, LIBRARY_SECTION,
-    PINNED_SECTION, SAVED_PLAYLISTS_SECTION,
+    PINNED_SECTION, SAVED_PLAYLISTS_SECTION, SKELETON_ITEM,
 };
+use crate::app::components::utils::set_css_class;
 use crate::app::components::{PlaybackIndicator, PlaylistDialog};
 use crate::app::state::{HomePage, LibraryFields, PlaybackFields, Route, Transition};
 use crate::app::{AppEvent, Component, EventListener};
+use riff_config::Setting;
 
 pub struct NavigationPanel {
     listbox: gtk::ListBox,
@@ -43,20 +45,31 @@ impl NavigationPanel {
         list_store.append(&NavigationPanelItem::playlists_section());
 
         let weak_model = Rc::downgrade(&model);
-        listbox.bind_model(Some(&list_store), move |obj| {
-            let item = obj.downcast_ref::<NavigationPanelItem>().unwrap();
-            if item.navigatable() {
-                Self::make_navigatable(item)
-            } else {
-                match item.id().as_str() {
-                    SAVED_PLAYLISTS_SECTION => {
-                        Self::make_section_label(item, weak_model.upgrade().as_ref())
+        let active_drag_id: Rc<RefCell<Option<String>>> = Default::default();
+        listbox.bind_model(
+            Some(&list_store),
+            clone!(
+                #[strong]
+                active_drag_id,
+                move |obj| {
+                    let item = obj.downcast_ref::<NavigationPanelItem>().unwrap();
+                    if item.navigatable() {
+                        Self::make_navigatable(item, weak_model.upgrade().as_ref(), &active_drag_id)
+                    } else {
+                        match item.id().as_str() {
+                            SAVED_PLAYLISTS_SECTION => {
+                                Self::make_section_label(item, weak_model.upgrade().as_ref())
+                            }
+                            PINNED_SECTION | LIBRARY_SECTION => {
+                                Self::make_section_label(item, None)
+                            }
+                            SKELETON_ITEM => NavigationPanelRow::new(item.clone()).upcast(),
+                            _ => unimplemented!(),
+                        }
                     }
-                    PINNED_SECTION | LIBRARY_SECTION => Self::make_section_label(item, None),
-                    _ => unimplemented!(),
                 }
-            }
-        });
+            ),
+        );
 
         listbox.connect_row_activated(clone!(
             #[weak]
@@ -177,10 +190,128 @@ impl NavigationPanel {
         panel
     }
 
-    fn make_navigatable(item: &NavigationPanelItem) -> gtk::Widget {
+    fn make_navigatable(
+        item: &NavigationPanelItem,
+        model: Option<&Rc<NavigationPanelModel>>,
+        active_drag_id: &Rc<RefCell<Option<String>>>,
+    ) -> gtk::Widget {
         let row = NavigationPanelRow::new(item.clone());
         row.set_selectable(false);
+        if let Some(model) = model {
+            row.load_cover(model.api());
+        }
+
+        if item.reorderable() {
+            if let Some(model) = model {
+                Self::attach_playlist_dnd(
+                    &row,
+                    item.property::<String>("data"),
+                    model,
+                    active_drag_id,
+                );
+            }
+        }
+
         row.upcast()
+    }
+
+    fn attach_playlist_dnd(
+        row: &NavigationPanelRow,
+        playlist_id: String,
+        model: &Rc<NavigationPanelModel>,
+        active_drag_id: &Rc<RefCell<Option<String>>>,
+    ) {
+        let drag_hotspot = Rc::new(std::cell::Cell::new((0, 0)));
+        let drag_source = gtk::DragSource::new();
+        drag_source.set_actions(gdk::DragAction::MOVE);
+        let drag_id = playlist_id.clone();
+        drag_source.connect_prepare(clone!(
+            #[strong]
+            drag_hotspot,
+            #[strong]
+            active_drag_id,
+            move |_, x, y| {
+                drag_hotspot.set((x as i32, y as i32));
+                active_drag_id.replace(Some(drag_id.clone()));
+                Some(gdk::ContentProvider::for_value(&drag_id.to_value()))
+            }
+        ));
+        drag_source.connect_drag_begin(clone!(
+            #[weak]
+            row,
+            #[strong]
+            drag_hotspot,
+            move |source, _| {
+                row.add_css_class("dragging");
+                let paintable = gtk::WidgetPaintable::new(Some(&row));
+                let (hx, hy) = drag_hotspot.get();
+                source.set_icon(Some(&paintable), hx, hy);
+            }
+        ));
+        drag_source.connect_drag_end(clone!(
+            #[weak]
+            row,
+            #[strong]
+            active_drag_id,
+            move |_, _, _| {
+                row.remove_css_class("dragging");
+                active_drag_id.borrow_mut().take();
+            }
+        ));
+        row.add_controller(drag_source);
+
+        let drop_target = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
+        let insert_after = Rc::new(std::cell::Cell::new(false));
+        let target_id = playlist_id.clone();
+        drop_target.connect_motion(clone!(
+            #[weak]
+            row,
+            #[strong]
+            insert_after,
+            #[strong]
+            active_drag_id,
+            #[upgrade_or]
+            gdk::DragAction::empty(),
+            move |_, _, y| {
+                if active_drag_id.borrow().as_deref() == Some(target_id.as_str()) {
+                    row.remove_css_class("drop-before");
+                    row.remove_css_class("drop-after");
+                    return gdk::DragAction::empty();
+                }
+                let after = y >= (row.height() as f64) / 2.0;
+                insert_after.set(after);
+                set_css_class(&row, "drop-after", after);
+                set_css_class(&row, "drop-before", !after);
+                gdk::DragAction::MOVE
+            }
+        ));
+        drop_target.connect_leave(clone!(
+            #[weak]
+            row,
+            move |_| {
+                row.remove_css_class("drop-before");
+                row.remove_css_class("drop-after");
+            }
+        ));
+        drop_target.connect_drop(clone!(
+            #[weak]
+            row,
+            #[weak]
+            model,
+            #[strong]
+            insert_after,
+            #[upgrade_or]
+            false,
+            move |_, value, _, _| {
+                row.remove_css_class("drop-before");
+                row.remove_css_class("drop-after");
+                let Ok(dragged_id) = value.get::<String>() else {
+                    return false;
+                };
+                model.move_playlist(&dragged_id, &playlist_id, insert_after.get())
+            }
+        ));
+        row.add_controller(drop_target);
     }
 
     fn make_section_label(
@@ -273,7 +404,16 @@ impl Component for NavigationPanel {
 
 impl EventListener for NavigationPanel {
     fn on_event(&mut self, event: &AppEvent) {
-        if event.library_changed(LibraryFields::PLAYLISTS | LibraryFields::PINS) {
+        if event.library_changed(LibraryFields::PLAYLISTS) {
+            self.model.prune_stale_layout();
+        }
+        if event.library_changed(LibraryFields::PLAYLISTS | LibraryFields::PINS)
+            || event.settings().is_some_and(|s| {
+                s.changed.contains(Setting::FeatureSidebarOrder)
+                    || s.changed.contains(Setting::FeatureSidebarVisuals)
+            })
+            || matches!(event, AppEvent::SidebarLayoutUpdated)
+        {
             self.update_playlists_in_navigation_panel();
         }
         if let Some(Transition {

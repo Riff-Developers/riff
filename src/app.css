@@ -175,3 +175,28 @@ bottom-sheet.bottom-sheet--padded > sheet {
 .queue-page__selection-bar {
   padding-bottom: 11px;
 }
+
+.navigation-sidebar > row.drop-before {
+  background-image: linear-gradient(to bottom, @accent_bg_color, @accent_bg_color);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: top;
+}
+
+.navigation-sidebar > row.drop-after {
+  background-image: linear-gradient(to bottom, @accent_bg_color, @accent_bg_color);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: bottom;
+}
+
+.sidebar-cover {
+  border-radius: 6px;
+  background-color: alpha(@card_shade_color, 0.4);
+}
+
+.sidebar-row-visual {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-radius: 6px;
+}
