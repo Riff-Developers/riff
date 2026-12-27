@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Riff\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 14:03-0800\n"
-"PO-Revision-Date: 2026-12-25 22:51+0000\n"
+"PO-Revision-Date: 2026-12-27 10:51+0000\n"
 "Last-Translator: Gabriel Brand <gabr.brand@gmail.com>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/riff/riff/de/>\n"
 "Language: de\n"
@@ -535,27 +535,32 @@ msgstr "Spotify-Link öffnen?"
 #: src/app/components/shell/clipboard_import/mod.rs:87
 msgid "There’s a Spotify album link in your clipboard. Open it in Riff?"
 msgstr ""
-"Es gibt einen Spotify-Album-Link in Ihrer Zwischenablage. In Riff öffnen?"
+"In Ihrer Zwischenablage befindet sich ein Spotify-Album-Link. Möchten Sie "
+"ihn in Riff öffnen?"
 
 #: src/app/components/shell/clipboard_import/mod.rs:91
 msgid "There’s a Spotify artist link in your clipboard. Open it in Riff?"
 msgstr ""
-"Es gibt einen Spotify-Künstler-Link in Ihrer Zwischenablage. In Riff öffnen?"
+"In Ihrer Zwischenablage befindet sich ein Spotify-Künstler-Link. Möchten Sie "
+"ihn in Riff öffnen?"
 
 #: src/app/components/shell/clipboard_import/mod.rs:95
 msgid "There’s a Spotify playlist link in your clipboard. Open it in Riff?"
 msgstr ""
-"Es gibt einen Spotify-Playlist-Link in Ihrer Zwischenablage. In Riff öffnen?"
+"In Ihrer Zwischenablage befindet sich ein Spotify-Playlist-Link. Möchten Sie "
+"ihn in Riff öffnen?"
 
 #: src/app/components/shell/clipboard_import/mod.rs:99
 msgid "There’s a Spotify profile link in your clipboard. Open it in Riff?"
 msgstr ""
-"Es gibt einen Spotify-Profil-Link in Ihrer Zwischenablage. In Riff öffnen?"
+"In Ihrer Zwischenablage befindet sich ein Spotify-Profil-Link. Möchten Sie "
+"ihn in Riff öffnen?"
 
 #: src/app/components/shell/clipboard_import/mod.rs:103
 msgid "There’s a Spotify track link in your clipboard. Open it in Riff?"
 msgstr ""
-"Es gibt einen Spotify-Titel-Link in Ihrer Zwischenablage. In Riff öffnen?"
+"In Ihrer Zwischenablage befindet sich ein Spotify-Titel-Link. Möchten Sie "
+"ihn in Riff öffnen?"
 
 #. translators: Button of the dialog asking to confirm clearing the play queue: keeps the queue.
 #. Translators: Button label. Exits selection mode.
@@ -672,7 +677,8 @@ msgstr "Abmelden"
 
 #: src/app/components/shell/notification/mod.rs:138
 msgid "Connection lost. Trying to reconnect…"
-msgstr "Verbindung verloren. Wiederherstellung der Verbindung wird versucht …"
+msgstr ""
+"Verbindung unterbrochen. Wiederherstellung der Verbindung wird versucht …"
 
 #: src/app/components/shell/playback/playback_controls.rs:69
 #: src/app/components/widgets/details_page/header.rs:231
@@ -931,14 +937,12 @@ msgid "Playback is Temporarily Unavailable"
 msgstr "Wiedergabe ist vorübergehend nicht verfügbar"
 
 #: src/app/player_events.rs:43
-#, fuzzy
 msgid "Soloist stops working today, and an update couldn’t be downloaded"
 msgstr ""
-"Soloist funktioniert heute nicht mehr und eine Aktualisierung konnte nicht "
-"heruntergeladen werden"
+"Soloist funktioniert seit heute nicht mehr und eine Aktualisierung konnte "
+"nicht heruntergeladen werden"
 
 #: src/app/player_events.rs:46
-#, fuzzy
 msgid "Soloist stops working in {} day, and an update couldn’t be downloaded"
 msgid_plural ""
 "Soloist stops working in {} days, and an update couldn’t be downloaded"
@@ -1056,7 +1060,7 @@ msgstr "Erweitern"
 #: src/app/components/pages/login/login.blp:384
 #: src/app/components/pages/login/login.rs:162
 msgid "Mobile"
-msgstr ""
+msgstr "Handy"
 
 #. Translators: Opens a bug report on the project's tracker
 #: src/app/components/pages/login/login.blp:413
@@ -1068,6 +1072,8 @@ msgid ""
 "That doesn’t look like an API key. Copy it with the copy button next to the "
 "key"
 msgstr ""
+"Das sieht nicht nach einem API-Schlüssel aus. Kopieren Sie ihn über den "
+"Kopieren-Knopf neben dem Schlüssel"
 
 #. Translators: Shown when a non-premium account is detected.
 #: src/app/components/pages/login/login.rs:458
@@ -1105,6 +1111,8 @@ msgid ""
 "Soloist is Spotify’s official player for Linux, and the recommended choice "
 "for Riff. Riff will download and manage Soloist for you."
 msgstr ""
+"Soloist ist Spotifys offizieller Player für Linux und die empfohlene Wahl "
+"für Riff. Riff wird Soloist für Sie herunterladen und verwalten."
 
 #: src/app/components/pages/login/login.rs:667
 msgid "Works with any Spotify Premium account"
@@ -1131,8 +1139,9 @@ msgid ""
 msgstr ""
 
 #: src/app/components/pages/login/login.rs:679
+#, fuzzy
 msgid "Unsupported on most Spotify accounts"
-msgstr ""
+msgstr "Auf den meisten Spotify-Konten nicht unterstützt"
 
 #: src/app/components/pages/login/login.rs:680
 msgid "No lossless audio"
@@ -1140,7 +1149,7 @@ msgstr "Kein verlustfreies Audio"
 
 #: src/app/components/pages/login/login.rs:681
 msgid "Requires no additional binary or setup"
-msgstr ""
+msgstr "Erfordert keine zusätzliche Binärdatei oder Einrichtung"
 
 #: src/app/components/pages/login/login.rs:687
 msgid "Spotify via {}"
@@ -1169,6 +1178,8 @@ msgid ""
 "In the official app on your phone or computer, choose “{}” as the device to "
 "play on"
 msgstr ""
+"Wählen Sie in der offiziellen Anwendung auf Ihrem Smartphone oder Computer »"
+"{}« als Wiedergabegerät aus"
 
 #. Translators: Soloist is the player's name and isn't translated
 #: src/app/components/pages/login/login.rs:742
@@ -1434,14 +1445,13 @@ msgstr ""
 
 #. Translators: Title for the show album year toggle in preferences
 #: src/app/components/pages/settings/settings.blp:88
-#, fuzzy
 msgid "Show Album Year"
 msgstr "Album-Jahr anzeigen"
 
 #. Translators: Description for the show album year toggle
 #: src/app/components/pages/settings/settings.blp:92
 msgid "Show the year when viewing an album"
-msgstr ""
+msgstr "Das Jahr beim Ansehen eines Albums anzeigen"
 
 #. Translators: Header for a group of preference items regarding the background of the Now Playing page
 #: src/app/components/pages/settings/settings.blp:99
@@ -1455,7 +1465,6 @@ msgstr "Stil"
 
 #. Translators: A kind of background for the Now Playing page: no colors
 #: src/app/components/pages/settings/settings.blp:108
-#, fuzzy
 msgctxt "now playing background style"
 msgid "None"
 msgstr "Keiner"
@@ -1524,24 +1533,24 @@ msgstr ""
 #. Translators: Title for a row in preferences that opens the settings of how the now playing background moves
 #: src/app/components/pages/settings/settings.blp:213
 msgid "Movement"
-msgstr ""
+msgstr "Bewegung"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:218
 msgid "Type"
-msgstr ""
+msgstr "Typ"
 
 #. Translators: A way the now playing background moves: it stays still
 #: src/app/components/pages/settings/settings.blp:222
 msgctxt "now playing background movement"
 msgid "None"
-msgstr ""
+msgstr "Keine"
 
 #. Translators: A way the now playing background moves: along a slow path that never repeats
 #: src/app/components/pages/settings/settings.blp:224
 msgctxt "now playing background movement"
 msgid "Random"
-msgstr ""
+msgstr "Zufällig"
 
 #. Translators: A way the now playing background moves: steadily in one direction
 #: src/app/components/pages/settings/settings.blp:226
@@ -1551,19 +1560,20 @@ msgstr ""
 
 #. Translators: A way the now playing background moves: back and forth, each layer a little behind the last
 #: src/app/components/pages/settings/settings.blp:228
+#, fuzzy
 msgctxt "now playing background movement"
 msgid "Sway"
-msgstr ""
+msgstr "Schwingen"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:236
 msgid "Direction"
-msgstr ""
+msgstr "Richtung"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:251
 msgid "Movement Speed"
-msgstr ""
+msgstr "Bewegungsgeschwindigkeit"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:266
@@ -1579,12 +1589,10 @@ msgstr ""
 #: src/app/components/pages/settings/settings.blp:276
 msgctxt "now playing background zoom"
 msgid "Speed"
-msgstr ""
+msgstr "Geschwindigkeit"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:290
-#, fuzzy
-#| msgid "Pause"
 msgctxt "now playing background zoom"
 msgid "Pause"
 msgstr "Pause"
@@ -1637,7 +1645,7 @@ msgstr ""
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:390
 msgid "Frame Rate"
-msgstr ""
+msgstr "Bildwechselfrequenz"
 
 #. Translators: A frame rate: frames per second
 #: src/app/components/pages/settings/settings.blp:394
@@ -1657,12 +1665,12 @@ msgstr "Audio"
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:413
 msgid "Audio Backend"
-msgstr "Audio Backend"
+msgstr "Audio-Backend"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:425
 msgid "ALSA Device"
-msgstr "ALSA Gerät"
+msgstr "ALSA-Gerät"
 
 #. Translators: Description for the item (ALSA Device) in preferences
 #: src/app/components/pages/settings/settings.blp:429
