@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Riff\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 14:03-0800\n"
-"PO-Revision-Date: 2026-12-27 10:51+0000\n"
+"PO-Revision-Date: 2026-12-28 13:51+0000\n"
 "Last-Translator: Gabriel Brand <gabr.brand@gmail.com>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/riff/riff/de/>\n"
 "Language: de\n"
@@ -580,7 +580,7 @@ msgstr "Öffnen"
 
 #: src/app/components/shell/device_selector/widget.rs:120
 msgid "Phone"
-msgstr "Telefon"
+msgstr "Smartphone"
 
 #: src/app/components/shell/device_selector/widget.rs:121
 msgid "Computer"
@@ -592,7 +592,7 @@ msgstr "Lautsprecher"
 
 #: src/app/components/shell/device_selector/widget.rs:123
 msgid "TV"
-msgstr "TV"
+msgstr "Fernseher"
 
 #: src/app/components/shell/device_selector/widget.rs:124
 msgid "Device"
@@ -971,7 +971,7 @@ msgstr "Label"
 #. Translators: This refers to a release date
 #: src/app/components/pages/details_album/release_details.blp:45
 msgid "Released"
-msgstr "Veröffentlicht"
+msgstr "Veröffentlichung"
 
 #: src/app/components/pages/details_album/release_details.blp:65
 msgid "Copyright"
@@ -1060,7 +1060,7 @@ msgstr "Erweitern"
 #: src/app/components/pages/login/login.blp:384
 #: src/app/components/pages/login/login.rs:162
 msgid "Mobile"
-msgstr "Handy"
+msgstr "Mobil"
 
 #. Translators: Opens a bug report on the project's tracker
 #: src/app/components/pages/login/login.blp:413
@@ -1120,7 +1120,7 @@ msgstr "Funktioniert mit jedem Spotify-Premium-Konto"
 
 #: src/app/components/pages/login/login.rs:668
 msgid "Lossless audio, up to 24-bit/44.1 kHz"
-msgstr "Verlustfreies Audio, bis zu 24-bit/44.1 kHz"
+msgstr "Verlustfreies Audio, bis zu 24 Bit / 44,1 kHz"
 
 #: src/app/components/pages/login/login.rs:669
 #: src/app/components/pages/login/login.rs:682
@@ -1137,11 +1137,12 @@ msgid ""
 "Librespot is an open-source Spotify player made by the community, and the "
 "legacy choice for Riff."
 msgstr ""
+"Librespot ist ein von der Community entwickelter Open-Source-Spotify-Player "
+"und die bewährte Wahl für Riff."
 
 #: src/app/components/pages/login/login.rs:679
-#, fuzzy
 msgid "Unsupported on most Spotify accounts"
-msgstr "Auf den meisten Spotify-Konten nicht unterstützt"
+msgstr "Von den meisten Spotify-Konten nicht unterstützt"
 
 #: src/app/components/pages/login/login.rs:680
 msgid "No lossless audio"
@@ -1257,11 +1258,12 @@ msgstr "Equalizer"
 
 #: src/app/components/pages/settings/equalizer.blp:6
 msgid "Adjust gain per frequency band (−12 to +12 dB)"
-msgstr ""
+msgstr "Verstärkung pro Frequenzband anpassen (−12 bis +12 dB)"
 
 #: src/app/components/pages/settings/equalizer.blp:11
 msgid "Lock the equalizer bands to prevent accidental changes"
 msgstr ""
+"Die Equalizer-Bänder sperren, um versehentliche Änderungen zu verhindern"
 
 #: src/app/components/pages/settings/equalizer.blp:60
 msgid "31"
@@ -1320,15 +1322,15 @@ msgstr "Songtexte zentrieren"
 
 #: src/app/components/pages/settings/pan.blp:5
 msgid "Stereo Pan"
-msgstr ""
+msgstr "Stereo-Pan"
 
 #: src/app/components/pages/settings/pan.blp:6
 msgid "Adjust the balance between the left and right channels"
-msgstr ""
+msgstr "Die Balance zwischen dem linken und rechten Kanal anpassen"
 
 #: src/app/components/pages/settings/pan.blp:11
 msgid "Lock the balance to prevent accidental changes"
-msgstr ""
+msgstr "Die Balance sperren, um versehentliche Änderungen zu verhindern"
 
 #: src/app/components/pages/settings/pan.blp:39
 msgid "Left"
@@ -1344,15 +1346,17 @@ msgstr "Rechts"
 
 #: src/app/components/pages/settings/pitch.blp:5
 msgid "Pitch Shift"
-msgstr ""
+msgstr "Tonhöhenverschiebung"
 
 #: src/app/components/pages/settings/pitch.blp:6
 msgid "Shift the pitch up or down in cents (1 cent = 1/100 of a semitone)"
 msgstr ""
+"Die Tonhöhe um Cents nach oben oder unten verschieben (1 Cent = 1/100 eines "
+"Halbtons)"
 
 #: src/app/components/pages/settings/pitch.blp:11
 msgid "Lock the pitch to prevent accidental changes"
-msgstr ""
+msgstr "Die Tonhöhe sperren, um versehentliche Änderungen zu verhindern"
 
 #: src/app/components/pages/settings/pitch.blp:39
 msgid "-100"
@@ -1388,12 +1392,14 @@ msgstr "Fragen"
 #. Translators: Title for the keep device awake toggle in preferences
 #: src/app/components/pages/settings/settings.blp:33
 msgid "Keep Device Awake While Playing"
-msgstr ""
+msgstr "Gerät während der Wiedergabe aktiv halten"
 
 #. Translators: Description for the keep device awake toggle
 #: src/app/components/pages/settings/settings.blp:37
 msgid "Prevent the system from automatically suspending while audio is playing"
 msgstr ""
+"Verhindern, dass das System während der Audiowiedergabe automatisch in den "
+"Ruhezustand wechselt"
 
 #. Translators: Title for the skip explicit tracks toggle in preferences
 #: src/app/components/pages/settings/settings.blp:43
@@ -1412,7 +1418,6 @@ msgstr "Erscheinungsbild"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:59
-#, fuzzy
 msgid "Theme"
 msgstr "Design"
 
@@ -1431,17 +1436,17 @@ msgstr "System"
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:72
 msgid "Queue Side Panel"
-msgstr ""
+msgstr "Warteschlange in der Seitenleiste"
 
 #. Translators: Description for the queue side panel preference
 #: src/app/components/pages/settings/settings.blp:76
 msgid "Show the queue in a panel at the side of the window"
-msgstr ""
+msgstr "Die Warteschlange in einer Leiste an der Seite des Fensters anzeigen"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:82
 msgid "Transparent Now Playing Controls"
-msgstr ""
+msgstr "Transparente »Jetzt läuft«-Bedienelemente"
 
 #. Translators: Title for the show album year toggle in preferences
 #: src/app/components/pages/settings/settings.blp:88
@@ -1456,7 +1461,7 @@ msgstr "Das Jahr beim Ansehen eines Albums anzeigen"
 #. Translators: Header for a group of preference items regarding the background of the Now Playing page
 #: src/app/components/pages/settings/settings.blp:99
 msgid "Now Playing Background"
-msgstr ""
+msgstr "»Jetzt läuft«-Hintergrund"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:104
@@ -1471,7 +1476,6 @@ msgstr "Keiner"
 
 #. Translators: A kind of background for the Now Playing page: the album's colors, still
 #: src/app/components/pages/settings/settings.blp:110
-#, fuzzy
 msgid "Static Gradient"
 msgstr "Statischer Farbverlauf"
 
@@ -1493,12 +1497,12 @@ msgstr "Helligkeitsfilter"
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:149
 msgid "Texture"
-msgstr ""
+msgstr "Textur"
 
 #. Translators: Title for a row in preferences that opens the settings of the now playing background's colors
 #: src/app/components/pages/settings/settings.blp:155
 msgid "Color Controls"
-msgstr ""
+msgstr "Farbsteuerung"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:160
@@ -1508,27 +1512,27 @@ msgstr "Farben"
 #. Translators: Description for the preference of how many album colors the now playing background uses
 #: src/app/components/pages/settings/settings.blp:164
 msgid "How many colors to take from the album cover"
-msgstr ""
+msgstr "Wie viele Farben aus dem Album-Cover übernommen werden sollen"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:177
 msgid "Density"
-msgstr ""
+msgstr "Dichte"
 
 #. Translators: Description for the density preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:181
 msgid "How full the background looks"
-msgstr ""
+msgstr "Wie voll der Hintergrund wirkt"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:194
 msgid "Color Change Speed"
-msgstr ""
+msgstr "Geschwindigkeit der Farbänderung"
 
 #. Translators: Description for a speed preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:198
 msgid "How often the colors change"
-msgstr ""
+msgstr "Wie oft sich die Farben ändern"
 
 #. Translators: Title for a row in preferences that opens the settings of how the now playing background moves
 #: src/app/components/pages/settings/settings.blp:213
@@ -1556,11 +1560,10 @@ msgstr "Zufällig"
 #: src/app/components/pages/settings/settings.blp:226
 msgctxt "now playing background movement"
 msgid "Linear"
-msgstr ""
+msgstr "Linear"
 
 #. Translators: A way the now playing background moves: back and forth, each layer a little behind the last
 #: src/app/components/pages/settings/settings.blp:228
-#, fuzzy
 msgctxt "now playing background movement"
 msgid "Sway"
 msgstr "Schwingen"
@@ -1578,12 +1581,12 @@ msgstr "Bewegungsgeschwindigkeit"
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:266
 msgid "Zoom"
-msgstr ""
+msgstr "Vergrößerung"
 
 #. Translators: Description for a preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:270
 msgid "Gently zoom the background in and out"
-msgstr ""
+msgstr "Den Hintergrund sanft vergrößern und verkleinern"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:276
@@ -1601,46 +1604,46 @@ msgstr "Pause"
 #: src/app/components/pages/settings/settings.blp:304
 msgctxt "now playing background zoom"
 msgid "Amount"
-msgstr ""
+msgstr "Faktor"
 
 #. Translators: Description for how far the now playing background zooms
 #: src/app/components/pages/settings/settings.blp:308
 msgid "How far it zooms in and out"
-msgstr ""
+msgstr "Wie stark vergrößert und verkleinert wird"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:323
 msgid "Fade"
-msgstr ""
+msgstr "Überblenden"
 
 #. Translators: Description for a preference of the now playing background
 #: src/app/components/pages/settings/settings.blp:327
 msgid "Slowly fade parts of the background in and out"
-msgstr ""
+msgstr "Teile des Hintergrunds langsam ein- und ausblenden"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:333
 msgctxt "now playing background fade"
 msgid "Fade In"
-msgstr ""
+msgstr "Einblenden"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:347
 msgctxt "now playing background fade"
 msgid "Shown For"
-msgstr ""
+msgstr "Eingeblendet für"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:361
 msgctxt "now playing background fade"
 msgid "Fade Out"
-msgstr ""
+msgstr "Ausblenden"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:375
 msgctxt "now playing background fade"
 msgid "Hidden For"
-msgstr ""
+msgstr "Ausgeblendet für"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:390
@@ -1684,7 +1687,7 @@ msgstr "Audioqualität"
 
 #: src/app/components/pages/settings/settings.blp:440
 msgid "Streaming bitrate from Spotify (higher uses more bandwidth)"
-msgstr ""
+msgstr "Streaming-Bitrate von Spotify (eine höhere verbraucht mehr Bandbreite)"
 
 #: src/app/components/pages/settings/settings.blp:443
 msgid "Normal"
@@ -1708,7 +1711,7 @@ msgstr "Audioformat"
 
 #: src/app/components/pages/settings/settings.blp:453
 msgid "Sample bit depth for audio output"
-msgstr ""
+msgstr "Bittiefe der Audioausgabe"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:469
@@ -1717,27 +1720,27 @@ msgstr "Lückenlose Wiedergabe"
 
 #: src/app/components/pages/settings/settings.blp:470
 msgid "Eliminates silence between consecutive tracks"
-msgstr ""
+msgstr "Vermeidet Stille zwischen aufeinanderfolgenden Titeln"
 
 #: src/app/components/pages/settings/settings.blp:474
 msgid "Volume Curve"
-msgstr ""
+msgstr "Lautstärkekurve"
 
 #: src/app/components/pages/settings/settings.blp:475
 msgid "Controls how the volume slider responds"
-msgstr ""
+msgstr "Steuert, wie der Lautstärkeregler reagiert"
 
 #: src/app/components/pages/settings/settings.blp:478
 msgid "Logarithmic"
-msgstr ""
+msgstr "Logarithmisch"
 
 #: src/app/components/pages/settings/settings.blp:479
 msgid "Linear"
-msgstr ""
+msgstr "Linear"
 
 #: src/app/components/pages/settings/settings.blp:480
 msgid "Cubic"
-msgstr ""
+msgstr "Kubisch"
 
 #: src/app/components/pages/settings/settings.blp:486
 msgid "Mono Audio"
@@ -1747,14 +1750,16 @@ msgstr "Mono-Audio"
 msgid ""
 "Mix left and right channels together so both speakers play the same audio"
 msgstr ""
+"Den linken und den rechten Kanal mischen, sodass beide Lautsprecher dasselbe "
+"Audio abspielen"
 
 #: src/app/components/pages/settings/settings.blp:491
 msgid "Enable Normalisation"
-msgstr ""
+msgstr "Normalisierung aktivieren"
 
 #: src/app/components/pages/settings/settings.blp:492
 msgid "Automatically adjust volume between tracks"
-msgstr ""
+msgstr "Lautstärke zwischen den Titeln automatisch anpassen"
 
 #. Translators: Header for a group of preference items regarding network
 #: src/app/components/pages/settings/settings.blp:506
@@ -1763,59 +1768,63 @@ msgstr "Netzwerk"
 
 #. Translators: Title for an item in preferences
 #: src/app/components/pages/settings/settings.blp:511
-#, fuzzy
 msgid "Access Point Port"
-msgstr "Access Point Port"
+msgstr "Port des Zugangspunkts"
 
 #. Translators: Longer description for an item (Access Point Port) in preferences
 #: src/app/components/pages/settings/settings.blp:515
-#, fuzzy
 msgid ""
 "Port used for connections to Spotify’s Access Point. Set to 0 if any port is "
 "fine."
 msgstr ""
-"Port, der für Verbindungen mit dem Spotify Access Point verwendet wird. "
-"Setze den Wert auf 0 für einen beliebigen Port."
+"Port, der für Verbindungen mit dem Spotify-Zugangspunkt verwendet wird. "
+"Setzen Sie den Wert auf 0, wenn ein beliebiger Port in Ordnung ist."
 
 #. Translators: Header for a group of preference items regarding data caching
 #: src/app/components/pages/settings/settings.blp:526
 msgid "Caching"
-msgstr ""
+msgstr "Zwischenspeicherung"
 
 #. Translators: Description under the Caching preferences header
 #: src/app/components/pages/settings/settings.blp:530
 msgid "Control how Riff caches data locally."
-msgstr ""
+msgstr "Legen Sie fest, wie Riff Daten lokal zwischenspeichert."
 
 #. Translators: Title for the in-memory cache size preference
 #: src/app/components/pages/settings/settings.blp:535
 msgid "Memory Cache Size (MB)"
-msgstr ""
+msgstr "Größe des Zwischenspeichers"
 
 #. Translators: Description for the in-memory cache size preference
 #: src/app/components/pages/settings/settings.blp:539
 msgid "Maximum memory allocated for caching data while Riff is running."
 msgstr ""
+"Maximal belegter Speicherplatz für das Zwischenspeichern von Daten während "
+"Riff läuft."
 
 #. Translators: Title for the on-disk image cache size preference
 #: src/app/components/pages/settings/settings.blp:552
 msgid "Disk Cache Size (MB)"
-msgstr ""
+msgstr "Größe des Zwischenspeichers auf der Festplatte"
 
 #. Translators: Description for the on-disk image cache size preference
 #: src/app/components/pages/settings/settings.blp:556
 msgid "Maximum disk space allocated for caching data between sessions."
 msgstr ""
+"Maximal belegter Festplattenspeicherplatz für das Zwischenspeichern von "
+"Daten zwischen Sitzungen."
 
 #. Translators: Title for the disk audio cache size preference
 #: src/app/components/pages/settings/settings.blp:569
 msgid "Audio Cache Size (MB)"
-msgstr ""
+msgstr "Größe des Zwischenspeichers für Audio"
 
 #. Translators: Description for the disk audio cache size preference
 #: src/app/components/pages/settings/settings.blp:573
 msgid "Maximum disk space allocated for caching downloaded audio."
 msgstr ""
+"Maximal belegter Festplattenspeicherplatz für das Zwischenspeichern von "
+"heruntergeladenem Audio."
 
 #. Translators: Title for the clear cache action row
 #: src/app/components/pages/settings/settings.blp:586
@@ -1826,6 +1835,7 @@ msgstr "Zwischenspeicher leeren"
 #: src/app/components/pages/settings/settings.blp:590
 msgid "Remove all cached data and images stored on disk"
 msgstr ""
+"Alle auf der Festplatte zwischengespeicherten Daten und Bilder entfernen"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:7
 msgid "Playback"
@@ -1845,11 +1855,11 @@ msgstr "Nächster Titel"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:25
 msgid "Seek Backward"
-msgstr ""
+msgstr "Zurückspulen"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:30
 msgid "Seek Forward"
-msgstr ""
+msgstr "Vorspulen"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:35
 msgid "Volume Down"
@@ -1869,11 +1879,11 @@ msgstr "Navigation"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:69
 msgid "Go Back"
-msgstr "Zurückgehen"
+msgstr "Zurück navigieren"
 
 #: src/app/components/pages/shortcuts/shortcuts.blp:74
 msgid "Go Forward"
-msgstr ""
+msgstr "Vor navigieren"
 
 #. Translators: Tooltip for the button that shows/hides the navigation panel.
 #: src/app/components/pages/shortcuts/shortcuts.blp:104
@@ -1914,7 +1924,7 @@ msgstr "Keine anderen Geräte gefunden"
 #. Translators: Tooltip for the header bar button that navigates forward.
 #: src/app/components/shell/headerbar/headerbar.blp:77
 msgid "Forward"
-msgstr "Vorwärts"
+msgstr "Vor"
 
 #: src/app/components/shell/playback/playback_controls.blp:31
 msgid "Previous"
@@ -1939,7 +1949,7 @@ msgstr "Name"
 #. Translators: placeholder of the description of a new playlist
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:92
 msgid "Add an optional description"
-msgstr "Fügen Sie eine optionale Beschreibung hinzu"
+msgstr "Eine optionale Beschreibung hinzufügen"
 
 #. Translators: shown in the dialog creating a new playlist when creating it failed
 #: src/app/components/widgets/playlist_dialog/playlist_dialog.blp:112
