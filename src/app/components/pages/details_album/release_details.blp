@@ -1,77 +1,64 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $ReleaseDetailsDialog : Adw.Dialog {
-
-  Box {
-    orientation: vertical;
-
+template $ReleaseDetailsDialog: Adw.Dialog {
+  Adw.ToolbarView {
+    [top]
     Adw.HeaderBar {
-      show-end-title-buttons: true;
-
       [title]
-      Adw.WindowTitle album_artist {
-      }
-
-      styles [
-        "flat",
-      ]
+      Adw.WindowTitle album_artist {}
     }
 
-    ListBox {
-      valign: start;
-      selection-mode: none;
-      show-separators: true;
-      overflow: hidden;
+    Adw.Bin {
+      margin-top: 5;
+      margin-bottom: 10;
+      margin-start: 10;
+      margin-end: 10;
 
-      styles [
-        "card",
-      ]
+      ListBox {
+        selection-mode: none;
 
-      Adw.ActionRow {
-        /* Translators: This refers to a music label */
+        styles [
+          "boxed-list",
+        ]
 
-        title: _("Label");
+        Adw.ActionRow label_row {
+          /* Translators: This refers to a music label */
+          title: _("Label");
+          subtitle-selectable: true;
 
-        [suffix]
-        Label label {
-          label: "Label";
+          styles [
+            "property",
+          ]
         }
-      }
 
-      Adw.ActionRow {
-        /* Translators: This refers to a release date */
+        Adw.ActionRow release_row {
+          /* Translators: This refers to a release date */
+          title: _("Released");
+          subtitle-selectable: true;
 
-        title: _("Released");
-
-        [suffix]
-        Label release {
-          label: "Released";
+          styles [
+            "property",
+          ]
         }
-      }
 
-      Adw.ActionRow {
-        /* Translators: This refers to a number of tracks */
+        Adw.ActionRow tracks_row {
+          /* Translators: This refers to a number of tracks */
+          title: _("Tracks");
+          subtitle-selectable: true;
 
-        title: _("Tracks");
-
-        [suffix]
-        Label tracks {
-          label: "Tracks";
+          styles [
+            "property",
+          ]
         }
-      }
 
-      Adw.ActionRow {
-        title: _("Copyright");
+        Adw.ActionRow copyright_row {
+          title: _("Copyright");
+          subtitle-selectable: true;
 
-        [suffix]
-        Label copyright {
-          label: "Copyright";
-          hexpand: true;
-          xalign: 1;
-          justify: right;
-          wrap: true;
-          wrap-mode: word_char;
+          styles [
+            "property",
+          ]
         }
       }
     }
