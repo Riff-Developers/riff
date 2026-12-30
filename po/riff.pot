@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: riff\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:03-0800\n"
+"POT-Creation-Date: 2026-12-30 13:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -205,7 +205,7 @@ msgstr ""
 
 #. translators: This is the caption shown in the header of an album's detail page when the release is a full album.
 #. translators: An album in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:98 src/app/components/labels.rs:207
+#: src/app/components/labels.rs:98 src/app/components/labels.rs:202
 msgid "Album"
 msgstr ""
 
@@ -312,30 +312,24 @@ msgstr ""
 msgid "More from {}"
 msgstr ""
 
-#. translators: This is part of a larger label that reads "<Album> by <Artist>"
-#: src/app/components/labels.rs:200
-#, rust-format
-msgid "{} by {}"
-msgstr ""
-
 #. translators: An artist in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:209
+#: src/app/components/labels.rs:204
 msgid "Artist"
 msgstr ""
 
 #. translators: A playlist in the back/forward history menu, while its name is loading.
-#: src/app/components/labels.rs:211
+#: src/app/components/labels.rs:206
 #: src/app/components/pages/details_playlist/model.rs:149
 msgid "Playlist"
 msgstr ""
 
 #. translators: A user's page in the back/forward history menu, while their name is loading.
-#: src/app/components/labels.rs:213
+#: src/app/components/labels.rs:208
 msgid "User"
 msgstr ""
 
 #. translators: The search page in the back/forward history menu.
-#: src/app/components/labels.rs:215
+#: src/app/components/labels.rs:210
 #: src/app/components/pages/shortcuts/shortcuts.blp:64 src/window.blp:177
 msgid "Search"
 msgstr ""
@@ -477,7 +471,7 @@ msgstr ""
 #. Translators: This refers to a number of tracks
 #: src/app/components/pages/search/search.rs:385
 #: src/app/components/shell/navigation_panel/navigation_panel_item.rs:78
-#: src/app/components/pages/details_album/release_details.blp:56
+#: src/app/components/pages/details_album/release_details.blp:47
 #: src/app/components/pages/shortcuts/shortcuts.blp:99
 msgid "Tracks"
 msgstr ""
@@ -937,16 +931,16 @@ msgid "Failed to open link!"
 msgstr ""
 
 #. Translators: This refers to a music label
-#: src/app/components/pages/details_album/release_details.blp:34
+#: src/app/components/pages/details_album/release_details.blp:27
 msgid "Label"
 msgstr ""
 
 #. Translators: This refers to a release date
-#: src/app/components/pages/details_album/release_details.blp:45
+#: src/app/components/pages/details_album/release_details.blp:37
 msgid "Released"
 msgstr ""
 
-#: src/app/components/pages/details_album/release_details.blp:65
+#: src/app/components/pages/details_album/release_details.blp:56
 msgid "Copyright"
 msgstr ""
 
