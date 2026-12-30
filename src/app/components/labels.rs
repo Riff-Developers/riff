@@ -195,11 +195,6 @@ pub fn more_from_label(artist: &str) -> String {
     fill(gettext("More from {}"), &[artist])
 }
 
-pub fn album_by_artist_label(album: &str, artist: &str) -> String {
-    // translators: This is part of a larger label that reads "<Album> by <Artist>"
-    fill(gettext("{} by {}"), &[album, artist])
-}
-
 pub fn route_label(route: &Route) -> String {
     match route {
         Route::Home(page) => NavigationPanelDestination::from_home_page(*page).title(),

@@ -4,8 +4,7 @@
 use gtk::subclass::prelude::*;
 use gtk::CompositeTemplate;
 use libadwaita::subclass::prelude::*;
-
-use crate::app::components::labels;
+use libadwaita::prelude::ActionRowExt;
 
 mod imp {
 
@@ -19,16 +18,16 @@ mod imp {
         pub album_artist: TemplateChild<libadwaita::WindowTitle>,
 
         #[template_child]
-        pub label: TemplateChild<gtk::Label>,
+        pub label_row: TemplateChild<libadwaita::ActionRow>,
 
         #[template_child]
-        pub release: TemplateChild<gtk::Label>,
+        pub release_row: TemplateChild<libadwaita::ActionRow>,
 
         #[template_child]
-        pub tracks: TemplateChild<gtk::Label>,
+        pub tracks_row: TemplateChild<libadwaita::ActionRow>,
 
         #[template_child]
-        pub copyright: TemplateChild<gtk::Label>,
+        pub copyright_row: TemplateChild<libadwaita::ActionRow>,
     }
 
     #[glib::object_subclass]
@@ -75,13 +74,12 @@ impl ReleaseDetailsDialog {
     ) {
         let widget = self.imp();
 
-        widget
-            .album_artist
-            .set_title(&labels::album_by_artist_label(album, artist));
+        widget.album_artist.set_title(album);
+        widget.album_artist.set_subtitle(artist);
 
-        widget.label.set_text(label);
-        widget.release.set_text(release_date);
-        widget.tracks.set_text(&track_count.to_string());
-        widget.copyright.set_text(copyright);
+        widget.label_row.set_subtitle(label);
+        widget.release_row.set_subtitle(release_date);
+        widget.tracks_row.set_subtitle(&track_count.to_string());
+        widget.copyright_row.set_subtitle(copyright);
     }
 }
