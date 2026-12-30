@@ -3,8 +3,8 @@
 
 use gtk::subclass::prelude::*;
 use gtk::CompositeTemplate;
-use libadwaita::subclass::prelude::*;
 use libadwaita::prelude::ActionRowExt;
+use libadwaita::subclass::prelude::*;
 
 mod imp {
 
